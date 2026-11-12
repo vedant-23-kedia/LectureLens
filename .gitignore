@@ -1,0 +1,27 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# data and model artefacts - regenerate, do not commit
+data/raw/*
+data/cache/*
+data/labels/board_crops/*
+models/
+evaluation/results/*
+!**/.gitkeep
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# run logs
+*.log

@@ -1,0 +1,23 @@
+{
+  "_comment": "Gold labels for the reference lecture's 17 board states, assigned by visual inspection of data/cache/OgbBtDCNELA/contact_sheet.jpg. `label` is the DOMINANT content type, which is what the 4-class router must predict. `mixed` records that the frame also holds substantial content of another type - true for most slides in a modern deck. `content` is false for frames with no lecture content at all (an intro card, an outro handle), which the 4-class taxonomy cannot express.",
+  "video_id": "OgbBtDCNELA",
+  "labels": [
+    {"index": 0,  "timestamp": 10,  "label": "printed",  "mixed": false, "content": true,  "note": "intro slide, printed text, heavily occluded by presenter"},
+    {"index": 1,  "timestamp": 24,  "label": "diagram",  "mixed": false, "content": false, "note": "blurred close-up of a real object; no board content at all"},
+    {"index": 2,  "timestamp": 42,  "label": "printed",  "mixed": true,  "content": true,  "note": "Types of Images: prose + ray diagram + photo"},
+    {"index": 3,  "timestamp": 98,  "label": "printed",  "mixed": true,  "content": true,  "note": "plane mirror: prose + ray diagram"},
+    {"index": 4,  "timestamp": 112, "label": "printed",  "mixed": true,  "content": true,  "note": "bulleted properties + photo"},
+    {"index": 5,  "timestamp": 184, "label": "printed",  "mixed": true,  "content": true,  "note": "mirror properties: prose + small axes diagram"},
+    {"index": 6,  "timestamp": 206, "label": "diagram",  "mixed": false, "content": true,  "note": "multiple mirrors: ray diagram dominates, few words"},
+    {"index": 7,  "timestamp": 270, "label": "printed",  "mixed": true,  "content": true,  "note": "curved mirror: two figures + substantial prose + R/2"},
+    {"index": 8,  "timestamp": 308, "label": "diagram",  "mixed": true,  "content": true,  "note": "image tracing: figures dominate, rule text beside"},
+    {"index": 9,  "timestamp": 418, "label": "printed",  "mixed": true,  "content": true,  "note": "Refraction: definition text over photographic panels"},
+    {"index": 10, "timestamp": 432, "label": "printed",  "mixed": true,  "content": true,  "note": "two prose paragraphs + ray diagrams"},
+    {"index": 11, "timestamp": 524, "label": "printed",  "mixed": true,  "content": true,  "note": "critical angle: definition paragraphs + diagram box"},
+    {"index": 12, "timestamp": 540, "label": "diagram",  "mixed": false, "content": true,  "note": "photographs of marbles/thermometer, little text"},
+    {"index": 13, "timestamp": 650, "label": "diagram",  "mixed": true,  "content": true,  "note": "glass slab figure + shift equation"},
+    {"index": 14, "timestamp": 678, "label": "diagram",  "mixed": true,  "content": true,  "note": "concave lens figure + lens maker's formula"},
+    {"index": 15, "timestamp": 722, "label": "diagram",  "mixed": true,  "content": true,  "note": "lens ray figures + rule text"},
+    {"index": 16, "timestamp": 896, "label": "printed",  "mixed": false, "content": false, "note": "outro: Instagram handle only, no lecture content"}
+  ]
+}

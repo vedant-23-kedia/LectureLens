@@ -1,0 +1,26 @@
+{
+  "_comment": "Hand transcriptions of board text for CER/WER measurement. Ground truth is the text VISIBLE IN THE PREPROCESSED IMAGE that OCR was given, not the text on the original slide - that isolates OCR and correction quality from cropping losses, which belong to Phase 2. Where preprocessing clipped a character (board 7's 'Relation' lost its R to the crop), the truth records what OCR could actually see. The presenter's Instagram handle is included because it is on the slide and OCR reads it.",
+  "video_id": "OgbBtDCNELA",
+  "transcriptions": [
+    {
+      "index": 4,
+      "timestamp": 112,
+      "text": "The image is same size as the object. Image distance = object distance The image is erect and virtual The image is laterally inverted shreyas_vedantu"
+    },
+    {
+      "index": 5,
+      "timestamp": 184,
+      "text": "important Properties of Mirrors Image Velocity =- Object Velocity ... with respect to the mirror If mirror moves with velocity v, image moves with velocity 2v. shreyas_v"
+    },
+    {
+      "index": 7,
+      "timestamp": 270,
+      "text": "Curved Mirror Virtual focus Focus (F): When a parallel beam of light rays is incident on spherical mirror. then after reflection it meets or appears to meet at a point on principal axis which is called focus of the spherical mirror. Focal Length (f) The distance between the pole and focus is called focal length elation between focal length and radius of curvature is R 2 shreyas_vedantu"
+    },
+    {
+      "index": 10,
+      "timestamp": 432,
+      "text": "When a ray of light travels Rarer from rarer to denser (n1) medium, it bends toward the normal. Denser (n2) Normal Denser (n When a ray of light travels (n1) from denser to rarer medium, it bends away Rarer from the normal. (n2) shreyas_vedant"
+    }
+  ]
+}

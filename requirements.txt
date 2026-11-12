@@ -1,0 +1,81 @@
+# LectureLens dependencies. Target: Python 3.11; verified on 3.12.
+# Install order matters a little on Windows: torch first, then the rest.
+#   py -3.12 -m venv .venv
+#   .venv\Scripts\activate
+#   pip install -r requirements.txt
+#   python -m spacy download en_core_web_sm
+
+# ---- core -------------------------------------------------------------------
+pyyaml>=6.0.1
+python-dotenv>=1.0.1
+numpy>=1.26,<2.2
+tqdm>=4.66
+
+# ---- Phase 1: ingestion + speech -------------------------------------------
+youtube-transcript-api>=0.6.2
+yt-dlp>=2024.8.6
+faster-whisper>=1.0.3
+# Bundled ffmpeg binary: needed to convert audio for Whisper, extract audio
+# from uploaded video, and let yt-dlp merge streams. Avoids a system install
+# with an admin step on Windows; a real ffmpeg on PATH is preferred if present.
+static-ffmpeg>=2.7          # ships ffmpeg AND ffprobe; yt-dlp needs both
+
+# ---- Phase 1: text cleaning + segmentation ---------------------------------
+spacy>=3.7,<3.9
+sentence-transformers>=3.0.1
+scikit-learn>=1.5
+
+# ---- Phase 2: vision -------------------------------------------------------
+opencv-python>=4.10
+scikit-image>=0.24
+pillow>=10.3
+mediapipe>=0.10.14
+
+# ---- Phase 3: OCR experts --------------------------------------------------
+# paddleocr pulls paddlepaddle, which is a large CPU wheel; install it last if
+# it conflicts. pix2tex[gui] is not needed - the headless package is enough.
+paddleocr>=2.8
+paddlepaddle>=2.6
+transformers>=4.44
+pix2tex>=0.1.2
+rapidfuzz>=3.9
+# An English dictionary, so OCR correction can tell a real word it has not heard
+# from an actual OCR error. Without it, correct board text gets rewritten.
+pyspellchecker>=0.8
+
+# ---- Phase 3/4: routers ----------------------------------------------------
+torch>=2.3
+torchvision>=0.18
+joblib>=1.4
+
+# ---- Phase 6: summarisation, keywords, quiz, concept map -------------------
+sumy>=0.11
+keybert>=0.8.5
+sentencepiece>=0.2
+networkx>=3.3
+pyvis>=0.3.2
+groq>=0.11
+google-generativeai>=0.7          # Phase 8 vision-LLM comparison only
+
+# ---- Phase 7: app ----------------------------------------------------------
+streamlit>=1.37
+soundcard>=0.4.3                  # live mode: system-audio loopback
+mss>=9.0.1                        # live mode: screen capture
+
+# ---- Phase 6/7: export -----------------------------------------------------
+markdown>=3.6
+# PDF via headless Chromium instead of WeasyPrint: no GTK runtime needed on
+# Windows, and it typesets the LaTeX from the equation expert via MathJax.
+# After installing:  python -m playwright install chromium
+playwright>=1.47
+fpdf2>=2.7                        # text-only PDF fallback if Chromium is absent
+
+# ---- Phase 8: evaluation ---------------------------------------------------
+rouge-score>=0.1.2
+bert-score>=0.3.13
+jiwer>=3.0.4
+pandas>=2.2
+matplotlib>=3.9
+
+# ---- dev -------------------------------------------------------------------
+pytest>=8.3

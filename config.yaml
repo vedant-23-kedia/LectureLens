@@ -1,0 +1,232 @@
+# LectureLens configuration.
+# Everything tunable lives here so no thresholds or model names are hardcoded.
+# Phases 1+ read these sections; unused keys are harmless placeholders for now.
+
+paths:
+  raw: data/raw           # downloaded videos/audio
+  cache: data/cache       # per-video intermediate outputs
+  labels: data/labels     # board_crops/, transcript_sentences.csv
+  results: evaluation/results
+
+runtime:
+  device: auto            # auto | cpu | cuda
+  num_workers: 2
+  cache_enabled: true
+
+# ---------------------------------------------------------------- audio branch
+ingestion:
+  prefer_youtube_transcript: true   # try youtube-transcript-api before Whisper
+  # Title/tags/chapters, fetched without downloading. Gives Whisper its domain
+  # vocabulary, and creator chapters double as segmentation ground truth.
+  fetch_metadata: true
+  # YouTube throttles unauthenticated requests per IP and then asks you to
+  # "confirm you're not a bot". Set this to a browser you are signed into
+  # (chrome | firefox | edge | brave) to borrow its cookies.
+  cookies_from_browser: null
+  audio_format: wav
+  audio_sample_rate: 16000
+
+speech:
+  model: small.en         # faster-whisper size: tiny.en | base.en | small.en | medium
+  compute_type: int8      # int8 on CPU, float16 on GPU
+  beam_size: 5
+  vad_filter: true
+  language: en
+  # Condition decoding on the lecture's subject terms, built from the video
+  # metadata. Fixes domain words a general model mishears ("Ray Optics" ->
+  # "Reoptics") at no extra decode cost. See nlp/domain_vocab.py.
+  use_domain_prompt: true
+  extra_terms: []        # subject terms to add by hand, e.g. [eigenvalue, Hamiltonian]
+
+cleaning:
+  restore_punctuation: true
+  punctuation_model: oliverguhr/fullstop-punctuation-multilang-large
+  remove_fillers: true
+  # Always disfluencies - safe to drop anywhere.
+  fillers_safe: [um, uh, erm, hmm, mhm, uhh, umm, er, ah]
+  # Also real words ("collect LIKE terms", "SO we get"), so these are only
+  # dropped when a pause sits on one side, marking them as an aside.
+  fillers_contextual: [like, "you know", "i mean", "sort of", "kind of", basically]
+  pause_seconds: 0.45          # gap between words that counts as a real pause
+  max_sentence_seconds: 30     # longer "sentences" get cut at their biggest pause
+  spacy_model: en_core_web_sm
+
+segmentation:
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  window: 3               # sentences per side of the TextTiling comparison window
+  smoothing: 2            # moving-average width over the similarity curve
+  # Tuned against the reference lecture's 13 creator-authored YouTube chapters
+  # (human ground truth) with evaluation/eval_segmentation.py, not by eye:
+  # this setting scores P=100% R=92% F1=96% at a 20s tolerance, where an
+  # eyeballed 0.15/45 scored F1=67%. Re-validate across more lectures in Phase 8.
+  depth_threshold: 0.08   # minimum depth of a similarity valley to cut a section
+  min_section_seconds: 30
+  # 5 min, not 10: a section longer than this is split at its deepest internal
+  # valley regardless of threshold, so granularity does not depend on tuning
+  # alone and a monologue without clear topic shifts still yields usable units.
+  max_section_seconds: 300
+
+# ---------------------------------------------------------------- video branch
+keyframes:
+  frame_interval: 2.0     # seconds between sampled frames
+  # A board change is detected as an OUTLIER in this video's own SSIM-drop
+  # distribution (mean + sigma*std), not against a fixed cutoff. Measured on a
+  # synthetic lecture, a real wipe scores ~0.07 while the nominal 0.85
+  # similarity below demands 0.15, so a fixed threshold detected nothing.
+  adaptive_threshold: true
+  adaptive_sigma: 2.0
+  ssim_threshold: 0.85    # only used when adaptive_threshold is false
+  save_frame_before_change: true
+  min_gap_seconds: 10     # suppress keyframes closer together than this
+  max_keyframes: 200
+  max_height: 720         # download cap; board text stays legible at 720p
+  # A pixel-wise median over a few frames suppresses the moving lecturer before
+  # SSIM runs, so gesturing does not register as the board changing. Set
+  # median_count: 1 for slide recordings with nobody in shot (faster).
+  median_count: 3
+  median_span: 1.0        # seconds the median frames are spread over
+  roi: null               # [x0, y0, x1, y1] as 0..1 fractions, to score only the board
+
+board_preprocess:
+  crop_board: true
+  crop_margin: 0.035     # padding round the detected board, as a frame fraction
+  remove_person: true
+  # Primary method is background differencing (large solid blobs that differ
+  # from a temporal median of nearby frames), which needs no model. MediaPipe
+  # 1.2 removed the selfie_segmentation API and its replacement needs a
+  # downloaded .tflite; point this at one to use it for a motionless lecturer.
+  person_model_path: models/selfie_segmenter.tflite
+  # More neighbours spread across the board state give a cleaner fill, since
+  # the lecturer has to have moved away from a pixel in at least one of them.
+  neighbour_count_wide: 8
+  clahe_clip_limit: 2.0
+  clahe_grid: 8
+  auto_invert: true       # invert dark boards to dark-on-light
+  target_width: 1600
+  person_dilate: 15       # grow the person mask so hair/shoulder edges go too
+  # Frames either side of a keyframe, used to fill in what the lecturer covered.
+  # Far enough apart that they have moved, close enough that writing has not changed.
+  neighbour_span: 4.0
+  neighbour_count: 4
+
+# ------------------------------------------------------------------- routers
+board_router:
+  version: clip_zero_shot          # clip_zero_shot | mobilenet_v3
+  clip_model: openai/clip-vit-base-patch32
+  labels: [printed, handwriting, equation, diagram]
+  prompts:
+    printed: "a photo of a projected slide with printed text"
+    handwriting: "a photo of a blackboard with handwritten words"
+    equation: "a photo of a handwritten mathematical equation"
+    diagram: "a photo of a hand-drawn diagram or graph"
+  mobilenet_checkpoint: models/board_router_mobilenetv3.pt
+  min_confidence: 0.35             # below this, run both text experts and compare
+
+transcript_router:
+  version: tfidf_logreg            # tfidf_logreg | distilbert
+  labels: [definition, example, derivation, exam_hint, off_topic]
+  distilbert_model: distilbert-base-uncased
+  checkpoint: models/transcript_router.joblib
+  min_confidence: 0.4
+
+# ----------------------------------------------------------------- OCR experts
+ocr:
+  # When the router is unsure, also run the runner-up expert and keep whichever
+  # reading is better. Costs time only on frames the router itself flagged.
+  hedge_when_ambiguous: true
+  printed:
+    lang: en
+    # Must stay false: paddlepaddle's oneDNN path crashes in its PIR executor
+    # on CPU and silently yields zero text lines. See experts/ocr_printed.py.
+    enable_mkldnn: false
+    use_angle_cls: true
+    min_confidence: 0.5
+  handwriting:
+    model: microsoft/trocr-base-handwritten
+    batch_size: 8
+    line_segmentation: projection   # projection | contours
+  equation:
+    model: pix2tex
+    min_confidence: 0.4
+  diagram:
+    caption: true
+    caption_source: llm            # llm | none
+
+ocr_correction:
+  enabled: true
+  vocab_window_seconds: 60         # transcript words within +/- this of the frame
+  fuzzy_threshold: 82              # rapidfuzz score needed to accept a swap
+  min_token_length: 4
+  keybert_top_n: 30
+  protect_latex: true              # never rewrite inside LaTeX commands
+
+# -------------------------------------------------------------------- fusion
+fusion:
+  align_tolerance_seconds: 15      # board item may lag/lead the spoken mention
+  deictic_phrases:
+    - "this formula"
+    - "this equation"
+    - "this diagram"
+    - "as written here"
+    - "on the board"
+    - "look here"
+    - "over here"
+    - "as you can see"
+  ocr_confidence_floor: 0.45       # below this, prefer the transcript wording
+
+# ------------------------------------------------------------- output experts
+notes:
+  summarizer: llm                  # textrank | bart | llm
+  bart_model: facebook/bart-large-cnn
+  max_summary_sentences: 6
+  include_board: true
+  keybert_model: sentence-transformers/all-MiniLM-L6-v2
+  keywords_per_section: 6
+
+quiz:
+  generator: llm                   # t5 | llm
+  t5_model: valhalla/t5-base-qg-hl
+  questions_per_section: 2
+  bloom_levels: [remember, understand, apply]
+  num_distractors: 3
+  distractor_model: sentence-transformers/all-MiniLM-L6-v2
+  distractor_similarity_range: [0.4, 0.8]
+
+concept_map:
+  relation_extraction: llm         # spacy | llm
+  max_nodes: 60
+  layout: force
+
+llm:
+  provider: groq                   # groq | gemini | none
+  model: llama-3.3-70b-versatile
+  temperature: 0.2
+  max_tokens: 2048
+  timeout_seconds: 60
+  vision_model: gemini-2.0-flash   # comparison baseline only (Phase 8)
+
+export:
+  markdown: true
+  pdf: true
+  embed_images: true
+  # Headless Chromium via Playwright, not WeasyPrint: WeasyPrint needs the GTK
+  # runtime on Windows (an admin installer) and cannot typeset the LaTeX that
+  # the equation expert produces. Chromium renders MathJax, so pix2tex output
+  # appears as real equations in the PDF.
+  pdf_engine: chromium        # chromium | fpdf
+  mathjax_url: https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js
+  pdf_format: A4
+
+# ---------------------------------------------------------------- evaluation
+evaluation:
+  ocr_sample_size: 30
+  summary_metrics: [rouge1, rouge2, rougeL, bertscore]
+  bertscore_model: roberta-large
+  random_seed: 42
+
+# ------------------------------------------------------------------ live mode
+live:
+  chunk_seconds: 60
+  update_every_seconds: 300
+  screen_capture_interval: 5.0
+  monitor: 1
