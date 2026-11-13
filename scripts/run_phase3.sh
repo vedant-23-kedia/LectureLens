@@ -5,37 +5,41 @@
 # segmentation is new, so the Phase 2 and Phase 3 caches are stale. Clearing
 # them is deliberate: a half-updated cache silently mixes old frame-level
 # readings with new region-level ones, which is worse than recomputing.
+#
+# Each lecture's cache is cleared immediately before that lecture runs, not all
+# up front, so a stale result written while this script is already running is
+# still discarded rather than kept.
 set -u
 
 PY=.venv/Scripts/python.exe
 
 VIDEOS=(
   "OgbBtDCNELA"   # Ray Optics rapid revision - printed slide deck
-  "fSBg_3qTmwI"   # van Biezen calculus - handwritten whiteboard, two columns
   "riXcZT2ICjA"   # Khan Academy limits - dark digital board, graphs
+  "fSBg_3qTmwI"   # van Biezen calculus - handwritten whiteboard, two columns
 )
 
-for vid in "${VIDEOS[@]}"; do
-  echo "=== $vid: clearing stale phase 2/3 cache ==="
-  rm -f  "data/cache/$vid/board_preprocess.json" \
-         "data/cache/$vid/board_route.json" \
-         "data/cache/$vid/ocr.json" \
-         "data/cache/$vid/ocr_correct.json"
-  rm -rf "data/cache/$vid/boards" "data/cache/$vid/regions"
-done
+run_stages() {
+  "$PY" -m lecturelens.pipeline "$1" --stages "$2" 2>&1 \
+    | grep -vE "^\[download\]|it/s\]|b/s\]|^\s*$"
+}
 
 for vid in "${VIDEOS[@]}"; do
   url="https://www.youtube.com/watch?v=$vid"
   echo ""
   echo "############ $vid ############"
-  # Audio first: OCR correction needs the cleaned transcript, and the earlier
-  # stages are cached so this is a no-op for lectures already processed.
-  "$PY" -m lecturelens.pipeline "$url" \
-      --stages ingest,transcribe,clean,segment 2>&1 | grep -vE "^\[download\]|it/s\]|b/s\]"
-  "$PY" -m lecturelens.pipeline "$url" \
-      --stages keyframes,board_preprocess 2>&1 | grep -vE "^\[download\]|it/s\]|b/s\]"
-  "$PY" -m lecturelens.pipeline "$url" \
-      --stages board_route,ocr,ocr_correct 2>&1 | grep -vE "^\[download\]|it/s\]|b/s\]"
+
+  rm -f  "data/cache/$vid/board_preprocess.json" \
+         "data/cache/$vid/board_route.json" \
+         "data/cache/$vid/ocr.json" \
+         "data/cache/$vid/ocr_correct.json"
+  rm -rf "data/cache/$vid/boards" "data/cache/$vid/regions"
+
+  # Audio first: OCR correction needs the cleaned transcript. Already-cached
+  # lectures no-op here.
+  run_stages "$url" ingest,transcribe,clean,segment
+  run_stages "$url" keyframes,board_preprocess
+  run_stages "$url" board_route,ocr,ocr_correct
 done
 
 echo ""

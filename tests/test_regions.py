@@ -185,6 +185,76 @@ def test_max_regions_keeps_the_largest():
     assert regions, "the cap must not empty the list"
 
 
+def test_a_rule_keeps_touching_columns_apart():
+    """On a dense board the columns touch; only the drawn rule separates them.
+
+    The longest line of a derivation can reach the formula table beside it, so
+    by geometry alone the two are one line and merge. The line the lecturer
+    drew between them is the only evidence otherwise.
+    """
+    board = blank(600, 1200)
+    cv2.line(board, (600, 40), (600, 560), (20, 20, 20), 3)
+    for y in (120, 200, 280):
+        write(board, "left side text", (40, y), 1.0)
+        write(board, "right side", (620, y), 1.0)
+
+    regions = find_regions(board)
+    for region in regions:
+        assert not (region.box[0] < 560 and region.box[2] > 640), \
+            "no region may span the drawn rule"
+
+
+def test_a_rule_does_not_split_what_lies_below_it():
+    """A divider usually covers only part of the height.
+
+    Treating it as a full-height cut sliced the formula underneath it in half
+    and left a 30px sliver of its own; the repair pass rejoins those pieces.
+    """
+    board = blank(600, 1200)
+    cv2.line(board, (600, 40), (600, 300), (20, 20, 20), 3)   # top half only
+    write(board, "a formula running across the cut", (430, 480), 1.0)
+
+    regions = find_regions(board)
+    crossing = [r for r in regions if r.box[0] < 600 < r.box[2]]
+    assert crossing, "content below the rule must not stay split"
+
+
+def test_a_wide_strip_does_not_bridge_two_blocks():
+    """The marker tray is one wide strip level with everything above it.
+
+    Allowing the repair pass to merge anything side by side let the tray join
+    the derivation to the formula table in a single merge, collapsing the
+    board. Only slivers may be repaired.
+    """
+    board = blank(700, 1200)
+    cv2.line(board, (600, 40), (600, 560), (20, 20, 20), 3)
+    write(board, "left block", (40, 150), 1.2)
+    write(board, "right block", (640, 150), 1.2)
+    # Pens lying on a tray: separate solid objects spread across the bottom,
+    # not one continuous line (which would be removed as a rule).
+    for x in range(40, 1150, 150):
+        cv2.rectangle(board, (x, 630), (x + 110, 668), (30, 30, 30), -1)
+
+    regions = find_regions(board)
+    assert len(regions) >= 3
+    for region in regions:
+        assert not (region.box[0] < 560 and region.box[2] > 640), \
+            "the bottom strip must not bridge the two columns"
+
+
+def test_rule_spans_report_where_a_rule_reaches():
+    from lecturelens.vision.regions import rule_spans
+
+    board = blank(600, 1000)
+    cv2.line(board, (500, 100), (500, 400), (20, 20, 20), 3)
+    spans = rule_spans(ink_mask(board))
+    assert spans
+    x, y0, y1 = spans[0]
+    assert abs(x - 500) <= 8
+    assert y0 <= 120 and y1 >= 380
+    assert y1 < 560, "the span must not be reported as full height"
+
+
 def test_region_crop_matches_its_box():
     board = blank(300, 400)
     region = Region(box=(10, 20, 110, 80), column=0, order=0,

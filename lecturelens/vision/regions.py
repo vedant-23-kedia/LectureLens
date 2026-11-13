@@ -164,6 +164,33 @@ def remove_rules(mask: np.ndarray, min_length_fraction: float = 0.35) -> np.ndar
     return cv2.bitwise_and(mask, cv2.bitwise_not(rules))
 
 
+def rule_spans(
+    mask: np.ndarray, min_height_fraction: float = 0.35, wobble: int = 5
+) -> list[tuple[int, int, int]]:
+    """Vertical rules as (x, y0, y1) - where each one is and how far it reaches.
+
+    The y-extent matters as much as the x position. A divider usually covers
+    only part of the board's height, so treating it as a full-height cut slices
+    whatever sits below it; and conversely, two blocks that merely touch may
+    still be separate columns if a rule runs between them at that height.
+    """
+    import cv2
+
+    height, width = mask.shape
+    _, vertical = find_rules(mask, min_height_fraction, wobble=wobble)
+    count, _, stats, centroids = cv2.connectedComponentsWithStats(
+        vertical, connectivity=8
+    )
+    max_width = max(6, int(width * 0.01)) + 2 * wobble
+
+    spans: list[tuple[int, int, int]] = []
+    for i in range(1, count):
+        _, y, w, h, _ = stats[i]
+        if h >= height * min_height_fraction and w <= max_width and h >= 6 * w:
+            spans.append((int(round(centroids[i][0])), int(y), int(y + h)))
+    return sorted(spans)
+
+
 def rule_cuts(
     mask: np.ndarray, min_height_fraction: float = 0.35, wobble: int = 5
 ) -> list[int]:
@@ -178,25 +205,10 @@ def rule_cuts(
     """
     import cv2
 
-    height, width = mask.shape
-    _, vertical = find_rules(mask, min_height_fraction, wobble=wobble)
-    count, _, stats, centroids = cv2.connectedComponentsWithStats(
-        vertical, connectivity=8
-    )
-
-    # The smear widens a rule by up to `wobble` on each side, so the width bound
-    # has to allow for it - a 3px line comes back 9px wide.
-    max_width = max(6, int(width * 0.01)) + 2 * wobble
-
-    cuts: list[int] = []
-    for i in range(1, count):
-        _, _, w, h, _ = stats[i]
-        # Tall, thin, and far taller than wide. A narrow column of dense text
-        # can survive the opening; it will not be 50 times taller than it is
-        # wide.
-        if h >= height * min_height_fraction and w <= max_width and h >= 6 * w:
-            cuts.append(int(round(centroids[i][0])))
-    return sorted(set(cuts))
+    # Tall, thin, and far taller than wide; the smear widens a rule by up to
+    # `wobble` on each side, so a 3px line comes back 9px wide and the width
+    # bound in rule_spans allows for it.
+    return sorted({x for x, _, _ in rule_spans(mask, min_height_fraction, wobble)})
 
 
 def find_columns(
@@ -310,6 +322,9 @@ def _merge_boxes(
     line_gap: float,
     overlap: float,
     reference_height: float,
+    same_line_only: bool = False,
+    barriers: list[tuple[int, int, int]] | None = None,
+    sliver_width: float | None = None,
 ) -> list[list[int]]:
     """Merge line boxes into blocks.
 
@@ -326,25 +341,74 @@ def _merge_boxes(
     this was fixed.
     """
     tolerance = max(4.0, line_gap * reference_height)
-    boxes = sorted(boxes, key=lambda b: (b[1], b[0]))
+    # Side-by-side pieces of one line may sit further apart than two stacked
+    # lines do - a wide word space, a tab stop, the gap either side of an "=".
+    side_gap = max(6.0, 1.6 * reference_height)
+
+    def separated_by_a_rule(a: list[int], b: list[int]) -> bool:
+        """True if a drawn rule runs between these two boxes, at their height.
+
+        On a dense whiteboard the columns touch: the derivation's longest line
+        reaches the formula table beside it, so by geometry alone they are one
+        line and merge. The only thing that says otherwise is the line the
+        lecturer drew between them - and only where that line actually runs,
+        which is why the rule's y-extent is checked and not just its x.
+        """
+        centre_a = (a[0] + a[2]) / 2
+        centre_b = (b[0] + b[2]) / 2
+        low, high = sorted((centre_a, centre_b))
+        top, bottom = max(a[1], b[1]), min(a[3], b[3])
+        for x, y0, y1 in barriers or []:
+            if low < x < high and y0 < bottom and top < y1:
+                return True
+        return False
+
+    def joins(a: list[int], b: list[int]) -> bool:
+        if separated_by_a_rule(a, b):
+            return False
+        # When a sliver width is given, this pass exists only to repair pieces
+        # a column cut sliced off, so at least one side must actually be a
+        # sliver. Without that limit the pass does far more than repair: the
+        # marker tray along the bottom of the whiteboard is one wide strip
+        # level with everything above it, and it bridged the derivation to the
+        # formula table in a single merge.
+        if sliver_width is not None:
+            if min(a[2] - a[0], b[2] - b[0]) > sliver_width:
+                return False
+        y_gap = max(a[1], b[1]) - min(a[3], b[3])
+        x_gap = max(a[0], b[0]) - min(a[2], b[2])
+
+        # Same line, side by side. This case was missing, and its absence is
+        # what left single glyphs as their own regions: two boxes beside each
+        # other share no x-range at all, so a rule written in terms of
+        # x-overlap can never join them. On the reference slide deck that left
+        # 58 fragments of median size 60x60px, which CLIP quite reasonably
+        # called equations and pix2tex turned into \mathbb{Z}.
+        # `max(1, min(...))`, never `min(..., 1)`: the latter is always 1, which
+        # makes the overlap tests vacuous - any single pixel of overlap passes -
+        # and merges anything that is roughly level with anything else.
+        y_overlap = min(a[3], b[3]) - max(a[1], b[1])
+        shortest = max(1, min(a[3] - a[1], b[3] - b[1]))
+        if y_overlap >= 0.5 * shortest and x_gap <= side_gap:
+            return True
+        if same_line_only:
+            return False
+
+        # Stacked lines forming a block.
+        x_overlap = min(a[2], b[2]) - max(a[0], b[0])
+        narrowest = max(1, min(a[2] - a[0], b[2] - b[0]))
+        return y_gap <= tolerance and x_overlap >= overlap * narrowest
+
     merged: list[list[int]] = []
-    for box in boxes:
-        joined = False
+    for box in sorted(boxes, key=lambda b: (b[1], b[0])):
         for other in merged:
-            gap = max(box[1], other[1]) - min(box[3], other[3])
-            if gap > tolerance:
-                continue
-            x_overlap = min(box[2], other[2]) - max(box[0], other[0])
-            narrowest = min(box[2] - box[0], other[2] - other[0], 1)
-            if x_overlap < overlap * narrowest:
-                continue
-            other[0] = min(other[0], box[0])
-            other[1] = min(other[1], box[1])
-            other[2] = max(other[2], box[2])
-            other[3] = max(other[3], box[3])
-            joined = True
-            break
-        if not joined:
+            if joins(box, other):
+                other[0] = min(other[0], box[0])
+                other[1] = min(other[1], box[1])
+                other[2] = max(other[2], box[2])
+                other[3] = max(other[3], box[3])
+                break
+        else:
             merged.append(list(box))
 
     # One pass rarely settles: a box merged late can now touch an earlier block.
@@ -353,11 +417,8 @@ def _merge_boxes(
         changed = False
         for i in range(len(merged)):
             for j in range(i + 1, len(merged)):
-                a, b = merged[i], merged[j]
-                gap = max(a[1], b[1]) - min(a[3], b[3])
-                x_overlap = min(a[2], b[2]) - max(a[0], b[0])
-                narrowest = min(a[2] - a[0], b[2] - b[0], 1)
-                if gap <= tolerance and x_overlap >= overlap * narrowest:
+                if joins(merged[i], merged[j]):
+                    a, b = merged[i], merged[j]
                     a[0], a[1] = min(a[0], b[0]), min(a[1], b[1])
                     a[2], a[3] = max(a[2], b[2]), max(a[3], b[3])
                     merged.pop(j)
@@ -434,7 +495,8 @@ def find_regions(
     raw = ink_mask(image)
     # Read the column rules off the board *before* erasing them, then work on
     # the cleaned mask.
-    cuts = rule_cuts(raw)
+    spans = rule_spans(raw)
+    cuts = sorted({x for x, _, _ in spans})
     mask = remove_rules(raw)
 
     columns = find_columns(
@@ -446,7 +508,8 @@ def find_regions(
     min_area = max(40, int(board_area * min_area_fraction * 0.3))
 
     regions: list[Region] = []
-    for column_index, (x0, x1) in enumerate(columns):
+    raw_boxes: list[list[int]] = []
+    for x0, x1 in columns:
         strip = mask[:, x0:x1]
         boxes = _components(_smear(strip, gap_fraction), min_height, min_area)
         if not boxes:
@@ -461,25 +524,48 @@ def find_regions(
             by0 = int(max(0, box[1] - pad))
             bx1 = int(min(width, x0 + box[2] + pad))
             by1 = int(min(height, box[3] + pad))
-            if bx1 <= bx0 or by1 <= by0:
-                continue
+            if bx1 > bx0 and by1 > by0:
+                raw_boxes.append([bx0, by0, bx1, by1])
 
-            area = (bx1 - bx0) * (by1 - by0)
-            if area < board_area * min_area_fraction:
-                continue
-            sub = mask[by0:by1, bx0:bx1]
-            ink = float((sub > 0).mean())
-            if ink < min_ink_fraction:
-                continue
+    # A column cut applies to the whole height, but the rule that produced it
+    # usually does not: on the reference handwriting lecture the divider spans
+    # the top two thirds, and below it the cut sliced a formula in half,
+    # leaving a 30px sliver of "d/dx" as its own region. A final pass rejoins
+    # what the cut separated.
+    #
+    # Same-line joins only. Allowing the stacked rule here merged the columns
+    # straight back together - the whiteboard collapsed to one region per board
+    # again - because pooling every column's boxes raises the median line
+    # height and with it the vertical tolerance. Two halves of a sliced line
+    # are side by side and a few pixels apart; two real columns are not.
+    if raw_boxes:
+        global_reference = float(np.median([b[3] - b[1] for b in raw_boxes]))
+        raw_boxes = _merge_boxes(
+            raw_boxes, line_gap, overlap, global_reference,
+            same_line_only=True, barriers=spans,
+            sliver_width=1.5 * global_reference,
+        )
 
-            regions.append(Region(
-                box=(bx0, by0, bx1, by1),
-                column=column_index,
-                order=0,
-                ink_fraction=round(ink, 4),
-                area_fraction=round(area / board_area, 4),
-                lines=count_lines(sub),
-            ))
+    for bx0, by0, bx1, by1 in raw_boxes:
+        area = (bx1 - bx0) * (by1 - by0)
+        if area < board_area * min_area_fraction:
+            continue
+        sub = mask[by0:by1, bx0:bx1]
+        ink = float((sub > 0).mean())
+        if ink < min_ink_fraction:
+            continue
+        centre = (bx0 + bx1) // 2
+        column_index = next(
+            (i for i, (c0, c1) in enumerate(columns) if c0 <= centre < c1), 0
+        )
+        regions.append(Region(
+            box=(bx0, by0, bx1, by1),
+            column=column_index,
+            order=0,
+            ink_fraction=round(ink, 4),
+            area_fraction=round(area / board_area, 4),
+            lines=count_lines(sub),
+        ))
 
     # Reading order, and a cap so one noisy board cannot dominate a run. The cap
     # keeps the largest regions: speckle is small, content is not.
