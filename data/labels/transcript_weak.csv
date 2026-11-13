@@ -1,0 +1,380 @@
+video_id,index,weak_label,agreement,rules,text
+OgbBtDCNELA,0,off_topic,1.0,\b(?:hello|hi) (?:everyone|guys|students)\b,Hello everyone.
+OgbBtDCNELA,1,exam_hint,1.0,\b(?:very )?important (?:for|question|topic|point)\b | \b(?:jee|neet|kvpy)\b,"This is here, your physics master teacher at vedantu, and today we are going to revise the entire chapter of reoptics, which is very important for jay neet as well as boats."
+OgbBtDCNELA,2,exam_hint,1.0,\bexams?\b|\bexamination\b | \bmake sure you\b,"So just before your examination, or while you are preparing for this chapter or revising through the problems, make sure you put on your earphones and see this video again and again so you can brush up all the concepts as well as the formulas."
+OgbBtDCNELA,3,,0.0,,"So let's get started, and the first important thing that I want to talk about is the kinds of images."
+OgbBtDCNELA,4,,0.0,,"A real image is formed when the rays converge at a particular point, like it's shown over here, and it produces a crisp image on the screen."
+OgbBtDCNELA,5,example,1.0,\blike (?:the|a|when) \w+,"Yes, real images can be obtained on a screen, like the one shown over here, using some lenses or mirrors."
+OgbBtDCNELA,6,,0.0,,And the next kind of image that can be formed is a virtual image.
+OgbBtDCNELA,7,example,1.0,\blike (?:the|a|when) \w+,"And a virtual image is formed when the rays appear to diverge from a particular point, like the one shown over here, and the best example for that is observing an object using a magnifying glass."
+OgbBtDCNELA,8,,0.0,,So you are on the other side and the image formed over here is virtual.
+OgbBtDCNELA,9,,0.0,,"You cannot touch it, it gives you just the feel as if it's there on the other side."
+OgbBtDCNELA,10,,0.0,,"Next, let's talk about reflection."
+OgbBtDCNELA,11,,0.0,,Now the first law says that the incident ray and the reflected ray both make the same angles with the normal drawn to the reflecting surface.
+OgbBtDCNELA,12,,0.0,,"Not just that, the incident ray, the normal as well as the reflected ray, all of them are in the same plane."
+OgbBtDCNELA,13,,0.0,,"And remember, these laws are not just valid for plane mirrors, but also for any kind of curved or spherical mirrors."
+OgbBtDCNELA,14,,0.0,,Now let's discuss the different properties of the images formed by a plane mirror.
+OgbBtDCNELA,15,,0.0,,"Like you can see over here, the image size and the object size are always the same."
+OgbBtDCNELA,16,,0.0,,"Not just that, the image and the object are equidistant from the mirror."
+OgbBtDCNELA,17,exam_hint,1.0,\bremember (?:this|that)\b,Also remember that the image formed by a plane mirror is virtual.
+OgbBtDCNELA,18,,0.0,,That means you cannot go behind the mirror and find the person behind you.
+OgbBtDCNELA,19,,0.0,,"Not just that, it's erect and it is laterally inverted."
+OgbBtDCNELA,20,,0.0,,That means the left of the person is the right of the person inside the mirror.
+OgbBtDCNELA,21,,0.0,,"If you take a mirror and place it in the path of light, then the path of light gets deflected by a certain angle."
+OgbBtDCNELA,22,definition,1.0,\bis (?:called|known as|defined as|termed)\b | \bis the (?:ratio|measure|distance|angle|point|property|phenomenon)\b,"Now that certain angle is called as the angle of deviation, which is the angle which the reflected ray makes with the incident ray, and that angle of deviation for a single surface is given by 180 degrees minus 2 theta."
+OgbBtDCNELA,23,,0.0,,"Now if you take a mirror and you rotate it by a certain angle theta, then the reflected ray rotates by twice the angle, which is 2 theta."
+OgbBtDCNELA,24,,0.0,,"And if you have two mirrors inclined at a certain angle theta, then the reflected rays deviation with respect to the incident ray is independent of the angle of incidence, but in fact it depends only on the angle between the two mirrors, and the final deviation is given by 360 degrees minus 2 theta."
+OgbBtDCNELA,25,,0.0,,"If you take a mirror at rest and you take an object and move it towards the mirror, you will see that the image velocity is equal to the object velocity, but with a negative sign because the directions are opposite."
+OgbBtDCNELA,26,,0.0,,And all of this is with respect to the mirror.
+OgbBtDCNELA,27,,0.0,,"But if you keep the object at rest and move the mirror itself with the velocity of v, then you will find that the image will move with twice the velocity as that of the mirror."
+OgbBtDCNELA,28,,0.0,,Now you might have often visited a barbell shop or a saloon where you find multiple images of yourself on either side.
+OgbBtDCNELA,29,,0.0,,"The reason why this happens is because your image, formed by the reflection from the first mirror, is going to be the object for the next reflection, and that image will be the object for the next reflection, and that's how you figure out all the images formed by multiple mirrors."
+OgbBtDCNELA,30,,0.0,,"Now that we have spoken about plane mirrors, let's talk about curved mirrors."
+OgbBtDCNELA,31,,0.0,,Concave and convex mirrors are nothing but a part of a bigger spherical mirror.
+OgbBtDCNELA,32,,0.0,,"When you silver the outer surface, it becomes a concave mirror, and when you silver the inner surface, then it becomes a convex mirror."
+OgbBtDCNELA,33,definition,1.0,\bis (?:called|known as|defined as|termed)\b,The center of the bigger sphere which the mirror is a part of is called as the center of curvature and the radius of that bigger sphere is called as the radius of curvature.
+OgbBtDCNELA,34,definition,1.0,\bis (?:called|known as|defined as|termed)\b,The pole is the center of that curved mirror and the line which passes from the center and the pole is called as the principal axis.
+OgbBtDCNELA,35,,0.0,,"When you have parallel rays which are incident on a concave mirror, they merge at a particular point."
+OgbBtDCNELA,36,,0.0,,"But in case of a convex mirror, these parallel rays appear to diverge from a particular point."
+OgbBtDCNELA,37,,0.0,,That point is nothing but the focal point and is also known as the principal focus.
+OgbBtDCNELA,38,definition,0.545,\bis (?:called|known as|defined as|termed)\b,The distance between the pole and the focal point is called as the focal length of that particular curved mirror and the relationship with the radius of curvature is given by f is equal to r divided by two.
+OgbBtDCNELA,39,,0.0,,"If you geometrically want to locate the exact position of the image, then you just need to follow some simple rules."
+OgbBtDCNELA,40,,0.0,,"Also, remember: you just need two rays to locate the exact position of an image formed by a point object."
+OgbBtDCNELA,41,,0.0,,"Now the rule number one says that when you have a ray which passes through the center of curvature or appears to pass through the center of curvature, it retraces back the same path."
+OgbBtDCNELA,42,,0.0,,"The rule number two says that when you have a ray which is parallel to the principal axis, then after the reflection it passes through the focus for a concave mirror, or it appears to pass, when extended, through the focus for the convex mirror."
+OgbBtDCNELA,43,,0.0,,"Now the rule number three says: when you have a ray which is incident on the pole, then it reflects back symmetrically about the principal axis on the other side."
+OgbBtDCNELA,44,derivation,1.0,\b1 by [a-z]\b,"If you want to find out the characteristics of the image formed, as well as its location, then you need to use the mirror formula, which is: 1 by f is equal to 1 by v plus 1 by u. V is the image distance, u is the object distance, and the values have to be substituted with proper signs, which you have already studied in your 10th grade."
+OgbBtDCNELA,45,derivation,1.0,\bcomes out to be\b,"Now, the image can also be magnified, and the height of the image upon the height of the object is given by negative v, by u. Now, if this ratio comes out to be positive, then the image is erect."
+OgbBtDCNELA,46,derivation,1.0,\bcomes out to be\b,"If this ratio comes out to be negative, then the image is inverted, and if the magnitude of this magnification comes out to be more than one, then the image is magnified, and if the magnitude comes out to be less than 1, then the image is diminished."
+OgbBtDCNELA,47,,0.0,,"Also, remember, the image can be magnified along the principal axis and the width of the image upon the width of the object has the same ratio as that of the velocity of the image upon the velocity of the object."
+OgbBtDCNELA,48,,0.0,,This can be used to solve the problems which involve motion of the object or the image.
+OgbBtDCNELA,49,,0.0,,"And remember, the ratio is negative: v square by u square."
+OgbBtDCNELA,50,,0.0,,"The last one is the power formula of the mirror, and the power tells you the degree of convergence or the divergence produced by an optical instrument."
+OgbBtDCNELA,51,,0.0,,"If the power is positive, then the optical device is converging and if it is negative then it is a diverging device."
+OgbBtDCNELA,52,derivation,1.0,\bformula (?:is|for|becomes)\b | \b1 by [a-z]\b,The formula for a mirror is negative 1 by f.
+OgbBtDCNELA,53,,0.0,,"When light changes the medium, then it also changes its speed and it also bends."
+OgbBtDCNELA,54,definition,1.0,\bis (?:called|known as|defined as|termed)\b | \b(?:this|that) (?:phenomena|phenomenon) is\b,This phenomena is called as refraction.
+OgbBtDCNELA,55,,0.0,,"Now, when the light rays go from a rare medium like air to a denser medium like water, then they bend towards the normal."
+OgbBtDCNELA,56,,0.0,,"But if they go from a dense medium like glass to rare medium like air, then they bend away from the normal."
+OgbBtDCNELA,57,,0.0,,"Now the relationship between the angle of incidence and the angle of refraction is given by snell's law, mathematically, and it states that sine of incident angle upon sine of refracted angle is constant for a given pair of medium, and if the light goes from first medium to second medium it's denoted as 1 mu 2 and it's also called as the relative refractive index."
+OgbBtDCNELA,58,,0.0,,"Now remember, this is pronounced as the refractive index of 2 with respect to 1, so that can be confusing at times."
+OgbBtDCNELA,59,,0.0,,"Also, 1 mu mu2 is speed of light in the first medium upon speed of light in the second medium."
+OgbBtDCNELA,60,,0.0,,It's also equal to wavelength of light in the first medium upon the wavelength of light in the second medium.
+OgbBtDCNELA,61,,0.0,,This is true because the frequency of light does not change.
+OgbBtDCNELA,62,exam_hint,1.0,\bremember (?:this|that)\b,And also remember this is equal to absolute refractive index of medium two upon absolute refractive index of medium one.
+OgbBtDCNELA,63,,0.0,,"When the light rays go from dense medium to rare medium, there is a chance that the light rays may not come out on the rarer side."
+OgbBtDCNELA,64,,0.0,,"In fact, there is an angle of incidence in the denser medium for which the refracted rays make 90 degrees with the normal or they come out parallel to the surface."
+OgbBtDCNELA,65,definition,1.0,\bis (?:called|known as|defined as|termed)\b,That angle of incidence is called as the critical angle.
+OgbBtDCNELA,66,,0.0,,"And for all angles of incidences inside the denser medium which are more than the critical angle, the light rays do not emerge on the rear side."
+OgbBtDCNELA,67,,0.0,,"In fact, they get totally internally reflected inside the denser medium."
+OgbBtDCNELA,68,,0.0,,This is the concept behind the transmission of light in optical fibers.
+OgbBtDCNELA,69,,0.0,,"Now that we have spoken about plane surface refraction, let's talk about refraction on the curved surfaces."
+OgbBtDCNELA,70,example,1.0,\bexamples? (?:would be|include|are|is)\b | \blike (?:the|a|when) \w+,"Examples would be like the fossil preserved in an amber glass, or watching through the meniscus of a fluid, or watching those tiny mini objects placed inside a transparent paper weight."
+OgbBtDCNELA,71,,0.0,,"Now, remember, for every curved surface reflection, snell's law is obeyed at every point where refraction occurs."
+OgbBtDCNELA,72,derivation,1.0,\b1 by [a-z]\b,"Now, the mathematical way of locating the image is given by this formula, which is: mu 2 by v minus mu 1 by u, is equal to mu 2 minus mu 1 by r, where r is the radius of curvature, and mu 2 and mu 1 are the refractive indices of the mediums where the refracted ray and the incident ring are present respectively."
+OgbBtDCNELA,73,derivation,1.0,\bequal to\b.*\bdivided by\b,"The magnification of the image is given by image height, by object height, which is equal to v mu 1 divided by u mu 2, and this can be remembered easily by remembering a cross over this formula."
+OgbBtDCNELA,74,,0.0,,"Like this, v mu1 and u mu2."
+OgbBtDCNELA,75,,0.0,,Refraction also leads us to believe that the pool is actually shallower than what it actually is.
+OgbBtDCNELA,76,,0.0,,"So if you are an observer outside the pool, you will find that the apparent depth is slightly lesser than the actual depth, and the apparent depth is the actual depth divided by mu, where mu is the relative refractive index."
+OgbBtDCNELA,77,,0.0,,"But if you are an observer inside the denser medium and you look outside, then you will find that the apparent height is taller than the actual height."
+OgbBtDCNELA,78,,0.0,,And the apparent height is given by mu times of the actual height of the object.
+OgbBtDCNELA,79,,0.0,,Now this phenomena also leads to the apparent shift produced by the glass slab.
+OgbBtDCNELA,80,,0.0,,"So if you observe an object via a glass slab of certain thickness h, you will see that the image is formed slightly closer than the actual distance and that produces the apparent shift."
+OgbBtDCNELA,81,derivation,1.0,\bformula (?:is|for|becomes)\b,"And the formula for the apparent shift produced by the glass lab of thickness h is given by h into 1 minus 1 by mu, where mu is the refractive index of the glass slab."
+OgbBtDCNELA,82,,0.0,,When you have two curved surfaces it makes up a lens.
+OgbBtDCNELA,83,,0.0,,"In case of a convex lens, the rays, which are parallel, merge at a particular point, but in case of a concave lens, the rays appear to diverge from a particular point when placed in a rarer medium."
+OgbBtDCNELA,84,derivation,1.0,\b1 by [a-z]\b,"Now, the focal length is given by the lens maker formula, which is nothing but 1 by f is equal to mu minus 1 into 1 by r1 minus 1 by r2."
+OgbBtDCNELA,85,,0.0,,"R1 and r 2 are the radii of curvature of those refracting surfaces, and mu is always the relative refractive index."
+OgbBtDCNELA,86,,0.0,,"Just like you had rules for locating the nature and the location of the image in case of mirrors, similarly there are very simple rules in case of lenses as well."
+OgbBtDCNELA,87,,0.0,,"The first rule says that when you have rays which are parallel to the principal axis, then they meet at a particular point for a convex lens or they appear to diverge from a particular point in case of a concave lens."
+OgbBtDCNELA,88,,0.0,,"Now, the second rule says that when you have a ray which passes through the pole, then it goes undeviated on the other side."
+OgbBtDCNELA,89,,0.0,,"And the third rule is when you have a ray which passes through the focal point or appears to pass through the focal point, then after the refraction, you will see that they will become parallel to the principal axis."
+OgbBtDCNELA,90,,0.0,,This comes from the reversibility principle of light as well.
+OgbBtDCNELA,91,,0.0,,"Also, it's a very good practice to mark and draw all the kinds of images that will be formed by the object placed at different, different locations, and it's very important that you visualize this: how the image nature changes or the magnification changes for a convex lens as well as for a concave lens."
+OgbBtDCNELA,92,,0.0,,It gives you a realistic feeling of what kind of images are formed by the ray diagram.
+OgbBtDCNELA,93,derivation,1.0,\b1 by [a-z]\b,"If you want to find the location and the nature of the image mathematically, that's when you use the lens formula, which is 1 by f is equal to 1 by v minus 1 by u, and v is the image distance, use the object distance with proper sign convention."
+OgbBtDCNELA,94,derivation,1.0,\bformula (?:is|for|becomes)\b,"Notice this formula is very similar to the mirror formula, just that there is no plus sign."
+OgbBtDCNELA,95,,0.0,,Instead there is a negative sign.
+OgbBtDCNELA,96,derivation,1.0,\bformula (?:is|for|becomes)\b,"In fact, the formula for magnification along the perpendicular direction of the principal axis is image height by object height, which is v by u notice the minus sign is missing over here."
+OgbBtDCNELA,97,derivation,1.0,\bformula (?:is|for|becomes)\b,And the formula for magnification along the principal axis that's given by v square by u square.
+OgbBtDCNELA,98,derivation,1.0,\bformula (?:is|for|becomes)\b,"Notice the minus sign which was there in the mirror formula is not there and it is nothing but the width of the image along the principal axis upon the width of the object along the principal axis, and it is also same as the image velocity upon the object, velocity again useful for solving motion related problems."
+OgbBtDCNELA,99,,0.0,,"Similarly, you have the power formula."
+OgbBtDCNELA,100,,0.0,,"Notice again the negative sign is missing in case of the lens, and it's one by the focal length of the lens."
+OgbBtDCNELA,101,,0.0,,"Now, when you have more than one lenses combined together and both the lenses are thin, you can always combine them into one effective lens."
+OgbBtDCNELA,102,,0.0,,And the power of the effective lens is just the simple addition of the power of the individual lenses.
+OgbBtDCNELA,103,derivation,1.0,\bhence\b,"Hence, one upon the effective focal length is one upon f1 plus one upon f2, where f1 and f2 are the focal length of the individual lenses."
+OgbBtDCNELA,104,,0.0,,"In case of a lens which is silvered on one side, what you need to do is convert it by breaking it up into two lenses and one curved mirror."
+OgbBtDCNELA,105,derivation,1.0,\bhence\b,"Now what happens is the refraction happens two times and the reflection happens once, hence the two lenses and the mirror."
+OgbBtDCNELA,106,derivation,0.526,\bhence\b,"Now all of these three can be combined together into one single mirror, because the rays which are falling onto the silvered lens effectively return back, so hence it behaves like a curved mirror."
+OgbBtDCNELA,107,,0.0,,Now all you need to do is add the power of the lens and this lens and the power of this mirror.
+OgbBtDCNELA,108,,0.0,,That will give you the power of the equivalent mirror.
+OgbBtDCNELA,109,derivation,1.0,\bformula (?:is|for|becomes)\b,"Now we all know the formula for converting power into focal length, and that will help you solve the problem really easily."
+OgbBtDCNELA,110,exam_hint,0.652,\bboard exams?\b|\bboards\b | \bdo not forget\b|\bdon't forget\b,"Now, if you have loved this session and this video, do not forget to smash that like button out there and share it with your friends who are preparing for jay, need boards and all such competitive examinations, and subscribe to our channel for more such videos."
+OgbBtDCNELA,111,off_topic,0.516,\b(?:subscribe|like the video|comment below|telegram|instagram|handle)\b,"And if you want to know more about me, do not forget you can also follow me on my instagram."
+OgbBtDCNELA,112,off_topic,1.0,\b(?:subscribe|like the video|comment below|telegram|instagram|handle)\b,Handle that stress underscore with atum.
+fSBg_3qTmwI,0,off_topic,1.0,\bwelcome (?:to|back)\b,Welcome to.
+fSBg_3qTmwI,1,,0.0,,I lecture online and here's another example of how you take a derivative of something that is began to look a little complicated.
+fSBg_3qTmwI,2,,0.0,,We have two functions that are multiplied together.
+fSBg_3qTmwI,3,definition,1.0,\bmeans that\b,"They each raised to some exponent and then does divide about another function that is also raised to an exponent, which means that we are going to have to use the product rule, the quotient rule and the chain rule all in the same problem."
+fSBg_3qTmwI,4,,0.0,,So how do you do that?
+fSBg_3qTmwI,5,,0.0,,"All right, let's give it a try."
+fSBg_3qTmwI,6,,0.0,,Why?
+fSBg_3qTmwI,7,,0.0,,Prime equals?
+fSBg_3qTmwI,8,,0.0,,So where did we start?
+fSBg_3qTmwI,9,,0.0,,So you can think of having the numerator and the denominator.
+fSBg_3qTmwI,10,,0.0,,So we're going to start with the quotient rule.
+fSBg_3qTmwI,11,,0.0,,"In the numerator we have a product, so when we deal with the numerator we're going to then use a product rule and in all cases we have an exponent."
+fSBg_3qTmwI,12,,0.0,,So we'll have to use a chain rule anytime we have to take a derivative somewhere.
+fSBg_3qTmwI,13,,0.0,,"So, starting out with the, the quotient rule, we're going to say alright, that means we're going to take the denominator, the function other than a mater, right here."
+fSBg_3qTmwI,14,,0.0,,"So that would be 2x cubed minus x squared, like that, raised to the fifth power."
+fSBg_3qTmwI,15,,0.0,,So that's the denominator times the derivative of the numerator.
+fSBg_3qTmwI,16,,0.0,,"Now the numerator is a product, so we have to use the product rule for that."
+fSBg_3qTmwI,17,,0.0,,"So times the first, which is x squared minus 5, to the third power, times the derivative of the second."
+fSBg_3qTmwI,18,,0.0,,So there we use the chain rule.
+fSBg_3qTmwI,19,,0.0,,"So it's 2 times x squared plus 3 to the first power, times the derivative of what's inside, which is 2x."
+fSBg_3qTmwI,20,,0.0,,"Okay, now you may say: oh, I'm getting lost here."
+fSBg_3qTmwI,21,,0.0,,So we were using the quotient rule.
+fSBg_3qTmwI,22,,0.0,,We took the denominator times the derivative of the numerator that was a product.
+fSBg_3qTmwI,23,,0.0,,So we took the first times the derivative of the second plus the second x squared plus 3 to the second power times the derivative of the first.
+fSBg_3qTmwI,24,,0.0,,"So then we use the chain rule, so that means 3 times x squared minus 5 to the second power times the derivative what's inside, which is 2x."
+fSBg_3qTmwI,25,,0.0,,And now let's see if we're back on track.
+fSBg_3qTmwI,26,,0.0,,"So we have the first time to do, we have the second and the second is a product."
+fSBg_3qTmwI,27,,0.0,,So that means we have to use a product rule.
+fSBg_3qTmwI,28,derivation,1.0,\bminus\b.*\bplus\b|\bplus\b.*\bminus\b,"So that means the first time server, the second plus the second derivative first, okay, minus the numerator, which is x squared minus five to the third power times x squared plus three."
+fSBg_3qTmwI,29,,0.0,,"To the second power times the derivative of the denominator, which is this, right here, and we have to use a chain rule."
+fSBg_3qTmwI,30,,0.0,,"So it would be five times 2x cubed, minus x squared to the fourth power times the derivative."
+fSBg_3qTmwI,31,,0.0,,"What's inside, which is 2 times 3, which is 6 X minus 2x."
+fSBg_3qTmwI,32,,0.0,,"And oh, note that 6x squared, because if I multiply the 2 times 3, I have to subtract one from the exponent, so three becomes a 2 and it's minus two X to the first power."
+fSBg_3qTmwI,33,,0.0,,"Alright, now I think I'm good."
+fSBg_3qTmwI,34,,0.0,,Let's see if we're there.
+fSBg_3qTmwI,35,definition,1.0,\bmeans that\b,"So is the denominator times the derivative of the numerator, which is a product, minus the numerator, which is right here, times the derivative, the denominator, all over the denominator squared, so that would be 2x cubed minus x squared to the fifth power squared, which means that a tenth power, alright."
+fSBg_3qTmwI,36,,0.0,,"So again, it's always good to go back and make sure we did this correctly."
+fSBg_3qTmwI,37,,0.0,,So we have a combination of a product in the numerator and a koushin.
+fSBg_3qTmwI,38,,0.0,,So we're going to use a quotient rule.
+fSBg_3qTmwI,39,,0.0,,"We take the denominator times the derivative of the numerator, which is a product."
+fSBg_3qTmwI,40,,0.0,,"So we use the product rule minus the numerator, right here, times the derivative of the denominator, use a chain rule, all divided by the denominator squared, which is this right here."
+fSBg_3qTmwI,41,,0.0,,"And so, in essence, at this point we have found the derivative of our problem."
+fSBg_3qTmwI,42,,0.0,,"We probably now want to simplify it, if we can."
+fSBg_3qTmwI,43,,0.0,,"So over here, if look what's inside the brackets here, is there something that's common?"
+fSBg_3qTmwI,44,,0.0,,"And yes, there is this next square minus five and there's an X square minus five, so that's common."
+fSBg_3qTmwI,45,,0.0,,We have a X square plus 3 and an X square plus 3.
+fSBg_3qTmwI,46,,0.0,,That's common.
+fSBg_3qTmwI,47,,0.0,,"We have a 2x and 2x, so it's all common."
+fSBg_3qTmwI,48,,0.0,,So we can factor all that out.
+fSBg_3qTmwI,49,,0.0,,So let's start with that.
+fSBg_3qTmwI,50,,0.0,,We'll do it one step at a time.
+fSBg_3qTmwI,51,,0.0,,So we have Y prime is equal to 2x cubed minus x squared to the fifth power times.
+fSBg_3qTmwI,52,,0.0,,Now what's in the brackets?
+fSBg_3qTmwI,53,,0.0,,Let's factor out what's common.
+fSBg_3qTmwI,54,,0.0,,We could factor out a 2x x squared 5 to the second power and an x squared 3 to the first power.
+fSBg_3qTmwI,55,,0.0,,So that's x squared 5 to the second power.
+fSBg_3qTmwI,56,,0.0,,We have an X square plus 3 to the first power and we have a 2x.
+fSBg_3qTmwI,57,,0.0,,"All that is factored out, and then we have left use big parentheses."
+fSBg_3qTmwI,58,,0.0,,We have an x squared 5 to the first power.
+fSBg_3qTmwI,59,,0.0,,We have a 2.
+fSBg_3qTmwI,60,,0.0,,This is factored out and that's factored out.
+fSBg_3qTmwI,61,,0.0,,This is factored out.
+fSBg_3qTmwI,62,,0.0,,We have one of those factor out and not factored out.
+fSBg_3qTmwI,63,derivation,1.0,\bminus\b.*\bplus\b|\bplus\b.*\bminus\b,"So plus three times X square, mmm, not X square minus five, it's x squared plus three, x squared plus three."
+fSBg_3qTmwI,64,,0.0,,"We have one of those, all right."
+fSBg_3qTmwI,65,,0.0,,So this is the quantity within the brackets and we factored out what is common in these two terms.
+fSBg_3qTmwI,66,,0.0,,"So remember, there's a term here plus a term there."
+fSBg_3qTmwI,67,,0.0,,What was common we factored out.
+fSBg_3qTmwI,68,,0.0,,We still have to copy down what we have over here.
+fSBg_3qTmwI,69,,0.0,,So now we have x squared 5 cubed times x squared plus 3 squared times 5 times 2x cubed.
+fSBg_3qTmwI,70,,0.0,,"X squared to the fourth power times 6x squared 2 X, and the whole thing divided by 2x cubed x squared to the 10 power mm-hmm."
+fSBg_3qTmwI,71,,0.0,,So we have one term here minus another term there.
+fSBg_3qTmwI,72,,0.0,,Is there anything that's common here?
+fSBg_3qTmwI,73,,0.0,,We have an x squared minus 5 to the 2nd power.
+fSBg_3qTmwI,74,,0.0,,We have an x squared minus 5 to the 3rd power.
+fSBg_3qTmwI,75,,0.0,,We have a 2x cubed minus x squared to the 5th power.
+fSBg_3qTmwI,76,,0.0,,We have a 2x cubed minus x squared to the 4th power.
+fSBg_3qTmwI,77,,0.0,,We have an x squared plus 3 and an x squared plus 3.
+fSBg_3qTmwI,78,,0.0,,That's common
+fSBg_3qTmwI,79,,0.0,,and I think that's it.
+fSBg_3qTmwI,80,,0.0,,"So, as you can see, we can just continue to simplify this by factoring out anything else common."
+fSBg_3qTmwI,81,,0.0,,So I'm going to use a different color to show you what I'm talking about.
+fSBg_3qTmwI,82,,0.0,,"So we have this right here, this right here."
+fSBg_3qTmwI,83,,0.0,,So is there anything that's multiplied together that's common?
+fSBg_3qTmwI,84,,0.0,,"And so, to begin with, I find this here I'll just circle that part without the exponent and we have the same thing."
+fSBg_3qTmwI,85,,0.0,,Let's see here: 2x cubed minus x squared.
+fSBg_3qTmwI,86,,0.0,,We have the same thing over here.
+fSBg_3qTmwI,87,,0.0,,"So there, so that can be factored out."
+fSBg_3qTmwI,88,,0.0,,Let me use a different color again.
+fSBg_3qTmwI,89,,0.0,,So we have an x squared minus 5 here.
+fSBg_3qTmwI,90,,0.0,,Not very good pen here in X square minus 5 over here.
+fSBg_3qTmwI,91,,0.0,,"So that's common, so that can be factored out."
+fSBg_3qTmwI,92,,0.0,,And let me find a different color.
+fSBg_3qTmwI,93,,0.0,,What else do we have?
+fSBg_3qTmwI,94,,0.0,,"We have an x squared plus 3 here and an x squared plus 3, so this and this can be factored out"
+fSBg_3qTmwI,95,,0.0,,and I believe I have everything.
+fSBg_3qTmwI,96,,0.0,,"So let's do that, let's factor those up."
+fSBg_3qTmwI,97,,0.0,,See what we end up with.
+fSBg_3qTmwI,98,,0.0,,So Y prime is equal to.
+fSBg_3qTmwI,99,,0.0,,"So we have a 2x cubed minus x squared to the fifth here, and we have a 2x cubed minus x squared to the fourth here, so I can pull out a 2x cubed minus x squared to the fourth, have an x squared minus 5 squared and x squared minus 5 cube, so I can pull out an x squared minus 5 squared."
+fSBg_3qTmwI,100,,0.0,,"I have an x squared plus 3 and x squared plus 3 squared, so I can pull out an x squared plus 3 to the first power."
+fSBg_3qTmwI,101,,0.0,,"When I do that, what do I have left in here?"
+fSBg_3qTmwI,102,,0.0,,"I pulled out this to the fourth, so I have an X or 2x cubed minus x squared to the first power left."
+fSBg_3qTmwI,103,,0.0,,"I pull that: an X square minus five square, so that's gone."
+fSBg_3qTmwI,104,,0.0,,I pull that: an x squared plus three.
+fSBg_3qTmwI,105,,0.0,,That is gone.
+fSBg_3qTmwI,106,,0.0,,"I still have a 2x and then I still have this quantity right here, so I'll put another bracket in for that."
+fSBg_3qTmwI,107,derivation,1.0,\bminus\b.*\bplus\b|\bplus\b.*\bminus\b,So I have a x squared minus five times 2 plus 3 times x squared plus 3.
+fSBg_3qTmwI,108,,0.0,,"Now, essentially, I could probably multiply this out and simplify that, so I can probably do that and go ahead."
+fSBg_3qTmwI,109,,0.0,,I will do that next.
+fSBg_3qTmwI,110,,0.0,,Then I have minus.
+fSBg_3qTmwI,111,,0.0,,Now I have this portion left
+fSBg_3qTmwI,112,,0.0,,and I already pulled out these things right here.
+fSBg_3qTmwI,113,,0.0,,So what do I have left?
+fSBg_3qTmwI,114,,0.0,,"I pull out a 2x cubed minus x squared to the fourth power, so this is gone."
+fSBg_3qTmwI,115,,0.0,,I still have the 5.
+fSBg_3qTmwI,116,,0.0,,"I still have one of these, because I always pull out x squared minus 5 to the second power, so that would be x squared minus 5."
+fSBg_3qTmwI,117,,0.0,,That's still there.
+fSBg_3qTmwI,118,,0.0,,I have an x squared plus 3 to the second power.
+fSBg_3qTmwI,119,,0.0,,"Only pull out one, so I still have an X square plus 3."
+fSBg_3qTmwI,120,,0.0,,I still have a times 5.
+fSBg_3qTmwI,121,,0.0,,"I pull this whole out, so that's gone"
+fSBg_3qTmwI,122,,0.0,,and I still have a 6x squared minus 2x.
+fSBg_3qTmwI,123,,0.0,,"Excuse me, and the whole thing is divided by the denominator 2x cubed minus x squared to the 10th power."
+fSBg_3qTmwI,124,,0.0,,Now I notice that I have a 2x cubed minus x squared to the 4th power and a 2x cubed minus 2x to the 10th power.
+fSBg_3qTmwI,125,,0.0,,"So this here cancels out with four-dose, so this becomes to the sixth power."
+fSBg_3qTmwI,126,,0.0,,That simplifies a little bit.
+fSBg_3qTmwI,127,,0.0,,I can continue on.
+fSBg_3qTmwI,128,,0.0,,I can go ahead and multiply these out and combine like terms.
+fSBg_3qTmwI,129,,0.0,,So I have a 2x squared plus 3x squared up becomes 5x squared.
+fSBg_3qTmwI,130,derivation,1.0,\bminus\b.*\bplus\b|\bplus\b.*\bminus\b,"I have a minus 10 and a plus 9, so that becomes a, a mmm minus 1."
+fSBg_3qTmwI,131,,0.0,,"So I can combine that a little bit if I want, and I could probably pull out some of the things."
+fSBg_3qTmwI,132,,0.0,,"I can factor out an x squared out of here, and so you can see you can just continue to simplify and simplify, but that's really an algebraic exercise."
+fSBg_3qTmwI,133,,0.0,,So I think at this point I'll just go ahead and stop and let you work on the rest if you want.
+fSBg_3qTmwI,134,,0.0,,But that is the derivative of our initial function.
+fSBg_3qTmwI,135,,0.0,,"You can see, that can get quite complicated and quite messy and the key to getting the right answer is not to make a single little mistake, which is obviously easy to do here."
+fSBg_3qTmwI,136,,0.0,,So using color coding like this helps.
+fSBg_3qTmwI,137,,0.0,,"And sing to yourself the same thing over and over again: if I have a product and a quotient, I'm going to start with the quotient rule to say to yourself: it's the denominator times the derivative of the numerator, minus the numerator times the derivative, the denominator all over the nominator squared."
+fSBg_3qTmwI,138,,0.0,,"And of course, when you take the derivative, the numerator, you realize: oh, I'm dealing with a product rule here, so you have to apply the product rule"
+fSBg_3qTmwI,139,,0.0,,and I'm also dealing with the chain rules.
+fSBg_3qTmwI,140,,0.0,,You have to use a chain rule in the product rule all at once here in that portion of the problem.
+fSBg_3qTmwI,141,,0.0,,"Alright, so give it a try and see if you come up with the same answer."
+fSBg_3qTmwI,142,,0.0,,Good luck.
+riXcZT2ICjA,0,,0.0,,"In this video, I want to familiarize you with the idea of a limit, which is a super important idea."
+riXcZT2ICjA,1,,0.0,,It's really the idea that all of calculus is based upon.
+riXcZT2ICjA,2,,0.0,,"But despite being so super important, it's actually a really, really, really, really, really, really simple idea."
+riXcZT2ICjA,3,,0.0,,"So let me draw a function here, actually, let me define a function here, a kind of a simple function."
+riXcZT2ICjA,4,example,1.0,\blet's (?:say|take|consider)\b,"So let's define f of x, let's say that f of x is going to be x minus 1 over x minus 1."
+riXcZT2ICjA,5,,0.0,,"And you might say, hey, Sal look, I have the same thing in the numerator and denominator."
+riXcZT2ICjA,6,,0.0,,"If I have something divided by itself, that would just be equal to 1."
+riXcZT2ICjA,7,,0.0,,Can't I just simplify this to f of x equals 1?
+riXcZT2ICjA,8,,0.0,,"And I would say, well, you're almost true, the difference between f of x equals 1 and this thing right over here, is that this thing can never equal-- this thing is undefined when x is equal to 1."
+riXcZT2ICjA,9,,0.0,,"Because if you set, let me define it."
+riXcZT2ICjA,10,,0.0,,"Let me write it over here, if you have f of, sorry not f of 0, if you have f of 1, what happens."
+riXcZT2ICjA,11,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"In the numerator, we get 1 minus 1, which is, let me just write it down, in the numerator, you get 0."
+riXcZT2ICjA,12,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"And in the denominator, you get 1 minus 1, which is also 0."
+riXcZT2ICjA,13,,0.0,,"And so anything divided by 0, including 0 divided by 0, this is undefined."
+riXcZT2ICjA,14,,0.0,,So you can make the simplification.
+riXcZT2ICjA,15,,0.0,,"You can say that this is you the same thing as f of x is equal to 1, but you would have to add the constraint that x cannot be equal to 1."
+riXcZT2ICjA,16,,0.0,,"Now this and this are equivalent, both of these are going to be equal to 1 for all other X's other than one, but at x equals 1, it becomes undefined."
+riXcZT2ICjA,17,,0.0,,This is undefined and this one's undefined.
+riXcZT2ICjA,18,,0.0,,So how would I graph this function.
+riXcZT2ICjA,19,,0.0,,So let me graph it.
+riXcZT2ICjA,20,,0.0,,"So that, is my y is equal to f of x axis, y is equal to f of x axis, and then this over here is my x-axis."
+riXcZT2ICjA,21,definition,0.571,\bis the (?:ratio|measure|distance|angle|point|property|phenomenon)\b,And then let's say this is the point x is equal to 1.
+riXcZT2ICjA,22,,0.0,,This over here would be x is equal to negative 1.
+riXcZT2ICjA,23,,0.0,,"This is y is equal to 1, right up there I could do negative 1."
+riXcZT2ICjA,24,,0.0,,but that matter much relative to this function right over here.
+riXcZT2ICjA,25,,0.0,,And let me graph it.
+riXcZT2ICjA,26,,0.0,,So it's essentially for any x other than 1 f of x is going to be equal to 1.
+riXcZT2ICjA,27,,0.0,,"So it's going to be, look like this."
+riXcZT2ICjA,28,,0.0,,"It's going to look like this, except at 1."
+riXcZT2ICjA,29,,0.0,,At 1 f of x is undefined.
+riXcZT2ICjA,30,,0.0,,"So I'm going to put a little bit of a gap right over here, the circle to signify that this function is not defined."
+riXcZT2ICjA,31,,0.0,,We don't know what this function equals at 1.
+riXcZT2ICjA,32,,0.0,,We never defined it.
+riXcZT2ICjA,33,,0.0,,This definition of the function doesn't tell us what to do with 1.
+riXcZT2ICjA,34,,0.0,,"It's literally undefined, literally undefined when x is equal to 1."
+riXcZT2ICjA,35,,0.0,,So this is the function right over here.
+riXcZT2ICjA,36,example,1.0,\blet's (?:say|take|consider)\b,"And so once again, if someone were to ask you what is f of 1, you go, and let's say that even though this was a function definition, you'd go, OK x is equal to 1, oh wait there's a gap in my function over here."
+riXcZT2ICjA,37,,0.0,,It is undefined.
+riXcZT2ICjA,38,,0.0,,So let me write it again.
+riXcZT2ICjA,39,,0.0,,"It's kind of redundant, but I'll rewrite it f of 1 is undefined."
+riXcZT2ICjA,40,,0.0,,"But what if I were to ask you, what is the function approaching as x equals 1."
+riXcZT2ICjA,41,,0.0,,And now this is starting to touch on the idea of a limit.
+riXcZT2ICjA,42,,0.0,,So as x gets closer and closer to 1.
+riXcZT2ICjA,43,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"So as we get closer and closer x is to 1, what is the function approaching."
+riXcZT2ICjA,44,,0.0,,"Well, this entire time, the function, what's a getting closer and closer to."
+riXcZT2ICjA,45,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"On the left hand side, no matter how close you get to 1, as long as you're not at 1, you're actually at f of x is equal to 1."
+riXcZT2ICjA,46,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"Over here from the right hand side, you get the same thing."
+riXcZT2ICjA,47,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"So you could say, and we'll get more and more familiar with this idea as we do more examples, that the limit as x and L-I-M, short for limit, as x approaches 1 of f of x is equal to, as we get closer, we can get unbelievably, we can get infinitely close to 1, as long as we're not at 1."
+riXcZT2ICjA,48,,0.0,,"And our function is going to be equal to 1, it's getting closer and closer and closer to 1."
+riXcZT2ICjA,49,,0.0,,It's actually at 1 the entire time.
+riXcZT2ICjA,50,,0.0,,"So in this case, we could say the limit as x approaches 1 of f of x is 1."
+riXcZT2ICjA,51,,0.0,,"So once again, it has very fancy notation, but it's just saying, look what is a function approaching as x gets closer and closer to 1."
+riXcZT2ICjA,52,,0.0,,"Let me do another example where we're dealing with a curve, just so that you have the general idea."
+riXcZT2ICjA,53,example,1.0,\blet's (?:say|take|consider)\b,"So let's say that I have the function f of x, let me just for the sake of variety, let me call it g of x. Let's say that we have g of x is equal to, I could define it this way, we could define it as x squared, when x does not equal, I don't know when x does not equal 2."
+riXcZT2ICjA,54,example,1.0,\blet's (?:say|take|consider)\b,And let's say that when x equals 2 it is equal to 1.
+riXcZT2ICjA,55,,0.0,,"So once again, a kind of an interesting function that, as you'll see, is not fully continuous, it has a discontinuity."
+riXcZT2ICjA,56,,0.0,,Let me graph it.
+riXcZT2ICjA,57,,0.0,,"So this is my y equals f of x axis, this is my x-axis right over here."
+riXcZT2ICjA,58,example,1.0,\blet's (?:say|take|consider)\b,"Let me draw x equals 2, x, let's say this is x equals 1, this is x equals 2, this is negative 1, this is negative 2."
+riXcZT2ICjA,59,,0.0,,"And then let me draw, so everywhere except x equals 2, it's equal to x squared."
+riXcZT2ICjA,60,,0.0,,So let me draw it like this.
+riXcZT2ICjA,61,,0.0,,"So it's going to be a parabola, looks something like this, let me draw a better version of the parabola."
+riXcZT2ICjA,62,,0.0,,So it'll look something like this.
+riXcZT2ICjA,63,,0.0,,"Not the most beautifully drawn parabola in the history of drawing parabolas, but I think it'll give you the idea."
+riXcZT2ICjA,64,,0.0,,"I think you know what a parabola looks like, hopefully."
+riXcZT2ICjA,65,,0.0,,"It should be symmetric, let me redraw it because that's kind of ugly."
+riXcZT2ICjA,66,,0.0,,And that's looking better.
+riXcZT2ICjA,67,,0.0,,"OK, all right, there you go."
+riXcZT2ICjA,68,,0.0,,"All right, now, this would be the graph of just x squared."
+riXcZT2ICjA,69,,0.0,,But this can't be.
+riXcZT2ICjA,70,,0.0,,It's not x squared when x is equal to 2.
+riXcZT2ICjA,71,,0.0,,"So once again, when x is equal to 2, we should have a little bit of a discontinuity here."
+riXcZT2ICjA,72,,0.0,,"So I'll draw a gap right over there, because when x equals 2 the function is equal to 1."
+riXcZT2ICjA,73,example,1.0,\blet's (?:say|take|consider)\b,"When x is equal to 2, so let's say that, and I'm not doing them on the same scale, but let's say that."
+riXcZT2ICjA,74,,0.0,,"So this, on the graph of f of x is equal to x squared, this would be 4, this would be 2, this would be 1, this would be 3."
+riXcZT2ICjA,75,,0.0,,"So when x is equal to 2, our function is equal to 1."
+riXcZT2ICjA,76,,0.0,,"So this is a bit of a bizarre function, but we can define it this way."
+riXcZT2ICjA,77,,0.0,,You can define a function however you like to define it.
+riXcZT2ICjA,78,derivation,0.526,\b(?:we|you) (?:get|obtain|arrive at)\b,"And so notice, it's just like the graph of f of x is equal to x squared, except when you get to 2, it has this gap, because you don't use the f of x is equal to x squared when x is equal to 2."
+riXcZT2ICjA,79,,0.0,,You use f of x-- or I should say g of x-- you use g of x is equal to 1.
+riXcZT2ICjA,80,,0.0,,Have I been saying f of x?
+riXcZT2ICjA,81,,0.0,,I apologize for that.
+riXcZT2ICjA,82,,0.0,,You use g of x is equal to 1.
+riXcZT2ICjA,83,,0.0,,"So then then at 2, just at 2, just exactly at 2, it drops down to 1."
+riXcZT2ICjA,84,,0.0,,"And then it keeps going along the function g of x is equal to, or I should say, along the function x squared."
+riXcZT2ICjA,85,,0.0,,So my question to you.
+riXcZT2ICjA,86,,0.0,,"So there's a couple of things, if I were to just evaluate the function g of 2."
+riXcZT2ICjA,87,,0.0,,"Well, you'd look at this definition, OK, when x equals 2, I use this situation right over here."
+riXcZT2ICjA,88,,0.0,,"And it tells me, it's going to be equal to 1."
+riXcZT2ICjA,89,,0.0,,Let me ask a more interesting question.
+riXcZT2ICjA,90,,0.0,,Or perhaps a more interesting question.
+riXcZT2ICjA,91,,0.0,,What is the limit as x approaches 2 of g of x.
+riXcZT2ICjA,92,,0.0,,"Once again, fancy notation, but it's asking something pretty, pretty, pretty simple."
+riXcZT2ICjA,93,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"It's saying as x gets closer and closer to 2, as you get closer and closer, and this isn't a rigorous definition, we'll do that in future videos."
+riXcZT2ICjA,94,,0.0,,"As x gets closer and closer to 2, what is g of x approaching?"
+riXcZT2ICjA,95,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"So if you get to 1.9, and then 1.999, and then 1.999999, and then 1.9999999, what is g of x approaching."
+riXcZT2ICjA,96,,0.0,,Or if you were to go from the positive direction.
+riXcZT2ICjA,97,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"If you were to say 2.1, what's g of 2.1, what's g of 2.01, what's g of 2.001, what is that approaching as we get closer and closer to it."
+riXcZT2ICjA,98,,0.0,,And you can see it visually just by drawing the graph.
+riXcZT2ICjA,99,,0.0,,"As g gets closer and closer to 2, and if we were to follow along the graph, we see that we are approaching 4."
+riXcZT2ICjA,100,,0.0,,"Even though that's not where the function is, the function drops down to 1."
+riXcZT2ICjA,101,,0.0,,The limit of g of x as x approaches 2 is equal to 4.
+riXcZT2ICjA,102,,0.0,,"And you could even do this numerically using a calculator, and let me do that, because I think that will be interesting."
+riXcZT2ICjA,103,,0.0,,"So let me get the calculator out, let me get my trusty TI-85 out."
+riXcZT2ICjA,104,,0.0,,"So here is my calculator, and you could numerically say, OK, what's it going to approach as you approach x equals 2."
+riXcZT2ICjA,105,,0.0,,"So let's try 1.94, for x is equal to 1.9, you would use this top clause right over here."
+riXcZT2ICjA,106,,0.0,,So you'd have 1.9 squared.
+riXcZT2ICjA,107,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"And so you get 3.61, well what if you get even closer to 2, so 1.99, and once again, let me square that."
+riXcZT2ICjA,108,,0.0,,Well now I'm at 3.96.
+riXcZT2ICjA,109,,0.0,,"What if I do 1.999, and I square that?"
+riXcZT2ICjA,110,,0.0,,I'm going to have 3.996.
+riXcZT2ICjA,111,,0.0,,"Notice I'm going closer, and closer, and closer to our point."
+riXcZT2ICjA,112,,0.0,,"And if I did, if I got really close, 1.9999999999 squared, what am I going to get to."
+riXcZT2ICjA,113,,0.0,,"It's not actually going to be exactly 4, this calculator just rounded things up, but going to get to a number really, really, really, really, really, really, really, really, really close to 4."
+riXcZT2ICjA,114,,0.0,,And we can do something from the positive direction too.
+riXcZT2ICjA,115,,0.0,,"And it actually has to be the same number when we approach from the below what we're trying to approach, and above what we're trying to approach."
+riXcZT2ICjA,116,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"So if we try to 2.1 squared, we get 4.4."
+riXcZT2ICjA,117,,0.0,,If we do 2.
+riXcZT2ICjA,118,,0.0,,"let me go a couple of steps ahead, 2.01, so this is much closer to 2 now, squared."
+riXcZT2ICjA,119,,0.0,,Now we are getting much closer to 4.
+riXcZT2ICjA,120,derivation,1.0,\b(?:we|you) (?:get|obtain|arrive at)\b,"So the closer we get to 2, the closer it seems like we're getting to 4."
+riXcZT2ICjA,121,,0.0,,"So once again, that's a numeric way of saying that the limit, as x approaches 2 from either direction of g of x, even though right at 2, the function is equal to 1, because it's discontinuous."
+riXcZT2ICjA,122,,0.0,,"The limit as we're approaching 2, we're getting closer, and closer, and closer to 4."

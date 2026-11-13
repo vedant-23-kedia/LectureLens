@@ -1,0 +1,878 @@
+[
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 0,
+  "weak": "off_topic",
+  "text": "Hello everyone."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 1,
+  "weak": "exam_hint",
+  "text": "This is here, your physics master teacher at vedantu, and today we are going to revise the entire chapter of reoptics, which is very important for jay neet as well as boats."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 2,
+  "weak": "exam_hint",
+  "text": "So just before your examination, or while you are preparing for this chapter or revising through the problems, make sure you put on your earphones and see this video again and again so you can brush up all the concepts as well as the formulas."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 5,
+  "weak": "example",
+  "text": "Yes, real images can be obtained on a screen, like the one shown over here, using some lenses or mirrors."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 7,
+  "weak": "example",
+  "text": "And a virtual image is formed when the rays appear to diverge from a particular point, like the one shown over here, and the best example for that is observing an object using a magnifying glass."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 9,
+  "weak": "explanation",
+  "text": "You cannot touch it, it gives you just the feel as if it's there on the other side."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 12,
+  "weak": "explanation",
+  "text": "Not just that, the incident ray, the normal as well as the reflected ray, all of them are in the same plane."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 13,
+  "weak": "explanation",
+  "text": "And remember, these laws are not just valid for plane mirrors, but also for any kind of curved or spherical mirrors."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 16,
+  "weak": "explanation",
+  "text": "Not just that, the image and the object are equidistant from the mirror."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 17,
+  "weak": "exam_hint",
+  "text": "Also remember that the image formed by a plane mirror is virtual."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 18,
+  "weak": "explanation",
+  "text": "That means you cannot go behind the mirror and find the person behind you."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 22,
+  "weak": "definition",
+  "text": "Now that certain angle is called as the angle of deviation, which is the angle which the reflected ray makes with the incident ray, and that angle of deviation for a single surface is given by 180 degrees minus 2 theta."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 29,
+  "weak": "explanation",
+  "text": "The reason why this happens is because your image, formed by the reflection from the first mirror, is going to be the object for the next reflection, and that image will be the object for the next reflection, and that's how you figure out all the images formed by multiple mirrors."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 33,
+  "weak": "definition",
+  "text": "The center of the bigger sphere which the mirror is a part of is called as the center of curvature and the radius of that bigger sphere is called as the radius of curvature."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 34,
+  "weak": "definition",
+  "text": "The pole is the center of that curved mirror and the line which passes from the center and the pole is called as the principal axis."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 36,
+  "weak": "explanation",
+  "text": "But in case of a convex mirror, these parallel rays appear to diverge from a particular point."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 38,
+  "weak": "definition",
+  "text": "The distance between the pole and the focal point is called as the focal length of that particular curved mirror and the relationship with the radius of curvature is given by f is equal to r divided by two."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 44,
+  "weak": "derivation",
+  "text": "If you want to find out the characteristics of the image formed, as well as its location, then you need to use the mirror formula, which is: 1 by f is equal to 1 by v plus 1 by u. V is the image distance, u is the object distance, and the values have to be substituted with proper signs, which you have already studied in your 10th grade."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 45,
+  "weak": "derivation",
+  "text": "Now, the image can also be magnified, and the height of the image upon the height of the object is given by negative v, by u. Now, if this ratio comes out to be positive, then the image is erect."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 46,
+  "weak": "derivation",
+  "text": "If this ratio comes out to be negative, then the image is inverted, and if the magnitude of this magnification comes out to be more than one, then the image is magnified, and if the magnitude comes out to be less than 1, then the image is diminished."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 47,
+  "weak": "explanation",
+  "text": "Also, remember, the image can be magnified along the principal axis and the width of the image upon the width of the object has the same ratio as that of the velocity of the image upon the velocity of the object."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 49,
+  "weak": "explanation",
+  "text": "And remember, the ratio is negative: v square by u square."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 52,
+  "weak": "derivation",
+  "text": "The formula for a mirror is negative 1 by f."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 54,
+  "weak": "definition",
+  "text": "This phenomena is called as refraction."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 55,
+  "weak": "explanation",
+  "text": "Now, when the light rays go from a rare medium like air to a denser medium like water, then they bend towards the normal."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 62,
+  "weak": "exam_hint",
+  "text": "And also remember this is equal to absolute refractive index of medium two upon absolute refractive index of medium one."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 63,
+  "weak": "explanation",
+  "text": "When the light rays go from dense medium to rare medium, there is a chance that the light rays may not come out on the rarer side."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 65,
+  "weak": "definition",
+  "text": "That angle of incidence is called as the critical angle."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 67,
+  "weak": "explanation",
+  "text": "In fact, they get totally internally reflected inside the denser medium."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 68,
+  "weak": "explanation",
+  "text": "This is the concept behind the transmission of light in optical fibers."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 70,
+  "weak": "example",
+  "text": "Examples would be like the fossil preserved in an amber glass, or watching through the meniscus of a fluid, or watching those tiny mini objects placed inside a transparent paper weight."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 72,
+  "weak": "derivation",
+  "text": "Now, the mathematical way of locating the image is given by this formula, which is: mu 2 by v minus mu 1 by u, is equal to mu 2 minus mu 1 by r, where r is the radius of curvature, and mu 2 and mu 1 are the refractive indices of the mediums where the refracted ray and the incident ring are present respectively."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 73,
+  "weak": "derivation",
+  "text": "The magnification of the image is given by image height, by object height, which is equal to v mu 1 divided by u mu 2, and this can be remembered easily by remembering a cross over this formula."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 74,
+  "weak": "explanation",
+  "text": "Like this, v mu1 and u mu2."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 76,
+  "weak": "explanation",
+  "text": "So if you are an observer outside the pool, you will find that the apparent depth is slightly lesser than the actual depth, and the apparent depth is the actual depth divided by mu, where mu is the relative refractive index."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 77,
+  "weak": "explanation",
+  "text": "But if you are an observer inside the denser medium and you look outside, then you will find that the apparent height is taller than the actual height."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 78,
+  "weak": "explanation",
+  "text": "And the apparent height is given by mu times of the actual height of the object."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 81,
+  "weak": "derivation",
+  "text": "And the formula for the apparent shift produced by the glass lab of thickness h is given by h into 1 minus 1 by mu, where mu is the refractive index of the glass slab."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 84,
+  "weak": "derivation",
+  "text": "Now, the focal length is given by the lens maker formula, which is nothing but 1 by f is equal to mu minus 1 into 1 by r1 minus 1 by r2."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 86,
+  "weak": "explanation",
+  "text": "Just like you had rules for locating the nature and the location of the image in case of mirrors, similarly there are very simple rules in case of lenses as well."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 87,
+  "weak": "explanation",
+  "text": "The first rule says that when you have rays which are parallel to the principal axis, then they meet at a particular point for a convex lens or they appear to diverge from a particular point in case of a concave lens."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 92,
+  "weak": "explanation",
+  "text": "It gives you a realistic feeling of what kind of images are formed by the ray diagram."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 93,
+  "weak": "derivation",
+  "text": "If you want to find the location and the nature of the image mathematically, that's when you use the lens formula, which is 1 by f is equal to 1 by v minus 1 by u, and v is the image distance, use the object distance with proper sign convention."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 94,
+  "weak": "derivation",
+  "text": "Notice this formula is very similar to the mirror formula, just that there is no plus sign."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 96,
+  "weak": "derivation",
+  "text": "In fact, the formula for magnification along the perpendicular direction of the principal axis is image height by object height, which is v by u notice the minus sign is missing over here."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 97,
+  "weak": "derivation",
+  "text": "And the formula for magnification along the principal axis that's given by v square by u square."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 98,
+  "weak": "derivation",
+  "text": "Notice the minus sign which was there in the mirror formula is not there and it is nothing but the width of the image along the principal axis upon the width of the object along the principal axis, and it is also same as the image velocity upon the object, velocity again useful for solving motion related problems."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 101,
+  "weak": "explanation",
+  "text": "Now, when you have more than one lenses combined together and both the lenses are thin, you can always combine them into one effective lens."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 102,
+  "weak": "explanation",
+  "text": "And the power of the effective lens is just the simple addition of the power of the individual lenses."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 103,
+  "weak": "derivation",
+  "text": "Hence, one upon the effective focal length is one upon f1 plus one upon f2, where f1 and f2 are the focal length of the individual lenses."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 104,
+  "weak": "explanation",
+  "text": "In case of a lens which is silvered on one side, what you need to do is convert it by breaking it up into two lenses and one curved mirror."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 105,
+  "weak": "derivation",
+  "text": "Now what happens is the refraction happens two times and the reflection happens once, hence the two lenses and the mirror."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 106,
+  "weak": "derivation",
+  "text": "Now all of these three can be combined together into one single mirror, because the rays which are falling onto the silvered lens effectively return back, so hence it behaves like a curved mirror."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 109,
+  "weak": "derivation",
+  "text": "Now we all know the formula for converting power into focal length, and that will help you solve the problem really easily."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 110,
+  "weak": "exam_hint",
+  "text": "Now, if you have loved this session and this video, do not forget to smash that like button out there and share it with your friends who are preparing for jay, need boards and all such competitive examinations, and subscribe to our channel for more such videos."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 111,
+  "weak": "off_topic",
+  "text": "And if you want to know more about me, do not forget you can also follow me on my instagram."
+ },
+ {
+  "video_id": "OgbBtDCNELA",
+  "index": 112,
+  "weak": "off_topic",
+  "text": "Handle that stress underscore with atum."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 0,
+  "weak": "off_topic",
+  "text": "Welcome to."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 3,
+  "weak": "definition",
+  "text": "They each raised to some exponent and then does divide about another function that is also raised to an exponent, which means that we are going to have to use the product rule, the quotient rule and the chain rule all in the same problem."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 6,
+  "weak": "explanation",
+  "text": "Why?"
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 7,
+  "weak": "explanation",
+  "text": "Prime equals?"
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 8,
+  "weak": "explanation",
+  "text": "So where did we start?"
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 9,
+  "weak": "explanation",
+  "text": "So you can think of having the numerator and the denominator."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 22,
+  "weak": "explanation",
+  "text": "We took the denominator times the derivative of the numerator that was a product."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 26,
+  "weak": "explanation",
+  "text": "So we have the first time to do, we have the second and the second is a product."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 27,
+  "weak": "explanation",
+  "text": "So that means we have to use a product rule."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 28,
+  "weak": "derivation",
+  "text": "So that means the first time server, the second plus the second derivative first, okay, minus the numerator, which is x squared minus five to the third power times x squared plus three."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 35,
+  "weak": "definition",
+  "text": "So is the denominator times the derivative of the numerator, which is a product, minus the numerator, which is right here, times the derivative, the denominator, all over the denominator squared, so that would be 2x cubed minus x squared to the fifth power squared, which means that a tenth power, alright."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 40,
+  "weak": "explanation",
+  "text": "So we use the product rule minus the numerator, right here, times the derivative of the denominator, use a chain rule, all divided by the denominator squared, which is this right here."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 42,
+  "weak": "explanation",
+  "text": "We probably now want to simplify it, if we can."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 44,
+  "weak": "explanation",
+  "text": "And yes, there is this next square minus five and there's an X square minus five, so that's common."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 45,
+  "weak": "explanation",
+  "text": "We have a X square plus 3 and an X square plus 3."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 47,
+  "weak": "explanation",
+  "text": "We have a 2x and 2x, so it's all common."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 54,
+  "weak": "explanation",
+  "text": "We could factor out a 2x x squared 5 to the second power and an x squared 3 to the first power."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 59,
+  "weak": "explanation",
+  "text": "We have a 2."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 60,
+  "weak": "explanation",
+  "text": "This is factored out and that's factored out."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 63,
+  "weak": "derivation",
+  "text": "So plus three times X square, mmm, not X square minus five, it's x squared plus three, x squared plus three."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 64,
+  "weak": "explanation",
+  "text": "We have one of those, all right."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 65,
+  "weak": "explanation",
+  "text": "So this is the quantity within the brackets and we factored out what is common in these two terms."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 71,
+  "weak": "explanation",
+  "text": "So we have one term here minus another term there."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 75,
+  "weak": "explanation",
+  "text": "We have a 2x cubed minus x squared to the 5th power."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 84,
+  "weak": "explanation",
+  "text": "And so, to begin with, I find this here I'll just circle that part without the exponent and we have the same thing."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 85,
+  "weak": "explanation",
+  "text": "Let's see here: 2x cubed minus x squared."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 87,
+  "weak": "explanation",
+  "text": "So there, so that can be factored out."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 98,
+  "weak": "explanation",
+  "text": "So Y prime is equal to."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 107,
+  "weak": "derivation",
+  "text": "So I have a x squared minus five times 2 plus 3 times x squared plus 3."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 108,
+  "weak": "explanation",
+  "text": "Now, essentially, I could probably multiply this out and simplify that, so I can probably do that and go ahead."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 109,
+  "weak": "explanation",
+  "text": "I will do that next."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 113,
+  "weak": "explanation",
+  "text": "So what do I have left?"
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 119,
+  "weak": "explanation",
+  "text": "Only pull out one, so I still have an X square plus 3."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 123,
+  "weak": "explanation",
+  "text": "Excuse me, and the whole thing is divided by the denominator 2x cubed minus x squared to the 10th power."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 125,
+  "weak": "explanation",
+  "text": "So this here cancels out with four-dose, so this becomes to the sixth power."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 126,
+  "weak": "explanation",
+  "text": "That simplifies a little bit."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 130,
+  "weak": "derivation",
+  "text": "I have a minus 10 and a plus 9, so that becomes a, a mmm minus 1."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 134,
+  "weak": "explanation",
+  "text": "But that is the derivative of our initial function."
+ },
+ {
+  "video_id": "fSBg_3qTmwI",
+  "index": 141,
+  "weak": "explanation",
+  "text": "Alright, so give it a try and see if you come up with the same answer."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 1,
+  "weak": "explanation",
+  "text": "It's really the idea that all of calculus is based upon."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 4,
+  "weak": "example",
+  "text": "So let's define f of x, let's say that f of x is going to be x minus 1 over x minus 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 5,
+  "weak": "explanation",
+  "text": "And you might say, hey, Sal look, I have the same thing in the numerator and denominator."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 7,
+  "weak": "explanation",
+  "text": "Can't I just simplify this to f of x equals 1?"
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 11,
+  "weak": "derivation",
+  "text": "In the numerator, we get 1 minus 1, which is, let me just write it down, in the numerator, you get 0."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 12,
+  "weak": "derivation",
+  "text": "And in the denominator, you get 1 minus 1, which is also 0."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 13,
+  "weak": "explanation",
+  "text": "And so anything divided by 0, including 0 divided by 0, this is undefined."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 16,
+  "weak": "explanation",
+  "text": "Now this and this are equivalent, both of these are going to be equal to 1 for all other X's other than one, but at x equals 1, it becomes undefined."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 19,
+  "weak": "explanation",
+  "text": "So let me graph it."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 21,
+  "weak": "definition",
+  "text": "And then let's say this is the point x is equal to 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 22,
+  "weak": "explanation",
+  "text": "This over here would be x is equal to negative 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 24,
+  "weak": "explanation",
+  "text": "but that matter much relative to this function right over here."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 26,
+  "weak": "explanation",
+  "text": "So it's essentially for any x other than 1 f of x is going to be equal to 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 29,
+  "weak": "explanation",
+  "text": "At 1 f of x is undefined."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 30,
+  "weak": "explanation",
+  "text": "So I'm going to put a little bit of a gap right over here, the circle to signify that this function is not defined."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 35,
+  "weak": "explanation",
+  "text": "So this is the function right over here."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 36,
+  "weak": "example",
+  "text": "And so once again, if someone were to ask you what is f of 1, you go, and let's say that even though this was a function definition, you'd go, OK x is equal to 1, oh wait there's a gap in my function over here."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 37,
+  "weak": "explanation",
+  "text": "It is undefined."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 40,
+  "weak": "explanation",
+  "text": "But what if I were to ask you, what is the function approaching as x equals 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 43,
+  "weak": "derivation",
+  "text": "So as we get closer and closer x is to 1, what is the function approaching."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 45,
+  "weak": "derivation",
+  "text": "On the left hand side, no matter how close you get to 1, as long as you're not at 1, you're actually at f of x is equal to 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 46,
+  "weak": "derivation",
+  "text": "Over here from the right hand side, you get the same thing."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 47,
+  "weak": "derivation",
+  "text": "So you could say, and we'll get more and more familiar with this idea as we do more examples, that the limit as x and L-I-M, short for limit, as x approaches 1 of f of x is equal to, as we get closer, we can get unbelievably, we can get infinitely close to 1, as long as we're not at 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 52,
+  "weak": "explanation",
+  "text": "Let me do another example where we're dealing with a curve, just so that you have the general idea."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 53,
+  "weak": "example",
+  "text": "So let's say that I have the function f of x, let me just for the sake of variety, let me call it g of x. Let's say that we have g of x is equal to, I could define it this way, we could define it as x squared, when x does not equal, I don't know when x does not equal 2."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 54,
+  "weak": "example",
+  "text": "And let's say that when x equals 2 it is equal to 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 58,
+  "weak": "example",
+  "text": "Let me draw x equals 2, x, let's say this is x equals 1, this is x equals 2, this is negative 1, this is negative 2."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 60,
+  "weak": "explanation",
+  "text": "So let me draw it like this."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 64,
+  "weak": "explanation",
+  "text": "I think you know what a parabola looks like, hopefully."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 66,
+  "weak": "explanation",
+  "text": "And that's looking better."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 68,
+  "weak": "explanation",
+  "text": "All right, now, this would be the graph of just x squared."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 72,
+  "weak": "explanation",
+  "text": "So I'll draw a gap right over there, because when x equals 2 the function is equal to 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 73,
+  "weak": "example",
+  "text": "When x is equal to 2, so let's say that, and I'm not doing them on the same scale, but let's say that."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 75,
+  "weak": "explanation",
+  "text": "So when x is equal to 2, our function is equal to 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 76,
+  "weak": "explanation",
+  "text": "So this is a bit of a bizarre function, but we can define it this way."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 78,
+  "weak": "derivation",
+  "text": "And so notice, it's just like the graph of f of x is equal to x squared, except when you get to 2, it has this gap, because you don't use the f of x is equal to x squared when x is equal to 2."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 79,
+  "weak": "explanation",
+  "text": "You use f of x-- or I should say g of x-- you use g of x is equal to 1."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 85,
+  "weak": "explanation",
+  "text": "So my question to you."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 90,
+  "weak": "explanation",
+  "text": "Or perhaps a more interesting question."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 91,
+  "weak": "explanation",
+  "text": "What is the limit as x approaches 2 of g of x."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 93,
+  "weak": "derivation",
+  "text": "It's saying as x gets closer and closer to 2, as you get closer and closer, and this isn't a rigorous definition, we'll do that in future videos."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 95,
+  "weak": "derivation",
+  "text": "So if you get to 1.9, and then 1.999, and then 1.999999, and then 1.9999999, what is g of x approaching."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 96,
+  "weak": "explanation",
+  "text": "Or if you were to go from the positive direction."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 97,
+  "weak": "derivation",
+  "text": "If you were to say 2.1, what's g of 2.1, what's g of 2.01, what's g of 2.001, what is that approaching as we get closer and closer to it."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 99,
+  "weak": "explanation",
+  "text": "As g gets closer and closer to 2, and if we were to follow along the graph, we see that we are approaching 4."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 105,
+  "weak": "explanation",
+  "text": "So let's try 1.94, for x is equal to 1.9, you would use this top clause right over here."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 107,
+  "weak": "derivation",
+  "text": "And so you get 3.61, well what if you get even closer to 2, so 1.99, and once again, let me square that."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 116,
+  "weak": "derivation",
+  "text": "So if we try to 2.1 squared, we get 4.4."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 118,
+  "weak": "explanation",
+  "text": "let me go a couple of steps ahead, 2.01, so this is much closer to 2 now, squared."
+ },
+ {
+  "video_id": "riXcZT2ICjA",
+  "index": 120,
+  "weak": "derivation",
+  "text": "So the closer we get to 2, the closer it seems like we're getting to 4."
+ }
+]

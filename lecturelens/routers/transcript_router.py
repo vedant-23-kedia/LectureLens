@@ -137,7 +137,10 @@ class TfidfLogRegRouter(TranscriptRouter):
     def fit(self, texts: list[str], labels: list[str]) -> "TfidfLogRegRouter":
         self.pipeline = self.build()
         self.pipeline.fit(texts, labels)
-        self.labels = tuple(self.pipeline.named_steps["clf"].classes_)
+        # Plain str, not numpy's: sklearn hands back np.str_, which survives
+        # comparison but is not JSON-serialisable, so it would fail only later
+        # when a stage tried to cache its own output.
+        self.labels = tuple(str(c) for c in self.pipeline.named_steps["clf"].classes_)
         log.info("trained %s on %d sentences", self.name, len(texts))
         return self
 
