@@ -1,26 +1,79 @@
 {
-  "_comment": "Hand transcriptions of board text for CER/WER measurement. Ground truth is the text VISIBLE IN THE PREPROCESSED IMAGE that OCR was given, not the text on the original slide - that isolates OCR and correction quality from cropping losses, which belong to Phase 2. Where preprocessing clipped a character (board 7's 'Relation' lost its R to the crop), the truth records what OCR could actually see. The presenter's Instagram handle is included because it is on the slide and OCR reads it.",
-  "video_id": "OgbBtDCNELA",
-  "transcriptions": [
-    {
-      "index": 4,
-      "timestamp": 112,
-      "text": "The image is same size as the object. Image distance = object distance The image is erect and virtual The image is laterally inverted shreyas_vedantu"
-    },
-    {
-      "index": 5,
-      "timestamp": 184,
-      "text": "important Properties of Mirrors Image Velocity =- Object Velocity ... with respect to the mirror If mirror moves with velocity v, image moves with velocity 2v. shreyas_v"
-    },
-    {
-      "index": 7,
-      "timestamp": 270,
-      "text": "Curved Mirror Virtual focus Focus (F): When a parallel beam of light rays is incident on spherical mirror. then after reflection it meets or appears to meet at a point on principal axis which is called focus of the spherical mirror. Focal Length (f) The distance between the pole and focus is called focal length elation between focal length and radius of curvature is R 2 shreyas_vedantu"
-    },
-    {
-      "index": 10,
-      "timestamp": 432,
-      "text": "When a ray of light travels Rarer from rarer to denser (n1) medium, it bends toward the normal. Denser (n2) Normal Denser (n When a ray of light travels (n1) from denser to rarer medium, it bends away Rarer from the normal. (n2) shreyas_vedant"
-    }
-  ]
+ "_comment": "Hand transcriptions of board text for CER/WER measurement. Ground truth is the text VISIBLE IN THE PREPROCESSED IMAGE that OCR was given, not the text on the original slide - that isolates OCR and correction quality from cropping and occlusion losses, which belong to Phase 2. Where preprocessing or the lecturer clipped a character the truth records what OCR could actually see (board 7's 'spherical' lost its s, board 11's 'Critical' its Cr). The presenter's Instagram handle is included because it is on the slide and OCR reads it; where the crop cuts it short the truth is cut short too. Text order follows the region reading order the frame roll-up uses: columns left to right, blocks top to bottom. Fragments too degraded by the lecturer's silhouette to read with confidence are omitted rather than guessed, and those boards are marked partial.",
+ "video_id": "OgbBtDCNELA",
+ "transcriptions": [
+  {
+   "index": 2,
+   "timestamp": 42,
+   "text": "Types of Images A real image is formed when rays converge at a point. S4 Real image Candle Image Screen Spherical mirror shreyas_vedant"
+  },
+  {
+   "index": 3,
+   "timestamp": 98,
+   "text": "Image formed by a plane mirror The image is same size as the object. Image distance = object distance Object Mirror Ima shreyas_vedan"
+  },
+  {
+   "index": 4,
+   "timestamp": 112,
+   "text": "The image is same size as the object. Image distance = object distance The image is erect and virtual The image is aterally inverted shreyas_vedantu"
+  },
+  {
+   "index": 5,
+   "timestamp": 184,
+   "text": "Some Important Properties of Mirrors Image Velocity =- Object Velocity ... with respect to the mirror If mirror moves with velocity v, image moves with velocity 2v. shreyas_vedan"
+  },
+  {
+   "index": 6,
+   "timestamp": 206,
+   "text": "Image Formed by multiple Mirrors Mirror 1 Mirror 2 Image 3 Image 1 Object Ima shreyas_vedan"
+  },
+  {
+   "index": 7,
+   "timestamp": 270,
+   "text": "Curved Mirror Virtual focus P F C Focus (F): When a parallel beam of light rays is incident on a pherical mirror. then after reflection it meets or appears to meet at a point on principal axis which is called focus of the pherical mirror. ocal Length (f) The distance between the pole and focus is lled focal length lation between focal length and radius of curvature is R 2 shreyas_vedantu",
+   "partial": true,
+   "note": "the lecturer occludes the start of the last three lines"
+  },
+  {
+   "index": 8,
+   "timestamp": 308,
+   "text": "Rules for Image Tracing F F Rule 2 : A ray parallel to principal axis after flection either actually passes through e principal focus F or appears to diverge m it. shreyas_vedantu",
+   "partial": true,
+   "note": "a second text block is almost entirely behind the lecturer and is omitted rather than guessed"
+  },
+  {
+   "index": 9,
+   "timestamp": 418,
+   "text": "Refraction is the bending of a light ray when it passes from one medium to another."
+  },
+  {
+   "index": 10,
+   "timestamp": 432,
+   "text": "Refraction When a ray of light travels from rarer to denser medium, it bends toward the normal. When a ray of light travels from denser to rarer medium, it bends away from the normal. Normal Rarer (n1) (n1 <n2) i Denser (n2) r r < i Normal Denser (n1) (n1 >n2) i Rarer (n2) r r > i shreyas_vedantu"
+  },
+  {
+   "index": 11,
+   "timestamp": 524,
+   "text": "Critical Angle & Total Internal Reflection itical angle :The ngle of incidence in denser medium for which the angle of refraction in rarer medium becomes . n2 = smaller n1 = larger Internal Reflection : a light ray travelling from a denser medium s a rarer medium is incident at the interface at an f incidence greater than critical angle, then light e totally reflected back into the denser medium. shreyas_vedan",
+   "partial": true,
+   "note": "the lecturer clips the first word or two of most lines in both text blocks"
+  },
+  {
+   "index": 13,
+   "timestamp": 650,
+   "text": "Shift due to Glass Slab shift h thickness shreyas_vedantu",
+   "note": "the LaTeX formula shift = h(1 - 1/mu) is a separate equation region, scored there rather than as text"
+  },
+  {
+   "index": 14,
+   "timestamp": 678,
+   "text": "Different Types of Lenses Concave lens Focal point Focal length s Maker's formula shreyas_vedantu",
+   "note": "the lens maker's formula itself is an equation region"
+  },
+  {
+   "index": 15,
+   "timestamp": 722,
+   "text": "Rules of Image formation by Lens F1 (a) (b) F1 Rule 3 :A ray passing through, the first focus F1 become parallel to the principal axis after refraction. shreyas_vedantu"
+  }
+ ]
 }

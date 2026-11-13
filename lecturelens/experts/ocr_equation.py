@@ -59,7 +59,42 @@ def latex_plausibility(latex: str) -> float:
     if len(text) < 3 or len(text) > 400:
         score -= 0.2
 
+    # Repetition collapse is pix2tex's characteristic failure, and without this
+    # it scores *well*: a string like
+    #     \varepsilon_{0}-\varepsilon_{0}-\varepsilon_{0}-...
+    # has balanced braces, real LaTeX commands, a maths hint and an operator,
+    # so every check above rewards it. Measured on the reference handwriting
+    # lecture, every whole-board read came back in this shape. Penalising it
+    # here is what stops a decoder loop being recorded as a confident formula.
+    score -= 0.9 * repetition(text)
+
     return max(0.0, min(1.0, score))
+
+
+def repetition(latex: str, min_unit: int = 3, max_unit: int = 40) -> float:
+    """0..1 share of the string taken up by one *back-to-back* repeating unit.
+
+    Consecutiveness is the whole point. A real formula reuses fragments - the
+    lens maker's equation contains `\\frac{1}{` three times - so merely counting
+    occurrences punishes correct LaTeX. A decoder stuck in a loop instead emits
+    the same unit immediately after itself, over and over, which a genuine
+    formula never does.
+    """
+    text = (latex or "").strip()
+    if len(text) < 2 * min_unit:
+        return 0.0
+
+    best = 0
+    limit = min(max_unit, len(text) // 2)
+    for size in range(min_unit, limit + 1):
+        for start in range(0, len(text) - 2 * size + 1):
+            unit = text[start:start + size]
+            run = 1
+            while text[start + run * size:start + (run + 1) * size] == unit:
+                run += 1
+            if run >= 2:
+                best = max(best, run * size)
+    return round(min(1.0, best / len(text)), 4)
 
 
 class EquationExpert(Expert):
