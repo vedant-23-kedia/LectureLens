@@ -213,10 +213,41 @@ The labelling app now has a region tab for exactly that.
 **OCR, on 13 hand-transcribed boards**, before and after transcript-guided
 correction:
 
-| Scored over | CER before | CER after | WER before | WER after |
-| --- | --- | --- | --- | --- |
-| text regions only | 40.6% | **40.3%** | 49.6% | **48.2%** |
-| every region | 280.3% | 280.1% | 71.0% | 69.6% |
+| Scored over | CER | WER |
+| --- | --- | --- |
+| text regions only | **19.1%** | 33.6% |
+| every region | 216.0% | 73.0% |
+
+Board text started this phase at **40.3% CER** and reached 19.1% by fixing
+three things, each found by measuring what *kind* of error it was rather than
+by reading code. The error turned out to be overwhelmingly **missing** text:
+nine of thirteen boards returned under 80% of their transcribed length, and one
+returned nothing at all.
+
+| Fix | CER |
+| --- | --- |
+| starting point | 40.3% |
+| diagram labels counted as board text | 28.4% |
+| + PaddleOCR boxes un-rotated, lines ordered, empty reads retried | **19.1%** |
+
+- **Diagram labels were being discarded.** Axis names, "Object", "Mirror 1" -
+  the diagram expert already read them with the text engine, and the text
+  projection threw them away. Board 11, whose entire text slide was routed to
+  the diagram expert as one region, returned nothing at all; it now returns
+  105% of its reference length.
+- **PaddleOCR's document-orientation stage rotated small crops.** Built for
+  scanned pages, it decided a 475x124 slide crop was rotated, recognised the
+  text correctly and returned the geometry with x and y swapped. Sorting into
+  reading order was therefore meaningless and a two-line bullet joined
+  backwards - "size as the object. / The image is same" - which scored 48.6%
+  CER on board 4 with every individual word correct. That board is now at
+  10.1%. A geometric safety net backs the constructor flags up, since they are
+  version-dependent: a detection cannot be taller than the image it was found
+  in, so boxes that only fit transposed were transposed.
+- **An empty read was accepted as a blank board.** Routing confidence does not
+  predict these - the regions were routed confidently - so the retry triggers
+  on the *output* instead. Empty regions went from 8 to 0, and mean reading
+  confidence from 0.77 to 0.90.
 
 Both are reported because neither alone is honest. The hand transcriptions are
 prose, so a caption the router mislabels as an equation comes back as LaTeX and
@@ -225,10 +256,17 @@ against text isolates the reader; scoring everything shows what reaches the
 notes. The gap between 40% and 280% is the router's equation over-prediction,
 and it is the single biggest open problem in this phase.
 
-Correction helped 4 boards, harmed 1 and left 8 unchanged. The one it harmed
-matters more than the aggregate: a correction that raises CER invents board
-content, so `evaluation/eval_ocr.py` counts helped and harmed separately rather
-than letting a mean hide them.
+**A caveat on the correction row.** The transcriptions record the text *visible
+in the preprocessed image*, clipped characters included, so that OCR quality is
+measured apart from cropping and occlusion losses. That convention structurally
+penalises correction: where the lecturer's body hid the first letter of
+"spherical" the truth says "pherical", and repairing it scores as an error
+while being obviously right for a reader. Four of the five corrections applied
+are repairs of exactly that kind, and the fifth ("lation" to "location", where
+the real word is "Relation") is genuinely wrong. So the stage reads as
+net-negative on CER - 19.1% to 19.2% - while improving the notes, and
+`eval_ocr.py` reports helped/harmed counts and the correction list beside the
+aggregate rather than the aggregate alone.
 
 ### Known limitations
 

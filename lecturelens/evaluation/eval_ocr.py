@@ -12,6 +12,17 @@ CER reflects the actual damage. Both are reported.
 A correction that *raises* CER is worse than none at all, since it invents
 content that was never on the board - so corrections are also counted as helped
 or harmed, which an aggregate error rate can hide.
+
+**One caveat on the correction numbers.** The transcriptions record the text
+*visible in the preprocessed image*, clipped characters included, so that OCR
+quality is measured apart from cropping and occlusion losses. That convention
+structurally penalises the correction stage: where the lecturer's body hid the
+first letter of "spherical", the truth says "pherical", and repairing it to
+"spherical" scores as an error while being obviously right for a reader. On the
+reference lecture four of the five corrections applied are repairs of exactly
+this kind, which is why the stage can look net-negative on CER while improving
+the notes. Read `boards_helped`/`boards_harmed` alongside the list of
+corrections rather than the aggregate alone.
 """
 
 from __future__ import annotations

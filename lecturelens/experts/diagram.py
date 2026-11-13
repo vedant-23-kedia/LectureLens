@@ -51,10 +51,14 @@ class DiagramExpert(Expert):
                 self._text_reader = PrintedTextExpert(
                     min_confidence=self.min_label_confidence, device=self.device
                 )
-            labels = [
+            # Reading order matters here too: these labels are now part of the
+            # board's text, and PaddleOCR returns detections in its own order.
+            from lecturelens.experts.ocr_printed import reading_order
+
+            labels = reading_order([
                 line for line in self._text_reader.read(path)
                 if line["confidence"] >= self.min_label_confidence
-            ]
+            ])
 
         label_text = ", ".join(line["text"] for line in labels)
         # Confidence here describes the *labels*, not the diagram: the image

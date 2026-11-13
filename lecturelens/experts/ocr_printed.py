@@ -54,14 +54,30 @@ class PrintedTextExpert(Expert):
             # recognition returns nothing - which looks exactly like a board
             # with no text on it rather than like a crash.
             base = {"lang": self.lang, "enable_mkldnn": self.enable_mkldnn}
+            # Document orientation and unwarping must be off. Those models are
+            # built for scanned pages, and on a small wide crop from a slide
+            # they decide the page is rotated: PaddleOCR then recognises the
+            # text correctly but returns its boxes in the rotated frame, with x
+            # and y swapped. Measured on one region of the reference deck, a
+            # 475x124 crop came back with boxes of 70x462, which made sorting
+            # into reading order meaningless and joined a two-line bullet
+            # backwards - "size as the object. / The image is same".
+            modern = {
+                "use_textline_orientation": self.use_angle_cls,
+                "use_doc_orientation_classify": False,
+                "use_doc_unwarping": False,
+            }
             # PaddleOCR's constructor keywords have shifted across versions;
-            # try the modern spelling and fall back to the older one.
+            # try the modern spelling, then drop the newer flags, then 2.x.
             try:
-                _ENGINE = PaddleOCR(
-                    **base, use_textline_orientation=self.use_angle_cls
-                )
+                _ENGINE = PaddleOCR(**base, **modern)
             except (TypeError, ValueError):
-                _ENGINE = PaddleOCR(**base, use_angle_cls=self.use_angle_cls)
+                try:
+                    _ENGINE = PaddleOCR(
+                        **base, use_textline_orientation=self.use_angle_cls
+                    )
+                except (TypeError, ValueError):
+                    _ENGINE = PaddleOCR(**base, use_angle_cls=self.use_angle_cls)
         return _ENGINE
 
     def process(self, item) -> ExpertOutput:
@@ -69,7 +85,9 @@ class PrintedTextExpert(Expert):
         path, start, end, meta_in = _unpack(item)
         lines = self.read(path)
 
-        kept = [line for line in lines if line["confidence"] >= self.min_confidence]
+        kept = reading_order(
+            [line for line in lines if line["confidence"] >= self.min_confidence]
+        )
         text = "\n".join(line["text"] for line in kept)
         confidence = (
             float(np.mean([line["confidence"] for line in kept])) if kept else 0.0
@@ -102,7 +120,7 @@ class PrintedTextExpert(Expert):
             # blank board and cost us a whole run once already.
             log.error("PaddleOCR failed on %s: %s: %s", path, type(exc).__name__, exc)
             return []
-        return _normalise_paddle_result(result)
+        return _repair_transposed_boxes(_normalise_paddle_result(result), path)
 
 
 def _normalise_paddle_result(result) -> list[dict]:
@@ -145,6 +163,92 @@ def _normalise_paddle_result(result) -> list[dict]:
                 "box": _box_to_list(box),
             })
     return lines
+
+
+def _repair_transposed_boxes(lines: list[dict], path) -> list[dict]:
+    """Swap x and y back when PaddleOCR returned boxes in a rotated frame.
+
+    A safety net behind the constructor flags, which are version-dependent and
+    may silently not apply. The test is geometric and unambiguous: a detection
+    cannot be taller than the image it was found in, so if boxes only fit after
+    transposing, they were transposed.
+
+    Without this, a wrong box ordering is worse than no box at all - it sorts
+    confidently into the wrong reading order.
+    """
+    boxed = [line for line in lines if line.get("box")]
+    if not boxed:
+        return lines
+
+    try:
+        import cv2
+
+        image = cv2.imread(str(path))
+        if image is None:
+            return lines
+        height, width = image.shape[:2]
+    except Exception:                                  # pragma: no cover
+        return lines
+
+    def exceeds(box, limit, axis):
+        return max(point[axis] for point in box) > limit * 1.05
+
+    as_is = sum(1 for line in boxed if exceeds(line["box"], height, 1))
+    swapped = sum(1 for line in boxed if exceeds(line["box"], width, 0))
+    if as_is == 0 or swapped >= as_is:
+        return lines
+
+    log.debug("repairing %d transposed box(es) from %s", as_is, path)
+    for line in boxed:
+        line["box"] = [[point[1], point[0]] for point in line["box"]]
+    return lines
+
+
+def reading_order(lines: list[dict], line_tolerance: float = 0.6) -> list[dict]:
+    """Sort detected lines top-to-bottom, then left-to-right.
+
+    PaddleOCR returns detections in its own order, not in reading order, and
+    joining them as they arrive silently scrambles multi-line text: on the
+    reference deck a two-line bullet came back as "size as the object. / The
+    image is same". The words were all correct, so nothing looked broken - but
+    against the transcription it scored 48.6% CER purely from ordering, and the
+    notes would have carried the sentence backwards.
+
+    Lines whose vertical centres are within `line_tolerance` of a text height
+    count as the same row and are then ordered by x, so side-by-side columns
+    inside one region do not interleave.
+    """
+    placed = [line for line in lines if line.get("box")]
+    if len(placed) < 2:
+        return list(lines)
+
+    def centre_y(line):
+        return sum(point[1] for point in line["box"]) / len(line["box"])
+
+    def left_x(line):
+        return min(point[0] for point in line["box"])
+
+    def height(line):
+        ys = [point[1] for point in line["box"]]
+        return max(1.0, max(ys) - min(ys))
+
+    typical = sorted(height(line) for line in placed)[len(placed) // 2]
+    ordered = sorted(placed, key=centre_y)
+
+    rows: list[list[dict]] = [[ordered[0]]]
+    for line in ordered[1:]:
+        if abs(centre_y(line) - centre_y(rows[-1][-1])) <= line_tolerance * typical:
+            rows[-1].append(line)
+        else:
+            rows.append([line])
+
+    out: list[dict] = []
+    for row in rows:
+        out.extend(sorted(row, key=left_x))
+    # Detections with no box keep their original relative position at the end
+    # rather than being dropped.
+    out.extend(line for line in lines if not line.get("box"))
+    return out
 
 
 def _box_to_list(box):

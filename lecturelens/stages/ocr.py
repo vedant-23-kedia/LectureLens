@@ -193,6 +193,18 @@ def _experts(ctx) -> dict:
     }
 
 
+def _has_content(outputs) -> bool:
+    """True if any attempt actually returned something to read."""
+    for _, output in outputs:
+        content = output.content
+        if isinstance(content, str):
+            if content.strip():
+                return True
+        elif content:
+            return True
+    return False
+
+
 def _quality(pair):
     """Rank two readings of the same crop: content first, then confidence.
 
@@ -230,6 +242,7 @@ def stage_ocr(ctx) -> dict:
         return built[label]
 
     hedge = ctx.config.get("ocr.hedge_when_ambiguous", True)
+    retry_empty = ctx.config.get("ocr.retry_empty_readings", True)
     readings: list[dict] = []
     region_count = hedged = overridden = empty = 0
 
@@ -275,6 +288,23 @@ def stage_ocr(ctx) -> dict:
                         "%s expert failed on board %s region %s: %s",
                         label, route["index"], item["order"], exc,
                     )
+
+            # An empty read is a failure, not a blank board, and it is
+            # indistinguishable from one downstream. Routing confidence says
+            # nothing about it - these regions were routed confidently - so
+            # retry on the *output* instead, with the general text reader.
+            # Costs a second pass only on regions that returned nothing.
+            if retry_empty and not _has_content(outputs):
+                for label in ("printed", "handwriting"):
+                    if label in attempts:
+                        continue
+                    try:
+                        outputs.append((label, expert(label).process(payload)))
+                    except Exception as exc:
+                        log.warning("retry %s failed on board %s region %s: %s",
+                                    label, route["index"], item["order"], exc)
+                    if _has_content(outputs):
+                        break
             if not outputs:
                 continue
 
@@ -349,11 +379,22 @@ def _frame_reading(region_readings: list[dict], route: dict) -> dict:
     # different fixes, and mixing them makes both unreadable: a caption the
     # router mislabels as an equation comes back as LaTeX, which against prose
     # ground truth is pure insertion and pushed frame CER over 100%.
-    text_parts = [
-        str(r["content"]).strip() for r in ordered
-        if r["used_label"] in ("printed", "handwriting")
-        and isinstance(r["content"], str) and str(r["content"]).strip()
-    ]
+    text_parts: list[str] = []
+    for r in ordered:
+        if r["used_label"] in ("printed", "handwriting"):
+            if isinstance(r["content"], str) and r["content"].strip():
+                text_parts.append(r["content"].strip())
+        elif r["used_label"] == "diagram":
+            # A diagram's labels are board text too - axis names, "Object",
+            # "Mirror 1", "Candle" - and the diagram expert already reads them
+            # with the printed-text engine. Excluding them lost real text:
+            # measured on the reference deck, nine of thirteen boards returned
+            # under 80% of their transcribed length, and board 11 returned
+            # nothing at all because its entire text slide was routed to the
+            # diagram expert as one region.
+            labels = (r.get("meta") or {}).get("label_text", "")
+            if labels.strip():
+                text_parts.append(labels.strip())
 
     label, _ = _rollup([(r["used_label"], r["area_fraction"]) for r in ordered])
     return {

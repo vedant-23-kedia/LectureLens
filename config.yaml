@@ -164,6 +164,10 @@ ocr:
   # When the router is unsure, also run the runner-up expert and keep whichever
   # reading is better. Costs time only on frames the router itself flagged.
   hedge_when_ambiguous: true
+  # An empty read is a failure, not a blank board, and downstream cannot tell
+  # the difference. Retry those regions with the general text reader; routing
+  # confidence does not predict them, so only the output can trigger it.
+  retry_empty_readings: true
   printed:
     lang: en
     # Must stay false: paddlepaddle's oneDNN path crashes in its PIR executor
