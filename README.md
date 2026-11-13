@@ -311,6 +311,85 @@ phase exists to serve.
   irreversible, and a dropped sentence leaves a hole in the word-level timeline
   everything downstream aligns against.
 
+## What Phase 5 measures
+
+The fusion layer puts both branches in one structure per section: the spoken
+sentences with their discourse labels, the board regions read off the screen,
+and the links between them. Reproduce with `python scripts/inspect_phase5.py`,
+written to
+[evaluation/results/phase5_report.txt](evaluation/results/phase5_report.txt).
+
+**A keyframe is the end of a state, not an instant.** Phase 2 saves the frame
+just before each change, when the board is fullest, so its content accumulated
+over the interval *before* it. A board is therefore placed by its span rather
+than its timestamp - and the span is capped, because on a sparsely sampled
+stretch the snapshot at the end can be a different slide entirely from what was
+on screen earlier. Board 16 of the reference lecture spans 722-896s and its
+image is the outro card; uncapped, a mention at 762s resolved to an outro while
+the lecturer was discussing the lens formula.
+
+| Lecture | Boards attached | Sections with a board |
+| --- | --- | --- |
+| Ray optics (slides, 17 boards) | 100% | 92% |
+| Calculus (whiteboard, 7 boards) | 100% | 73% |
+| Limits (dark board, 4 boards) | 100% | 40% |
+
+Section coverage tracks keyframe density, and the Khan lecture shows the floor
+of this approach: four board states across eleven minutes cannot describe ten
+topic sections, and the honest output is that six of them have no board rather
+than a board attached on a technicality.
+
+### Cross-modal references, and why the rate is not the metric
+
+The obvious number - how many deictic mentions got linked to something -
+rewards exactly the wrong behaviour. A resolver that links every "this formula"
+to the nearest region scores 100% and is useless. Before the span cap this
+pipeline scored 38/40, and hand-checking showed most of the links were wrong.
+
+So the gold set
+([reference_links_OgbBtDCNELA.json](data/labels/reference_links_OgbBtDCNELA.json))
+records, for each adjudicable mention, either the board being pointed at *or*
+that the referent was never captured - which makes abstention a scorable
+answer:
+
+| Metric | Value |
+| --- | --- |
+| Precision (of links made, how many are right) | **33%** (1/3) |
+| Recall (of referents that were captured, how many found) | **100%** (1/1) |
+| Abstention accuracy (no referent captured, correctly left alone) | **50%** (2/4) |
+
+Precision is low and the cause is not the scorer: four of the five adjudicated
+mentions point at content **no keyframe ever captured**. The resolver cannot
+link to a slide that was never sampled, and the useful question is whether it
+declines to guess. It now declines half the time, having declined none before
+the span cap and the confidence term were added.
+
+Three things carry that improvement, each pinned by a test:
+
+- **Scores are normalised by what a mention can achieve.** An untyped "over
+  here" has no head noun and cannot earn the class points, so on a raw scale it
+  capped at half a typed mention's score and one floor rejected almost every
+  untyped link - 14 of 15 on the Khan lecture - for no reason but phrasing.
+- **A collapsed reading loses to a good one.** A region whose OCR degenerated
+  is still a region, and linking to it produces a reference that is technically
+  resolved and useless.
+- **Freshness decays across a span**, because content visible at the keyframe
+  may not have been written when the span began.
+
+### The merge is confidence-weighted, one way
+
+A board reading can be confidently wrong - a decoder loop produces fluent
+LaTeX - and nothing downstream can tell. The transcript cannot fabricate in the
+same way. So low-confidence board text is marked as needing corroboration, and
+`transcript_support` measures the share of its words the lecturer actually said
+nearby. A weak reading the speech backs up is kept; a weak reading nobody said
+aloud is flagged. Equations are exempt: nobody reads LaTeX aloud, and scoring
+them would read as doubt the transcript was never able to express.
+
+Nothing is discarded here. Off-topic sentences stay, flagged; low-confidence
+board items stay, flagged. Phase 6 decides what to *show*, and can only decide
+well if this layer hands it evidence rather than a verdict.
+
 ## Install
 
 Python 3.11 is the target; **3.12 works and is what this machine uses**. Python
@@ -429,7 +508,7 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 2** — video branch: SSIM keyframes, board preprocessing
 - [x] **Phase 3** — region segmentation, board router, OCR experts, OCR correction
 - [x] **Phase 4** — transcript router (discourse classification)
-- [ ] **Phase 5** — fusion layer
+- [x] **Phase 5** — fusion layer
 - [ ] **Phase 6** — notes, quiz, concept map, export
 - [ ] **Phase 7** — Streamlit app and live mode
 - [ ] **Phase 8** — evaluation suite

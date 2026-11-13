@@ -22,6 +22,7 @@ from lecturelens.cache import Cache, video_id_for
 from lecturelens.config import Config, load_config, load_env, resolve_device
 from lecturelens.stages import audio as audio_stages
 from lecturelens.stages import discourse as discourse_stages
+from lecturelens.stages import fusion as fusion_stages
 from lecturelens.stages import ocr as ocr_stages
 from lecturelens.stages import vision as vision_stages
 
@@ -76,8 +77,10 @@ STAGES: list[Stage] = [
           run=ocr_stages.stage_ocr_correct),
     Stage("transcript_route", 4, "Tag each sentence with its discourse class",
           run=discourse_stages.stage_transcript_route),
-    Stage("align", 5, "Attach board items to transcript sections by timestamp"),
-    Stage("fuse", 5, "Resolve cross-modal references and merge by confidence"),
+    Stage("align", 5, "Attach board items to transcript sections by timestamp",
+          run=fusion_stages.stage_align),
+    Stage("fuse", 5, "Resolve cross-modal references and merge by confidence",
+          run=fusion_stages.stage_fuse),
     Stage("notes", 6, "Summarise each section from transcript plus board content"),
     Stage("quiz", 6, "Generate MCQs across Bloom's levels with embedding distractors"),
     Stage("concept_map", 6, "Extract concepts and relations into a graph"),
