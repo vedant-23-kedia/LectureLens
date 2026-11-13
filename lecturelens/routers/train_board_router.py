@@ -241,6 +241,7 @@ def train_router(
     temperature: float = 1.0,
     seed: int = 0,
     device: str = "cpu",
+    freeze_backbone: bool = False,
 ) -> dict:
     """Distil CLIP into MobileNetV3; report accuracy on the hand-labelled set."""
     import torch
@@ -287,7 +288,22 @@ def train_router(
     model.classifier[3] = torch.nn.Linear(model.classifier[3].in_features, len(labels))
     model.to(device)
 
-    optimiser = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=1e-4)
+    if freeze_backbone:
+        # With a few hundred crops, fine-tuning 2.5M parameters memorises the
+        # teacher's noise: training loss collapses while held-out accuracy
+        # stays flat. Freezing the pretrained features and fitting only the
+        # classifier is the standard answer at this data size, and makes the
+        # student a linear probe on ImageNet features rather than a model that
+        # has seen too little to learn its own.
+        for parameter in model.features.parameters():
+            parameter.requires_grad = False
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    log.info(
+        "%d trainable tensor(s)%s",
+        len(trainable), " (backbone frozen)" if freeze_backbone else "",
+    )
+
+    optimiser = torch.optim.AdamW(trainable, lr=learning_rate, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimiser, T_max=epochs)
 
     history: list[dict] = []
@@ -308,7 +324,7 @@ def train_router(
             )
             loss.backward()
             optimiser.step()
-            total_loss += float(loss) * images.size(0)
+            total_loss += float(loss.detach()) * images.size(0)
             seen += images.size(0)
         schedule.step()
 
@@ -375,6 +391,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--freeze-backbone", action="store_true",
+                        help="train only the classifier head (right for small data)")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(message)s")
@@ -391,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
         result = train_router(
             manifest=args.manifest, gold_path=args.gold, checkpoint=args.checkpoint,
             epochs=args.epochs, batch_size=args.batch_size, device=args.device,
+            freeze_backbone=args.freeze_backbone,
         )
         print(f"gold accuracy {result['gold_accuracy']:.1%} "
               f"(train {result['train_size']}, test {result['test_size']})")

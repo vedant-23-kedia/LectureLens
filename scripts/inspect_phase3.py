@@ -232,6 +232,57 @@ def inspect(video_id: str, cache_root: Path, labels_dir: Path) -> str:
     return "\n".join(parts)
 
 
+def router_versions_report(labels_dir: Path, checkpoints: list[Path]) -> str:
+    """v1 vs v2 on the same held-out hand-labelled crops.
+
+    The only comparison that supports a claim that one router is better than
+    the other: same crops, same human labels, neither version having seen them.
+    """
+    from lecturelens.routers.train_board_router import load_gold, read_manifest
+
+    gold = load_gold(labels_dir / "board_regions_gold.json")
+    if not gold:
+        return section("BOARD ROUTER v1 vs v2") + "\n  no gold crop labels; skipped"
+
+    manifest = labels_dir / "board_regions.csv"
+    if not manifest.exists():
+        return section("BOARD ROUTER v1 vs v2") + "\n  no crop manifest; skipped"
+
+    rows = {row.path: row for row in read_manifest(manifest)}
+    paths = [p for p in gold if p in rows]
+    if not paths:
+        return section("BOARD ROUTER v1 vs v2") + "\n  gold crops are not in the manifest"
+
+    truth = [gold[p] for p in paths]
+    out = [section("BOARD ROUTER v1 vs v2")]
+    out.append(f"  {len(paths)} held-out hand-labelled crop(s); "
+               "'skip' crops are excluded as unanswerable under four classes\n")
+
+    # v1 is read from the manifest: those are the teacher's own predictions,
+    # made when the pipeline ran, not re-derived here.
+    v1 = [rows[p].teacher_label for p in paths]
+    out.append(router_report(score_router(truth, v1, labels=LABELS),
+                             "v1  CLIP zero-shot"))
+
+    for checkpoint in checkpoints:
+        if not checkpoint.exists():
+            continue
+        try:
+            from lecturelens.routers.board_router import MobileNetBoardRouter
+
+            student = MobileNetBoardRouter(checkpoint, device="cpu")
+            predicted = [student.predict(p).label for p in paths]
+        except Exception as exc:                      # pragma: no cover
+            out.append(f"\n  {checkpoint.name}: could not score ({exc})")
+            continue
+        out.append("")
+        out.append(router_report(
+            score_router(truth, predicted, labels=LABELS),
+            f"v2  MobileNetV3 ({checkpoint.stem})",
+        ))
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video_id", nargs="*", help="default: every cached lecture")
@@ -252,6 +303,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     chunks = [inspect(vid, cache_root, labels_dir) for vid in video_ids]
+    chunks.append(router_versions_report(labels_dir, [
+        Path("models/board_router_mobilenetv3.pt"),
+        Path("models/board_router_frozen.pt"),
+    ]))
     text = "\n".join(chunks)
     print(text)
 

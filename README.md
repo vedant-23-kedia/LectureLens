@@ -141,6 +141,106 @@ Known limits, both visible on the reference lecture:
   blackboard and wrong for modern decks; polarity belongs per *region*, which
   is Phase 3's territory once the board router has segmented the frame.
 
+## Routing the board to the right expert
+
+A board is not one thing. A whiteboard carries a handwritten derivation beside
+a printed-style formula table under a handwritten heading; a slide carries a
+title, a paragraph, a photograph and a caption. Phase 3 originally routed and
+read a *frame*, which assumes otherwise.
+
+That assumption survived the slide deck and collapsed on the first handwritten
+lecture. TrOCR returned invented English prose ("receives a research statement
+in California") and pix2tex a degenerate repeating string. Neither model was
+broken: TrOCR recognises **one line** and pix2tex **one equation**, and neither
+is a detector. They were handed the wrong unit of work.
+
+So the unit is now a **region**, found by classical layout analysis in
+[vision/regions.py](lecturelens/vision/regions.py): remove ruled lines, split
+into columns, smear characters into lines, merge lines into blocks. Each region
+is routed and read on its own, and an area-weighted roll-up rebuilds a
+frame-level reading so the fusion layer can work at either granularity.
+
+Four decisions carry the quality, and each was wrong first and is now pinned by
+a test:
+
+- **Merge tolerance is measured against typical line height**, never against
+  the boxes being merged. Scaling it to the taller box makes merging
+  self-reinforcing - every merge widens its own tolerance - and one whiteboard
+  collapsed into a single region covering 96% of the frame.
+- **A column gutter is judged over text lines, not pixel columns.** A word
+  space is empty for the full height of the board too; what distinguishes a
+  gutter is that it is empty on *every* line, while a word space is covered by
+  the lines above and below it.
+- **A hand-drawn divider wobbles**, so a strictly 1px-wide kernel found the
+  board's own frame edge and missed the line the lecturer actually drew.
+  `find_rules` smears by a few pixels first. The rule's *y-extent* is recorded
+  too: a divider usually spans part of the height, and treating it as a
+  full-height cut sliced the formula underneath it.
+- **Boxes merge side by side as well as stacked.** Joining only vertically left
+  58 single-glyph regions of median size 60x60px on the reference deck, which
+  CLIP quite reasonably called equations and pix2tex turned into `\mathbb{Z}`.
+
+Measured on the reference deck, these took it from 161 regions to 92, with the
+median region 78% larger.
+
+## What Phase 3 measures
+
+Every number below comes from `python scripts/inspect_phase3.py`, which reads
+the cache and runs no models, and is written to
+[evaluation/results/phase3_report.txt](evaluation/results/phase3_report.txt).
+
+**Board router, on 45 held-out hand-labelled region crops.** The crops were
+labelled by hand and never trained on; `skip` crops (board edges, blank strips,
+slide furniture) are excluded as unanswerable under a four-class taxonomy.
+
+| Router | Accuracy | Macro-F1 |
+| --- | --- | --- |
+| v1 CLIP zero-shot | **73.3%** | **0.739** |
+| v2 MobileNetV3, fine-tuned | 46.7% | 0.440 |
+| v2 MobileNetV3, frozen backbone | 48.9% | 0.417 |
+
+**v2 is worse, so v1 stays in production** and `board_router.version` remains
+`clip_zero_shot`. This is the result, not a setback: distillation cannot exceed
+its teacher, the teacher is itself only 73% accurate, and 125 training crops is
+far too few to fine-tune 2.5M parameters - training loss falls to 0.06 while
+held-out accuracy stays flat. Freezing the backbone helps marginally and does
+not close the gap. v2 collapses 16 of 18 printed crops into `equation`.
+
+What would change the verdict is data, not architecture: the brief's 300-500
+*human*-labelled crops rather than 170 crops carrying a teacher's noisy labels.
+The labelling app now has a region tab for exactly that.
+
+**OCR, on 13 hand-transcribed boards**, before and after transcript-guided
+correction:
+
+| Scored over | CER before | CER after | WER before | WER after |
+| --- | --- | --- | --- | --- |
+| text regions only | 40.6% | **40.3%** | 49.6% | **48.2%** |
+| every region | 280.3% | 280.1% | 71.0% | 69.6% |
+
+Both are reported because neither alone is honest. The hand transcriptions are
+prose, so a caption the router mislabels as an equation comes back as LaTeX and
+counts as pure insertion - a real failure, but a *routing* failure. Scoring text
+against text isolates the reader; scoring everything shows what reaches the
+notes. The gap between 40% and 280% is the router's equation over-prediction,
+and it is the single biggest open problem in this phase.
+
+Correction helped 4 boards, harmed 1 and left 8 unchanged. The one it harmed
+matters more than the aggregate: a correction that raises CER invents board
+content, so `evaluation/eval_ocr.py` counts helped and harmed separately rather
+than letting a mean hide them.
+
+### Known limitations
+
+- **`handwriting` has no gold examples.** Across three lectures, handwritten
+  content is almost always mathematical, so it routes to `equation`. The class
+  is not wrong, it is unexercised by this corpus.
+- **The marker tray is its own region.** It is furniture, not content; isolating
+  it stops it contaminating the derivation, but excluding it belongs in the
+  Phase 2 crop.
+- **Equation over-prediction.** CLIP calls small text fragments - a caption, an
+  Instagram handle - equations, and pix2tex turns them into LaTeX noise.
+
 ## Install
 
 Python 3.11 is the target; **3.12 works and is what this machine uses**. Python
@@ -257,7 +357,7 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 0** — scaffold, config, cache, expert interface, CLI
 - [x] **Phase 1** — audio branch: transcript, cleaning, topic segmentation
 - [x] **Phase 2** — video branch: SSIM keyframes, board preprocessing
-- [ ] **Phase 3** — board router, OCR experts, OCR correction
+- [x] **Phase 3** — region segmentation, board router, OCR experts, OCR correction
 - [ ] **Phase 4** — transcript router (discourse classification)
 - [ ] **Phase 5** — fusion layer
 - [ ] **Phase 6** — notes, quiz, concept map, export

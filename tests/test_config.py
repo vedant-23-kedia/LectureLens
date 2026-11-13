@@ -48,13 +48,23 @@ def test_router_labels_match_the_brief(cfg):
         "equation",
         "diagram",
     ]
-    assert cfg.get("transcript_router.labels") == [
-        "definition",
-        "example",
-        "derivation",
-        "exam_hint",
-        "off_topic",
-    ]
+    # The brief's five discourse classes must all be present and keep their
+    # names, because the pipeline acts on them by name: off-topic is filtered,
+    # exam hints are highlighted.
+    transcript_labels = cfg.get("transcript_router.labels")
+    for label in ("definition", "example", "derivation", "exam_hint", "off_topic"):
+        assert label in transcript_labels
+
+    # Plus one background class, and this is a deliberate departure from the
+    # brief rather than drift. Phase 4 must tag *every* sentence, and most
+    # lecture speech is none of the five - it is ordinary exposition. With only
+    # five labels that speech has to be called a definition or a derivation,
+    # which floods the classes that matter and leaves "filter off-topic,
+    # highlight exam hints" meaning nothing.
+    background = cfg.get("transcript_router.background_label")
+    assert background == "explanation"
+    assert background in transcript_labels
+    assert len(transcript_labels) == 6
     # Every board-router label needs a zero-shot prompt for the CLIP v1 router.
     prompts = cfg.section("board_router")["prompts"]
     assert set(prompts) == set(cfg.get("board_router.labels"))

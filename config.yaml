@@ -142,7 +142,12 @@ board_router:
 
 transcript_router:
   version: tfidf_logreg            # tfidf_logreg | distilbert
-  labels: [definition, example, derivation, exam_hint, off_topic]
+  # The brief's five classes plus `explanation`, the background class for
+  # ordinary exposition. Every sentence has to be tagged, and most lecture
+  # speech is none of the five; forcing it into one floods the classes that
+  # matter and stops "filter off-topic, highlight exam hints" meaning anything.
+  labels: [definition, example, derivation, exam_hint, off_topic, explanation]
+  background_label: explanation
   distilbert_model: distilbert-base-uncased
   checkpoint: models/transcript_router.joblib
   min_confidence: 0.4

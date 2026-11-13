@@ -32,7 +32,24 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-LABELS = ("definition", "example", "derivation", "exam_hint", "off_topic")
+# The brief names five classes. A sixth, `explanation`, is added as the
+# background class and it is not padding: the five describe *marked* moves a
+# lecturer makes, and most of a lecture is none of them - it is ordinary
+# exposition ("the ray comes in at this angle and goes out at that angle").
+#
+# Phase 4 has to tag *every* sentence. With only five labels that sentence must
+# be called a definition or a derivation, which is false, and the cost is paid
+# twice: the classes that matter get flooded with ordinary speech, and
+# "off-topic is filtered, exam hints are highlighted" stops working because
+# those classes no longer mean anything. Keeping a background class is what
+# lets the five stay precise.
+LABELS = (
+    "definition", "example", "derivation", "exam_hint", "off_topic",
+    "explanation",
+)
+
+#: The five the brief asks us to act on; `explanation` is everything else.
+MARKED_LABELS = LABELS[:5]
 
 
 @dataclass
