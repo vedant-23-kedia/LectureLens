@@ -111,25 +111,39 @@ class OcrScore:
 def evaluate_ocr(
     transcriptions_path: str | Path,
     readings_path: str | Path,
+    text_only: bool = False,
 ) -> OcrScore:
-    """Score cached ocr_correct.json against hand transcriptions."""
+    """Score cached ocr_correct.json against hand transcriptions.
+
+    `text_only` scores just the regions the router sent to a text expert,
+    against the hand-transcribed board text. The default scores the whole
+    frame roll-up, equations and all.
+
+    Both are worth reporting and neither alone is honest. The hand
+    transcriptions are prose, so a caption the router mislabels as an equation
+    comes back as LaTeX and counts as pure insertion - which is a real failure,
+    but a *routing* failure, and letting it dominate CER hides whether the OCR
+    itself improved. Scoring text against text isolates the reader; scoring
+    everything shows what actually reaches the notes.
+    """
     gold = json.loads(Path(transcriptions_path).read_text(encoding="utf-8"))
     truth = {entry["index"]: entry for entry in gold["transcriptions"]}
 
     readings = json.loads(Path(readings_path).read_text(encoding="utf-8"))["readings"]
     by_index = {r["index"]: r for r in readings}
+    field = "text_content" if text_only else "content"
 
     rows: list[dict] = []
     for index, entry in sorted(truth.items()):
         reading = by_index.get(index)
         if reading is None:
             continue
-        after = reading.get("content")
+        after = reading.get(field)
         if not isinstance(after, str):
             continue
-        # `content_raw` is only written when the correction stage changed
-        # something, so its absence means before == after.
-        before = reading.get("content_raw", after)
+        # `*_raw` is only written when the correction stage changed something,
+        # so its absence means before == after.
+        before = reading.get(f"{field}_raw", after)
 
         cer_before, wer_before = error_rates(entry["text"], before)
         cer_after, wer_after = error_rates(entry["text"], after)

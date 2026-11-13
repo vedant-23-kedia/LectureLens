@@ -86,7 +86,14 @@ _DERIVATION = [
 # --- exam hint: what to remember for the test -------------------------------
 _EXAM_HINT = [
     _rx(r"\b(?:very )?important (?:for|question|topic|point)\b"),
-    _rx(r"\b(?:jee|neet|kvpy|boards?|exam|examination)\b"),
+    _rx(r"\b(?:jee|neet|kvpy)\b"),
+    # "boards" (plural) is the Indian name for the school-leaving exam, but
+    # "board" singular is the thing the lecturer is writing on - the most
+    # common noun in the whole corpus. Matching it labelled "now look at the
+    # board" as an exam hint, which would have poisoned the training set with
+    # the one phrase that appears in every lecture.
+    _rx(r"\bboard exams?\b|\bboards\b"),
+    _rx(r"\bexams?\b|\bexamination\b"),
     _rx(r"\bremember (?:this|that)\b"),
     _rx(r"\bdo not forget\b|\bdon't forget\b"),
     _rx(r"\bfrequently asked\b|\boften asked\b|\bcommonly asked\b"),

@@ -173,12 +173,18 @@ def ocr_section(cache_dir: Path, labels_dir: Path, video_id: str) -> str:
                 + f"\n  no hand transcriptions at {gold}; skipped")
     if not readings.exists():
         return section("OCR: CER/WER BEFORE vs AFTER CORRECTION") + "\n  no readings"
-    try:
-        score = evaluate_ocr(gold, readings)
-    except ValueError as exc:
-        return section("OCR: CER/WER BEFORE vs AFTER CORRECTION") + f"\n  {exc}"
-    return (section("OCR: CER/WER BEFORE vs AFTER CORRECTION") + "\n"
-            + ocr_report(score, "transcript-guided correction"))
+    out = [section("OCR: CER/WER BEFORE vs AFTER CORRECTION")]
+    for text_only in (True, False):
+        what = ("text regions only (isolates the reader)" if text_only
+                else "every region (what reaches the notes)")
+        try:
+            score = evaluate_ocr(gold, readings, text_only=text_only)
+        except ValueError as exc:
+            out.append(f"  {what}: {exc}")
+            continue
+        out.append(ocr_report(score, f"correction, {what}"))
+        out.append("")
+    return "\n".join(out)
 
 
 def sample_readings(readings: list[dict], limit: int = 4) -> str:

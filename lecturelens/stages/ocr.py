@@ -343,9 +343,22 @@ def _frame_reading(region_readings: list[dict], route: dict) -> dict:
         r["confidence"] * r["area_fraction"] for r in ordered
     ) / weights if ordered else 0.0
 
+    # Text-only projection, kept beside the full roll-up so the two questions
+    # can be scored apart. "How well is the board's text read?" and "does the
+    # router send each region to the right expert?" are different failures with
+    # different fixes, and mixing them makes both unreadable: a caption the
+    # router mislabels as an equation comes back as LaTeX, which against prose
+    # ground truth is pure insertion and pushed frame CER over 100%.
+    text_parts = [
+        str(r["content"]).strip() for r in ordered
+        if r["used_label"] in ("printed", "handwriting")
+        and isinstance(r["content"], str) and str(r["content"]).strip()
+    ]
+
     label, _ = _rollup([(r["used_label"], r["area_fraction"]) for r in ordered])
     return {
         "content": "\n".join(parts),
+        "text_content": "\n".join(text_parts),
         "confidence": round(min(1.0, max(0.0, confidence)), 4),
         "modality": label or route["label"],
         "routed_label": route["label"],
@@ -430,6 +443,7 @@ def stage_ocr_correct(ctx) -> dict:
             # Keep the pre-correction frame text so the evaluation can score the
             # same frames twice and attribute the difference to the correction.
             merged["content_raw"] = reading["content"]
+            merged["text_content_raw"] = reading.get("text_content", "")
             merged.update(frame)
         corrected.append(merged)
 
