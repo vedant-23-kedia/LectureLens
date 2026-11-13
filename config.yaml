@@ -109,6 +109,24 @@ board_preprocess:
   neighbour_span: 4.0
   neighbour_count: 4
 
+# ------------------------------------------------------- board region layout
+# A board is not one thing: a whiteboard carries a derivation beside a formula
+# table, a slide carries a heading above a figure. Routing and reading a whole
+# frame hands TrOCR more than one line and pix2tex more than one equation, and
+# both return nonsense. These control the split into regions, which are the unit
+# the router and the experts actually work on. See vision/regions.py.
+board_regions:
+  enabled: true
+  min_area_fraction: 0.0015    # drop specks below this share of the board
+  min_ink_fraction: 0.01       # drop near-empty boxes
+  gap_fraction: 0.012          # character gap to bridge when forming a line
+  line_gap: 0.8                # line gaps to bridge, in typical line heights
+  overlap: 0.35                # x-overlap needed before two lines join
+  min_gutter_fraction: 0.04    # blank width that counts as a column gutter (word gaps are narrower)
+  pad: 8
+  max_regions: 40              # cap per board, keeping the largest
+  save_crops: true             # write each region to the cache (also the router training set)
+
 # ------------------------------------------------------------------- routers
 board_router:
   version: clip_zero_shot          # clip_zero_shot | mobilenet_v3

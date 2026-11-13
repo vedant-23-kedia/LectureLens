@@ -1,15 +1,28 @@
 """Phase 3 stages: board_route -> ocr -> ocr_correct.
 
-The router decides which expert reads each board, the chosen expert reads it,
-and the correction stage repairs the result using what the lecturer said at that
-moment. Keeping them as three stages rather than one means each is cached and
-measurable on its own - routing accuracy and OCR error rate are different
-questions with different fixes.
+The router decides which expert reads each piece of board, the chosen expert
+reads it, and the correction stage repairs the result using what the lecturer
+said at that moment. Keeping them as three stages rather than one means each is
+cached and measurable on its own - routing accuracy and OCR error rate are
+different questions with different fixes.
+
+**The unit of work is a region, not a frame.** Routing a whole board assumes a
+board holds one kind of content, which is false for every real lecture: the
+reference handwriting lecture has a handwritten derivation on the left and a
+printed-style formula table on the right, under one heading. Reading that frame
+as one image gave TrOCR hallucinated prose and pix2tex a degenerate repeating
+string, because neither model is a detector - TrOCR recognises one line and
+pix2tex one equation. vision/regions.py does the detection; these stages then
+route and read each region on its own.
+
+A frame-level roll-up is still produced, so the fusion layer can work at
+whichever granularity suits it and the frame-level evaluation keeps working.
 """
 
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from lecturelens.experts.diagram import DiagramExpert
 from lecturelens.experts.ocr_equation import EquationExpert
@@ -19,6 +32,7 @@ from lecturelens.nlp.keywords import extract_keywords
 from lecturelens.nlp.ocr_correction import correct_board_text
 from lecturelens.routers.board_router import RoutingDecision, build_router
 from lecturelens.schema import Sentence
+from lecturelens.vision.regions import Region, regions_from_config
 
 log = logging.getLogger(__name__)
 
@@ -30,42 +44,128 @@ def _boards(ctx) -> list[dict]:
     return data.get("boards", [])
 
 
+def _crop_dir(ctx) -> Path:
+    path = Path(ctx.cache.dir) / "regions"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _rollup(labels_and_weights: list[tuple[str, float]]) -> tuple[str, float]:
+    """The frame's dominant label, weighted by how much board each region covers.
+
+    Area weighting rather than a plain vote: a slide with one big figure and
+    four tiny captions is a diagram slide, and counting regions would call it
+    text.
+    """
+    if not labels_and_weights:
+        return "", 0.0
+    totals: dict[str, float] = {}
+    for label, weight in labels_and_weights:
+        totals[label] = totals.get(label, 0.0) + weight
+    total = sum(totals.values()) or 1.0
+    best = max(totals, key=totals.get)
+    return best, round(totals[best] / total, 4)
+
+
 def stage_board_route(ctx) -> dict:
-    """Classify every board image into printed / handwriting / equation / diagram."""
+    """Split each board into regions and classify every region.
+
+    Both granularities are recorded: `regions` carries a decision per region,
+    `label` stays the whole-frame prediction, and `rollup_label` is the
+    area-weighted majority of the regions. Keeping the whole-frame prediction
+    means the two can be scored against the same gold labels, which is the only
+    way to show that region-level routing is actually an improvement rather than
+    just a bigger pile of output.
+    """
     if ctx.cache.has("board_route"):
         log.info("board_route: using cached result")
         return ctx.cache.load("board_route")
+
+    import cv2
 
     boards = _boards(ctx)
     if not boards:
         return {"routes": [], "stats": {"boards": 0}}
 
     router = build_router(ctx.config, device=ctx.device)
+    use_regions = ctx.config.get("board_regions.enabled", True)
+    save_crops = ctx.config.get("board_regions.save_crops", True)
+    crop_dir = _crop_dir(ctx) if save_crops else None
+
     routes: list[dict] = []
+    region_total = 0
     for board in boards:
-        decision = router.predict(board["path"])
+        image = cv2.imread(str(board["path"]))
+        if image is None:
+            log.warning("board_route: cannot read %s", board["path"])
+            continue
+
+        frame_decision = router.predict(board["path"])
+
+        regions: list[Region] = (
+            regions_from_config(image, ctx.config) if use_regions else []
+        )
+        region_rows: list[dict] = []
+        for region in regions:
+            crop = region.crop(image)
+            if crop.size == 0:
+                continue
+            crop_path = None
+            if crop_dir is not None:
+                crop_path = crop_dir / f"board_{board['index']:03d}_r{region.order:02d}.png"
+                cv2.imwrite(str(crop_path), crop)
+
+            decision = router.predict(crop_path if crop_path else crop)
+            region_rows.append({
+                **region.to_dict(),
+                "path": str(crop_path) if crop_path else None,
+                **decision.to_dict(),
+            })
+        region_total += len(region_rows)
+
+        rollup_label, rollup_share = _rollup(
+            [(r["label"], r["area_fraction"]) for r in region_rows]
+        )
         routes.append({
             "index": board["index"],
             "timestamp": board["timestamp"],
             "path": board["path"],
-            **decision.to_dict(),
+            **frame_decision.to_dict(),
+            "regions": region_rows,
+            "rollup_label": rollup_label or frame_decision.label,
+            "rollup_share": rollup_share,
         })
 
-    counts: dict[str, int] = {}
+    frame_counts: dict[str, int] = {}
+    region_counts: dict[str, int] = {}
     for route in routes:
-        counts[route["label"]] = counts.get(route["label"], 0) + 1
-    ambiguous = sum(1 for r in routes if r["ambiguous"])
+        frame_counts[route["label"]] = frame_counts.get(route["label"], 0) + 1
+        for region in route["regions"]:
+            region_counts[region["label"]] = region_counts.get(region["label"], 0) + 1
+
+    ambiguous = sum(
+        1 for route in routes for region in route["regions"] if region["ambiguous"]
+    )
+    confidences = [r["confidence"] for route in routes for r in route["regions"]]
 
     stats = {
         "boards": len(routes),
+        "regions": region_total,
         "router": router.name,
-        "label_counts": counts,
-        "ambiguous": ambiguous,
-        "mean_confidence": round(
-            sum(r["confidence"] for r in routes) / len(routes), 4
+        "frame_label_counts": frame_counts,
+        "region_label_counts": region_counts,
+        "ambiguous_regions": ambiguous,
+        "mean_region_confidence": (
+            round(sum(confidences) / len(confidences), 4) if confidences else 0.0
         ),
+        "agreement_frame_vs_rollup": round(
+            sum(1 for r in routes if r["label"] == r["rollup_label"]) / len(routes), 4
+        ) if routes else 0.0,
     }
-    log.info("board_route: %s (%d ambiguous) via %s", counts, ambiguous, router.name)
+    log.info(
+        "board_route: %d board(s) -> %d region(s); regions %s, frames %s (%d ambiguous)",
+        stats["boards"], region_total, region_counts, frame_counts, ambiguous,
+    )
     result = {"routes": routes, "stats": stats}
     ctx.cache.save("board_route", result)
     return result
@@ -93,13 +193,25 @@ def _experts(ctx) -> dict:
     }
 
 
-def stage_ocr(ctx) -> dict:
-    """Run the routed expert on each board.
+def _quality(pair):
+    """Rank two readings of the same crop: content first, then confidence.
 
-    When the router was not confident, the runner-up expert is run too and the
-    more confident reading wins. That costs time only on the frames the router
-    itself flagged, and stops one bad routing decision from losing a board
-    entirely.
+    An empty high-confidence result is worse than useless - it looks like a
+    blank board rather than a failed read.
+    """
+    _, output = pair
+    content = output.content
+    length = len(content if isinstance(content, str) else str(content))
+    return (length > 0, output.confidence)
+
+
+def stage_ocr(ctx) -> dict:
+    """Run the routed expert on each region, then roll the regions up per board.
+
+    When the router was not confident about a region, the runner-up expert is
+    run too and the more confident reading wins. That costs time only on the
+    crops the router itself flagged, and stops one bad routing decision from
+    losing a block entirely.
     """
     if ctx.cache.has("ocr"):
         log.info("ocr: using cached result")
@@ -119,67 +231,139 @@ def stage_ocr(ctx) -> dict:
 
     hedge = ctx.config.get("ocr.hedge_when_ambiguous", True)
     readings: list[dict] = []
+    region_count = hedged = overridden = empty = 0
 
     for route in routes:
-        decision = RoutingDecision.from_dict(
-            {k: route[k] for k in ("label", "confidence", "scores", "router", "ambiguous")}
-        )
-        board = {"path": route["path"], "timestamp": route["timestamp"],
-                 "index": route["index"]}
+        items = route.get("regions") or []
+        if not items:
+            # No regions found (an empty board, or regions disabled): fall back
+            # to the whole frame so a board is never silently skipped.
+            items = [{
+                "path": route["path"],
+                "order": 0,
+                "box": None,
+                "area_fraction": 1.0,
+                "label": route["label"],
+                "confidence": route["confidence"],
+                "scores": route["scores"],
+                "router": route["router"],
+                "ambiguous": route["ambiguous"],
+            }]
 
-        attempts = [decision.label]
-        if hedge and decision.ambiguous and decision.runners_up:
-            attempts.append(decision.runners_up[0])
+        region_readings: list[dict] = []
+        for item in items:
+            decision = RoutingDecision.from_dict({
+                k: item[k]
+                for k in ("label", "confidence", "scores", "router", "ambiguous")
+            })
+            payload = {
+                "path": item["path"] or route["path"],
+                "timestamp": route["timestamp"],
+                "index": route["index"],
+            }
 
-        outputs = []
-        for label in attempts:
-            try:
-                outputs.append((label, expert(label).process(board)))
-            except Exception as exc:
-                log.warning("%s expert failed on board %s: %s",
-                            label, route["index"], exc)
+            attempts = [decision.label]
+            if hedge and decision.ambiguous and decision.runners_up:
+                attempts.append(decision.runners_up[0])
 
-        if not outputs:
-            continue
+            outputs = []
+            for label in attempts:
+                try:
+                    outputs.append((label, expert(label).process(payload)))
+                except Exception as exc:
+                    log.warning(
+                        "%s expert failed on board %s region %s: %s",
+                        label, route["index"], item["order"], exc,
+                    )
+            if not outputs:
+                continue
 
-        # Prefer the reading that actually returned content; break ties on
-        # confidence. An empty high-confidence result is worse than useless.
-        def quality(pair):
-            _, output = pair
-            content = output.content
-            length = len(content if isinstance(content, str) else str(content))
-            return (length > 0, output.confidence)
+            chosen_label, chosen = max(outputs, key=_quality)
+            region_count += 1
+            if len(outputs) > 1:
+                hedged += 1
+            if chosen_label != decision.label:
+                overridden += 1
+            if not chosen.content:
+                empty += 1
 
-        chosen_label, chosen = max(outputs, key=quality)
+            region_readings.append({
+                "order": item["order"],
+                "box": item["box"],
+                "path": item["path"],
+                "area_fraction": item["area_fraction"],
+                "routed_label": decision.label,
+                "used_label": chosen_label,
+                "hedged": len(outputs) > 1,
+                **chosen.to_dict(),
+            })
+
         readings.append({
             "index": route["index"],
             "timestamp": route["timestamp"],
-            "routed_label": decision.label,
-            "used_label": chosen_label,
-            "hedged": len(outputs) > 1,
-            **chosen.to_dict(),
+            "path": route["path"],
+            "regions": region_readings,
+            **_frame_reading(region_readings, route),
         })
 
     stats = {
         "boards": len(readings),
-        "hedged": sum(1 for r in readings if r["hedged"]),
-        "overridden": sum(1 for r in readings if r["used_label"] != r["routed_label"]),
-        "empty": sum(1 for r in readings if not r["content"]),
+        "regions": region_count,
+        "hedged": hedged,
+        "overridden": overridden,
+        "empty": empty,
         "mean_confidence": round(
             sum(r["confidence"] for r in readings) / len(readings), 4
         ) if readings else 0.0,
     }
     log.info(
-        "ocr: %d boards read (%d hedged, %d re-routed, %d empty)",
-        stats["boards"], stats["hedged"], stats["overridden"], stats["empty"],
+        "ocr: %d region(s) across %d board(s) read (%d hedged, %d re-routed, %d empty)",
+        region_count, stats["boards"], hedged, overridden, empty,
     )
     result = {"readings": readings, "stats": stats}
     ctx.cache.save("ocr", result)
     return result
 
 
+def _frame_reading(region_readings: list[dict], route: dict) -> dict:
+    """Collapse a board's regions into one frame-level reading.
+
+    Regions are concatenated in reading order, which is how a person would read
+    the board, and the frame confidence is the area-weighted mean of the region
+    confidences - a confident reading of a caption should not outweigh a shaky
+    reading of the main derivation.
+    """
+    ordered = sorted(region_readings, key=lambda r: r["order"])
+    parts = [
+        str(r["content"]).strip() for r in ordered
+        if isinstance(r["content"], str) and str(r["content"]).strip()
+    ]
+    weights = sum(r["area_fraction"] for r in ordered) or 1.0
+    confidence = sum(
+        r["confidence"] * r["area_fraction"] for r in ordered
+    ) / weights if ordered else 0.0
+
+    label, _ = _rollup([(r["used_label"], r["area_fraction"]) for r in ordered])
+    return {
+        "content": "\n".join(parts),
+        "confidence": round(min(1.0, max(0.0, confidence)), 4),
+        "modality": label or route["label"],
+        "routed_label": route["label"],
+        "used_label": label or route["label"],
+        "start": route["timestamp"],
+        "end": route["timestamp"],
+        "meta": {"regions": len(ordered)},
+    }
+
+
 def stage_ocr_correct(ctx) -> dict:
-    """Repair OCR using the words the lecturer spoke near each frame."""
+    """Repair OCR using the words the lecturer spoke near each frame.
+
+    Correction runs per region, because the fuzzy match works on a vocabulary
+    built from the transcript around that timestamp and a region is what carries
+    a timestamp's worth of content. The frame-level text is then rebuilt from
+    the corrected regions rather than corrected twice.
+    """
     if ctx.cache.has("ocr_correct"):
         log.info("ocr_correct: using cached result")
         return ctx.cache.load("ocr_correct")
@@ -190,8 +374,8 @@ def stage_ocr_correct(ctx) -> dict:
 
     if not ctx.config.get("ocr_correction.enabled", True):
         log.info("ocr_correct: disabled in config")
-        return {"readings": readings, "stats": {"boards": len(readings),
-                                                "enabled": False}}
+        return {"readings": readings,
+                "stats": {"boards": len(readings), "enabled": False}}
 
     from lecturelens.stages.audio import stage_clean
 
@@ -213,34 +397,56 @@ def stage_ocr_correct(ctx) -> dict:
 
     corrected: list[dict] = []
     total_changes = 0
-    for reading in readings:
-        content = reading["content"]
-        if not isinstance(content, str) or not content.strip():
-            corrected.append({**reading, "correction": None})
-            continue
+    regions_changed = 0
 
-        result = correct_board_text(
-            content, sentences, reading["timestamp"], ctx.config, keywords=keywords
-        )
-        total_changes += result.changed
-        corrected.append({
-            **reading,
-            "content_raw": content,
-            "content": result.text,
-            "correction": result.to_dict(),
-        })
+    for reading in readings:
+        new_regions: list[dict] = []
+        for region in reading.get("regions", []):
+            content = region["content"]
+            if not isinstance(content, str) or not content.strip():
+                new_regions.append({**region, "correction": None})
+                continue
+
+            result = correct_board_text(
+                content, sentences, reading["timestamp"], ctx.config,
+                keywords=keywords,
+            )
+            total_changes += result.changed
+            if result.changed:
+                regions_changed += 1
+            new_regions.append({
+                **region,
+                "content_raw": content,
+                "content": result.text,
+                "correction": result.to_dict(),
+            })
+
+        frame = _frame_reading(new_regions, {
+            "label": reading.get("routed_label", ""),
+            "timestamp": reading["timestamp"],
+        }) if new_regions else {}
+        merged = {**reading, "regions": new_regions}
+        if frame:
+            # Keep the pre-correction frame text so the evaluation can score the
+            # same frames twice and attribute the difference to the correction.
+            merged["content_raw"] = reading["content"]
+            merged.update(frame)
+        corrected.append(merged)
 
     stats = {
         "boards": len(corrected),
+        "regions": sum(len(r.get("regions", [])) for r in corrected),
         "tokens_corrected": total_changes,
+        "regions_changed": regions_changed,
         "boards_changed": sum(
-            1 for r in corrected if r.get("correction") and r["correction"]["changed"]
+            1 for r in corrected
+            if any((g.get("correction") or {}).get("changed") for g in r.get("regions", []))
         ),
         "keywords": len(keywords),
     }
     log.info(
-        "ocr_correct: %d token(s) fixed across %d board(s)",
-        total_changes, stats["boards_changed"],
+        "ocr_correct: %d token(s) fixed across %d region(s) on %d board(s)",
+        total_changes, regions_changed, stats["boards_changed"],
     )
     result = {"readings": corrected, "stats": stats, "keywords": keywords}
     ctx.cache.save("ocr_correct", result)

@@ -299,7 +299,39 @@ def remove_person(
         out[residual] = board_background_colour(out, exclude=residual)
         mask = mask | residual
 
+    # Soften the patch boundary. Filling a region with a flat colour leaves a
+    # step edge, and adaptive thresholding reads a step edge as ink: measured on
+    # the reference handwriting lecture, the outline of the flattened lecturer
+    # survived as a single connected contour running from the derivation down to
+    # the marker tray, which then merged every block on that half of the board
+    # into one region. The patch is known to carry no content, so blurring its
+    # rim costs nothing and removes the artefact at source.
+    out = feather_edges(out, mask)
+
     return out, float(mask.mean())
+
+
+def feather_edges(frame, mask, radius: int = 15):
+    """Blur `frame` in a narrow band around the boundary of `mask`.
+
+    Only the rim is touched - the inside of the patch and the untouched board
+    both keep their pixels exactly.
+    """
+    import cv2
+
+    if mask is None or not mask.any():
+        return frame
+
+    sigma = max(1.0, radius / 3.0)
+    alpha = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), sigma)
+    band = (alpha > 0.02) & (alpha < 0.98)
+    if not band.any():
+        return frame
+
+    out = frame.copy()
+    blurred = cv2.GaussianBlur(frame, (0, 0), sigma)
+    out[band] = blurred[band]
+    return out
 
 
 def board_background_colour(frame, exclude=None):

@@ -295,14 +295,21 @@ def build_router(config, device: str = "cpu") -> BoardRouter:
     min_confidence = config.get("board_router.min_confidence", 0.35)
 
     if version == "mobilenet_v3":
-        checkpoint = config.get("board_router.mobilenet_checkpoint")
-        try:
+        checkpoint = Path(config.get("board_router.mobilenet_checkpoint"))
+        # Check here, not in the constructor. MobileNetBoardRouter loads its
+        # weights lazily on first predict, so constructing it successfully says
+        # nothing about whether the file exists - and the fallback below would
+        # never run, turning a missing checkpoint into a crash in the middle of
+        # a long pipeline run rather than a warning at startup.
+        if checkpoint.exists():
             return MobileNetBoardRouter(
                 checkpoint, labels=labels,
                 min_confidence=min_confidence, device=device,
             )
-        except FileNotFoundError as exc:
-            log.warning("%s; falling back to CLIP zero-shot", exc)
+        log.warning(
+            "no board-router checkpoint at %s; falling back to CLIP zero-shot",
+            checkpoint,
+        )
 
     prompts = config.get("board_router.prompts", None)
     if prompts and all(isinstance(v, str) for v in prompts.values()):

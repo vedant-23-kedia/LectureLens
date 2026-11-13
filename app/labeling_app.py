@@ -144,6 +144,106 @@ def board_tab() -> None:
             st.rerun()
 
 
+# ------------------------------------------------------------ board regions
+
+def region_tab() -> None:
+    """Label individual region crops - the gold set for board router v2.
+
+    Separate from the frame tab on purpose. The router now classifies regions,
+    not frames, so this is where its training and test labels come from; and
+    the two answer different questions, since a frame's dominant class says
+    nothing about the formula table in its corner.
+
+    `skip` matters as much as the four classes. A marker tray, a board edge or
+    a blank strip is not printed, handwriting, equation or diagram, and forcing
+    one of those labels onto it would measure the taxonomy rather than the
+    model.
+    """
+    st.header("Board regions")
+    videos = available_videos()
+    if not videos:
+        st.info("No cached lectures yet. Run the pipeline first.")
+        return
+
+    video_id = st.selectbox("Lecture", videos, key="region_video")
+    route_path = cache_dir(video_id) / "board_route.json"
+    if not route_path.exists():
+        st.warning(f"No routed regions for {video_id}. Run --stages board_route.")
+        return
+
+    regions = []
+    for route in load_json(route_path, {}).get("routes", []):
+        for region in route.get("regions", []):
+            if region.get("path"):
+                regions.append({**region,
+                                "board": route["index"],
+                                "timestamp": route["timestamp"]})
+    if not regions:
+        st.warning("This lecture was routed before region segmentation existed.")
+        return
+
+    out_path = labels_dir() / "board_regions_gold.json"
+    store = load_json(out_path, {"labels": []})
+    done = {entry["path"]: entry for entry in store["labels"]}
+
+    st.caption(
+        f"{len(done)} crop(s) labelled in total, {len(regions)} in this lecture. "
+        f"Saved to {out_path.name} after every click. These are held out of "
+        "training entirely, so they are what v1 and v2 are both scored on."
+    )
+
+    show_all = st.checkbox("Show already-labelled crops too", value=False,
+                           key="region_show_all")
+    queue = regions if show_all else [r for r in regions if r["path"] not in done]
+    if not queue:
+        st.success("Every region in this lecture is labelled.")
+        return
+    st.progress(1 - len(queue) / max(1, len(regions)))
+
+    position = st.number_input(
+        "Crop", min_value=0, max_value=len(queue) - 1, value=0, step=1,
+        key="region_position",
+    )
+    region = queue[int(position)]
+
+    left, right = st.columns([3, 1])
+    with left:
+        st.image(region["path"], use_container_width=True)
+    with right:
+        st.write(f"**board {region['board']}**, region {region['order']} "
+                 f"at {region['timestamp']:.0f}s")
+        st.write(f"Model says: **{region['label']}** ({region['confidence']:.0%})")
+        st.json(region.get("scores", {}), expanded=False)
+        st.caption(
+            f"{region['area_fraction']:.1%} of the board, "
+            f"{region.get('lines', 0)} line(s), column {region['column']}"
+        )
+
+        options = BOARD_LABELS + ["skip"]
+        current = done.get(region["path"], {}).get("label")
+        default = options.index(current) if current in options else (
+            options.index(region["label"]) if region["label"] in options else 0
+        )
+        key = f"{region['board']}_{region['order']}"
+        choice = st.radio("True label", options, index=default, key=f"rr{key}")
+
+        if st.button("Save", type="primary", key=f"rs{key}"):
+            store["labels"] = [
+                e for e in store["labels"] if e["path"] != region["path"]
+            ] + [{
+                "path": region["path"],
+                "video_id": video_id,
+                "board": region["board"],
+                "order": region["order"],
+                "label": choice,
+                "teacher_label": region["label"],
+            }]
+            store["labels"].sort(key=lambda e: (e["video_id"], e["board"], e["order"]))
+            save_json(out_path, store)
+            st.success(f"board {region['board']} r{region['order']} = {choice}")
+            st.rerun()
+
+
 # ---------------------------------------------------------------- sentences
 
 def sentence_tab() -> None:
@@ -248,9 +348,13 @@ def main() -> None:
         "discourse router. Model suggestions are shown so you correct rather "
         "than start cold."
     )
-    boards, sentences = st.tabs(["Board crops", "Transcript sentences"])
+    boards, regions, sentences = st.tabs(
+        ["Board frames", "Board regions", "Transcript sentences"]
+    )
     with boards:
         board_tab()
+    with regions:
+        region_tab()
     with sentences:
         sentence_tab()
 

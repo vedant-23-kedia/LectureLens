@@ -150,7 +150,11 @@ def evaluate_board_router(
         predicted.append(route["label"])
         items.append({
             "index": entry["index"],
-            "timestamp": entry["timestamp"],
+            # The gold file need not repeat the timestamp: the route it is
+            # matched against already carries one, and demanding it in both
+            # places makes a hand-written label file fail on a field that only
+            # exists to make the error list readable.
+            "timestamp": entry.get("timestamp", route.get("timestamp")),
             "mixed": entry.get("mixed", False),
             "note": entry.get("note", ""),
             "confidence": route.get("confidence"),
