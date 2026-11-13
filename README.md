@@ -272,7 +272,16 @@ class at n=1, where F1 is either 0 or 1 and means neither.
 | --- | --- | --- | --- | --- |
 | Labelling functions alone | 58.9% | 0.603 | 0.73 | 0.50 |
 | v1 TF-IDF + LogReg | 68.5% | 0.437 | **0.00** | **0.00** |
-| **Hybrid (shipped)** | **71.9%** | **0.647** | **0.73** | **0.50** |
+| v2 DistilBERT, fine-tuned | 68.5% | 0.462 | 0.22 | **0.00** |
+| **Hybrid: rules + v1 (shipped)** | **71.9%** | **0.647** | **0.73** | **0.50** |
+
+**v2 does not earn its 250MB.** Under the same protocol it ties v1 on accuracy
+and gains 0.025 macro-F1, still cannot predict an exam hint, and is *worse* than
+v1 on definitions (0.56 against 0.67) - one of the four classes the hybrid
+actually delegates to a model. An earlier single split had v2 ahead 68.1% to
+59.7%, which was a bad draw for v1 rather than a real difference; it is the
+reason both are cross-validated here. Reproduce with
+`--cross-validate --distilbert`.
 
 The two approaches fail in opposite directions, and that is the finding. The
 model wins where generalisation is needed - derivation F1 0.79 against the
