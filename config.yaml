@@ -148,6 +148,13 @@ transcript_router:
   # matter and stops "filter off-topic, highlight exam hints" meaning anything.
   labels: [definition, example, derivation, exam_hint, off_topic, explanation]
   background_label: explanation
+  # Decide these classes with the cue-phrase rules rather than the model.
+  # Measured on 146 hand-labelled sentences the model scores F1 0.00 on both -
+  # 7 and 3 examples in the whole corpus is too few to learn - while the rules
+  # reach 0.73 and 0.50. They are also the two the pipeline acts on, so a
+  # router that cannot predict them fails the phase whatever its accuracy.
+  hybrid_rules: true
+  rule_labels: [off_topic, exam_hint]
   distilbert_model: distilbert-base-uncased
   checkpoint: models/transcript_router.joblib
   min_confidence: 0.4

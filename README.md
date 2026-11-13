@@ -241,6 +241,67 @@ than letting a mean hide them.
 - **Equation over-prediction.** CLIP calls small text fragments - a caption, an
   Instagram handle - equations, and pix2tex turns them into LaTeX noise.
 
+## What Phase 4 measures
+
+The transcript router tags every cleaned sentence with its discourse class, so
+the notes can separate "what was explained" from "what to remember", drop the
+sponsor read, and highlight the exam hints. Reproduce with
+`python scripts/inspect_phase4.py`, written to
+[evaluation/results/phase4_report.txt](evaluation/results/phase4_report.txt).
+
+**A sixth class.** The brief names five. A sixth, `explanation`, is the
+background class, and it is not padding: the five describe *marked* moves a
+lecturer makes, and most of a lecture is none of them. Phase 4 has to tag every
+sentence, and with only five labels ordinary exposition must be called a
+definition or a derivation - which floods the classes that matter and leaves
+"filter off-topic, highlight exam hints" meaning nothing.
+
+**Labels without an LLM.** No API key is configured, so the bootstrap comes
+from labelling functions ([nlp/weak_labels.py](lecturelens/nlp/weak_labels.py))
+rather than an LLM. For a project that must be reproducible that is arguably the
+better substitute: it runs offline for free, and a wrong label traces to the
+rule that caused it. 146 sentences were then hand-labelled as a gold set, and
+**every number below is measured against those human labels, never against the
+rules that trained the model.**
+
+Evaluation is 3-fold cross-validated rather than a single split, because with
+`exam_hint` appearing three times in the whole corpus a single split leaves a
+class at n=1, where F1 is either 0 or 1 and means neither.
+
+| Variant | Accuracy | Macro-F1 | off_topic F1 | exam_hint F1 |
+| --- | --- | --- | --- | --- |
+| Labelling functions alone | 58.9% | 0.603 | 0.73 | 0.50 |
+| v1 TF-IDF + LogReg | 68.5% | 0.437 | **0.00** | **0.00** |
+| **Hybrid (shipped)** | **71.9%** | **0.647** | **0.73** | **0.50** |
+
+The two approaches fail in opposite directions, and that is the finding. The
+model wins where generalisation is needed - derivation F1 0.79 against the
+rules' 0.57 - and **never once predicts off-topic or exam hint**, because those
+classes have 7 and 3 examples in the whole corpus. They are also the two
+classes the pipeline acts on, so a router scoring 0.00 on both fails the phase
+whatever its accuracy says. And they are exactly what a cue phrase is good for:
+a sponsor read is signalled by "subscribe" and no amount of context changes it.
+
+So the shipped router decides each class by whichever method measurably wins on
+it: rules for off-topic and exam hints, the model for everything else. Each
+label records which produced it. Accuracy alone would have hidden this - it
+rates the model above the rules while the model is blind to both classes the
+phase exists to serve.
+
+### Known limitations
+
+- **`off_topic` and `exam_hint` are too rare to learn.** The model fits them
+  perfectly in training and generalises to neither. The rules carry them, and
+  more labelled lectures - not a better model - is what would change that.
+- **The hand labels subsume the rule-flagged sentences**, so weak supervision
+  currently adds no training rows beyond them. Its value here was as a
+  *sampler*: it surfaced the rare classes to be labelled, which is active
+  learning rather than data programming.
+- **Filtering is recorded, not applied.** Off-topic sentences are flagged and
+  kept: the router is wrong often enough that discarding its input would be
+  irreversible, and a dropped sentence leaves a hole in the word-level timeline
+  everything downstream aligns against.
+
 ## Install
 
 Python 3.11 is the target; **3.12 works and is what this machine uses**. Python
@@ -358,7 +419,7 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 1** — audio branch: transcript, cleaning, topic segmentation
 - [x] **Phase 2** — video branch: SSIM keyframes, board preprocessing
 - [x] **Phase 3** — region segmentation, board router, OCR experts, OCR correction
-- [ ] **Phase 4** — transcript router (discourse classification)
+- [x] **Phase 4** — transcript router (discourse classification)
 - [ ] **Phase 5** — fusion layer
 - [ ] **Phase 6** — notes, quiz, concept map, export
 - [ ] **Phase 7** — Streamlit app and live mode

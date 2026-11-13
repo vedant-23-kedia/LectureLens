@@ -103,9 +103,26 @@ def test_off_topic_sentences_are_flagged_not_removed(ctx):
 def test_stats_describe_the_run(ctx):
     stats = stage_transcript_route(ctx)["stats"]
     assert stats["sentences"] == len(SENTENCES)
-    assert stats["router"] == "tfidf_logreg"
+    assert stats["router"] == "hybrid"
     assert sum(stats["label_counts"].values()) == len(SENTENCES)
     assert 0.0 <= stats["mean_confidence"] <= 1.0
+
+
+def test_the_hybrid_is_what_ships(ctx):
+    """The learned model alone scores F1 0.00 on off-topic and exam hints.
+
+    Those are the two classes the pipeline acts on, so the shipped router takes
+    them from the cue-phrase rules. A regression to the bare model would still
+    pass every other test here while quietly disabling the off-topic filter.
+    """
+    rows = {r["index"]: r for r in stage_transcript_route(ctx)["sentences"]}
+    assert rows[0]["router"] == "hybrid:rule", "off-topic must come from a rule"
+    assert rows[0]["label"] == "off_topic"
+
+
+def test_the_bare_model_can_still_be_selected(ctx):
+    ctx.config.data["transcript_router"]["hybrid_rules"] = False
+    assert stage_transcript_route(ctx)["stats"]["router"] == "tfidf_logreg"
 
 
 def test_the_result_is_cached_and_reused(ctx):

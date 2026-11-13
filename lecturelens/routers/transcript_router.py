@@ -283,6 +283,82 @@ class DistilBertRouter(TranscriptRouter):
         return decisions
 
 
+class HybridRouter(TranscriptRouter):
+    """Cue-phrase rules for the classes they are good at, the model for the rest.
+
+    Measured on the 146 hand-labelled sentences, the two approaches fail in
+    opposite directions:
+
+        class        rules F1   model F1
+        off_topic      0.73       0.00
+        exam_hint      0.50       0.00
+        derivation     0.57       0.79
+        definition     0.63       0.67
+        example        0.60       0.56
+        explanation    0.59       0.60
+
+    The model never once predicted off-topic or exam hint. Those classes have
+    7 and 3 examples in the whole corpus, far too few to learn, and they are
+    exactly the two the brief requires the pipeline to act on - off-topic is
+    filtered out of the notes, exam hints are highlighted. A router that scores
+    0.00 on both fails the phase whatever its accuracy.
+
+    They are also the two classes a rule is *best* at: a sponsor read is
+    signalled by "subscribe", an exam hint by "remember this", and no amount of
+    context changes that. So the rules keep them, with off-topic taking
+    precedence over exam hint where both fire, and the model handles the
+    classes that need generalisation rather than cue spotting.
+
+    Not a fallback or an ensemble average: each class is decided by whichever
+    method measurably wins on it, and the split is recorded in `meta` so any
+    label can be traced to the thing that produced it.
+    """
+
+    name = "hybrid"
+
+    def __init__(
+        self,
+        model: TranscriptRouter,
+        rule_labels: tuple[str, ...] = ("off_topic", "exam_hint"),
+        min_agreement: float = 0.5,
+        min_confidence: float = 0.4,
+    ):
+        super().__init__(labels=model.labels, min_confidence=min_confidence)
+        self.model = model
+        self.rule_labels = tuple(rule_labels)
+        self.min_agreement = min_agreement
+
+    def _rule_decision(self, text: str) -> DiscourseDecision | None:
+        from lecturelens.nlp.weak_labels import weak_label
+
+        label, agreement, rules = weak_label(text)
+        if label not in self.rule_labels or agreement < self.min_agreement:
+            return None
+        return DiscourseDecision(
+            label=label,
+            confidence=float(agreement),
+            scores={label: round(float(agreement), 4)},
+            router=f"{self.name}:rule",
+            ambiguous=False,
+        )
+
+    def predict(self, text: str) -> DiscourseDecision:
+        return self._rule_decision(text) or self.model.predict(text)
+
+    def predict_scores(self, text: str) -> dict[str, float]:
+        decision = self._rule_decision(text)
+        return decision.scores if decision else self.model.predict_scores(text)
+
+    def predict_batch(self, texts: list[str]) -> list[DiscourseDecision]:
+        """Batch through the model once, then let rules override where they fire."""
+        decisions = list(self.model.predict_batch(texts))
+        for i, text in enumerate(texts):
+            rule = self._rule_decision(text)
+            if rule is not None:
+                decisions[i] = rule
+        return decisions
+
+
 def build_transcript_router(config, device: str = "cpu") -> TranscriptRouter:
     """Construct whichever version the config asks for, falling back safely."""
     version = config.get("transcript_router.version", "tfidf_logreg")
@@ -305,7 +381,15 @@ def build_transcript_router(config, device: str = "cpu") -> TranscriptRouter:
     checkpoint = Path(config.get("transcript_router.checkpoint",
                                  "models/transcript_router.joblib"))
     if checkpoint.exists():
-        return TfidfLogRegRouter.load(checkpoint, min_confidence=min_confidence)
+        model = TfidfLogRegRouter.load(checkpoint, min_confidence=min_confidence)
+        if config.get("transcript_router.hybrid_rules", True):
+            return HybridRouter(
+                model,
+                rule_labels=tuple(config.get(
+                    "transcript_router.rule_labels", ("off_topic", "exam_hint"))),
+                min_confidence=min_confidence,
+            )
+        return model
     raise FileNotFoundError(
         f"no transcript-router checkpoint at {checkpoint}; train one with "
         "scripts/train_transcript_router.py"
