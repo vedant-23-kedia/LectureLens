@@ -197,6 +197,12 @@ ocr:
   equation:
     model: pix2tex
     min_confidence: 0.4
+    # pix2tex reads ONE equation and has no detector, so a region covering
+    # much of the board is the wrong unit for it: minutes of work returning
+    # the collapsed output latex_plausibility already penalises. Above this
+    # share of the board, use a reader that segments internally instead.
+    max_area_fraction: 0.25
+    oversize_expert: printed
   diagram:
     caption: true
     caption_source: llm            # llm | none

@@ -259,6 +259,8 @@ def stage_ocr(ctx) -> dict:
     hedge = ctx.config.get("ocr.hedge_when_ambiguous", True)
     retry_empty = ctx.config.get("ocr.retry_empty_readings", True)
     retry_floor = ctx.config.get("ocr.retry_confidence_floor", 0.6)
+    equation_max_area = ctx.config.get("ocr.equation.max_area_fraction", 0.25)
+    oversize_expert = ctx.config.get("ocr.equation.oversize_expert", "printed")
     retry_experts = tuple(ctx.config.get("ocr.retry_experts", ("printed",)))
     readings: list[dict] = []
     region_count = hedged = overridden = empty = 0
@@ -288,6 +290,34 @@ def stage_ocr(ctx) -> dict:
                 k: item[k]
                 for k in ("label", "confidence", "scores", "router", "ambiguous")
             })
+
+            # A region covering much of the board is not a single equation, and
+            # pix2tex only reads single equations - it has no detector. Handing
+            # it a 1600x900 block costs minutes and returns the collapsed
+            # output we already penalise: measured on the handwriting lecture,
+            # one board of seven such regions ran for 26 minutes against 77
+            # seconds for a normal one.
+            #
+            # So oversized equation regions go to an expert that segments
+            # internally instead. This is a routing correction, not a
+            # preference: the router answered "what kind of content is this",
+            # which was reasonable, but the question for a block that large is
+            # "which reader can take it at all".
+            oversized = float(item.get("area_fraction", 0.0)) > equation_max_area
+            if decision.label == "equation" and oversized:
+                log.debug(
+                    "board %s region %s covers %.0f%% of the board; too large "
+                    "for pix2tex, reading it as %s instead",
+                    route["index"], item["order"],
+                    100 * float(item.get("area_fraction", 0.0)), oversize_expert,
+                )
+                decision = RoutingDecision(
+                    label=oversize_expert,
+                    confidence=decision.confidence,
+                    scores=decision.scores,
+                    router=f"{decision.router}+oversize",
+                    ambiguous=decision.ambiguous,
+                )
             payload = {
                 "path": item["path"] or route["path"],
                 "timestamp": route["timestamp"],

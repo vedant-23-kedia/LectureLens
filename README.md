@@ -472,6 +472,28 @@ Nothing is discarded here. Off-topic sentences stay, flagged; low-confidence
 board items stay, flagged. Phase 6 decides what to *show*, and can only decide
 well if this layer hands it evidence rather than a verdict.
 
+### Where Phase 5 stands
+
+Measured on two of the three reference lectures. The third - the handwritten
+calculus whiteboard - is **parked at the board-reading stage**, deliberately
+and with its reason recorded:
+
+pix2tex takes roughly ten minutes per region on CPU for handwritten maths, and
+the output it produces there is the collapsed LaTeX `latex_plausibility`
+already scores at 0.48 and the retry then overrides with PaddleOCR. Thirteen
+minutes bought one board of fifteen. Routing oversized regions away from
+pix2tex (`ocr.equation.max_area_fraction`) removed the worst of it - 19 of its
+32 equation regions cover more than a quarter of the board, one of them 76% -
+but the mid-sized regions remain the bottleneck.
+
+This lecture carries no hand transcriptions and no reference adjudication, so
+parking it changes none of the measured numbers above; it would have added a
+third coverage data point and nothing else. The right home for it is a GPU, as
+the brief anticipates for the heavy models, where pix2tex runs in seconds. Its
+keyframes, board images and routing decisions are cached and complete - only
+`ocr`, `align` and `fuse` are outstanding, and
+`scripts/rerun_ocr.sh` finishes it unattended.
+
 ## Install
 
 Python 3.11 is the target; **3.12 works and is what this machine uses**. Python

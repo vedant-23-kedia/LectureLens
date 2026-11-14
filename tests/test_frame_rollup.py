@@ -154,3 +154,33 @@ def test_a_diagram_dict_counts_as_content():
     from lecturelens.stages.ocr import _has_content
 
     assert _has_content([("diagram", _out({"image": "x.png"}, 0.5))])
+
+
+# --------------------------------------------------- oversized equations
+
+def test_an_oversized_region_is_too_big_to_be_one_equation():
+    """pix2tex reads a single equation and has no detector.
+
+    Handing it a region covering most of the board costs minutes and returns
+    the collapsed output latex_plausibility already penalises: on the
+    handwriting lecture one board of seven such regions ran 26 minutes against
+    77 seconds for a normal one, and 19 of its 32 equation regions covered more
+    than a quarter of the board, some as much as 76%.
+    """
+    from lecturelens.config import load_config
+
+    threshold = load_config().get("ocr.equation.max_area_fraction")
+    assert 0.0 < threshold < 1.0
+    assert 0.76 > threshold, "the observed pathological regions must be caught"
+    assert 0.05 < threshold, "a normal equation crop must not be"
+
+
+def test_the_oversize_expert_segments_internally():
+    """The replacement has to be a reader that can find its own lines.
+
+    Rerouting to another detector-less expert would change which model is slow
+    rather than fix anything.
+    """
+    from lecturelens.config import load_config
+
+    assert load_config().get("ocr.equation.oversize_expert") in ("printed", "handwriting")
