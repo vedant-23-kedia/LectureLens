@@ -1,41 +1,41 @@
 {
- "_comment": "Hand adjudication of cross-modal deictic references for the reference slide lecture. For each typed mention (a demonstrative with a board-ish head noun, where the referent is determinable) this records what SHOULD happen: either the board whose content the lecturer is pointing at, or `none` when the referent was never captured as a keyframe. `none` is the common case and is not a failure of the resolver - a slide that SSIM never sampled cannot be linked to, and a system that links to the nearest thing anyway produces confident nonsense. Scoring abstention as a correct answer is what keeps that honest. Only typed mentions are adjudicated: an untyped 'over here' has no determinable referent at this keyframe density, so marking one right or wrong would be scoring a guess against a guess.",
+ "_comment": "Hand adjudication of cross-modal deictic references for the reference slide lecture. For each typed mention (a demonstrative with a board-ish head noun, where the referent is determinable) this records what SHOULD happen: either the TIMESTAMP of the board whose content the lecturer is pointing at (a timestamp, never an index: indices renumber whenever keyframe selection changes, and an index-keyed expectation then silently scores against a different board), or `none` when the referent was never captured as a keyframe. `none` is the common case and is not a failure of the resolver - a slide that SSIM never sampled cannot be linked to, and a system that links to the nearest thing anyway produces confident nonsense. Scoring abstention as a correct answer is what keeps that honest. Only typed mentions are adjudicated: an untyped 'over here' has no determinable referent at this keyframe density, so marking one right or wrong would be scoring a guess against a guess. Re-adjudicated after keyframe coverage changed: an expectation of `none` records that no keyframe captured the referent, which is a fact about the sampling rather than about the lecture, so it must be revisited whenever sampling changes.",
  "video_id": "OgbBtDCNELA",
  "links": [
   {
    "sentence_time": 80,
    "phrase": "these laws",
-   "expected_board": null,
    "expected_label": null,
-   "note": "the laws of reflection were spoken but no slide showing them was captured; the board on screen is the plane-mirror slide"
+   "note": "the laws of reflection were spoken but no slide showing them was captured; the board on screen is the plane-mirror slide",
+   "expected_board_time": null
   },
   {
    "sentence_time": 192,
    "phrase": "that image",
-   "expected_board": 6,
    "expected_label": "diagram",
-   "note": "the multiple-mirrors ray diagram is on screen and is what 'that image' points at"
+   "note": "the multiple-mirrors ray diagram is on screen and is what 'that image' points at",
+   "expected_board_time": 206
   },
   {
    "sentence_time": 547,
    "phrase": "this formula",
-   "expected_board": null,
    "expected_label": null,
-   "note": "mu2/v - mu1/u, refraction at a spherical surface; no captured keyframe shows it"
+   "note": "mu2/v - mu1/u, refraction at a spherical surface; no captured keyframe shows it",
+   "expected_board_time": null
   },
   {
    "sentence_time": 570,
    "phrase": "this formula",
-   "expected_board": null,
    "expected_label": null,
-   "note": "the magnification formula v.mu1/u.mu2; not captured"
+   "note": "the magnification formula v.mu1/u.mu2; not captured",
+   "expected_board_time": null
   },
   {
    "sentence_time": 762,
    "phrase": "this formula",
-   "expected_board": null,
-   "expected_label": null,
-   "note": "the lens formula; the slide between 722s and the outro was never sampled"
+   "expected_label": "equation",
+   "note": "the lens formula 1/f = 1/v - 1/u. Not captured when this was first adjudicated against 17 boards; the maximum-gap guarantee added a keyframe at 778s showing 'Lens Formula & Magnification', so the referent now exists and the expectation changes with the data. Verified by reading the board image, not inferred from the link.",
+   "expected_board_time": 778
   }
  ]
 }

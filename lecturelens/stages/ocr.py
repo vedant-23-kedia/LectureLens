@@ -22,6 +22,7 @@ whichever granularity suits it and the frame-level evaluation keeps working.
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 
 from lecturelens.experts.diagram import DiagramExpert
@@ -258,10 +259,13 @@ def stage_ocr(ctx) -> dict:
     hedge = ctx.config.get("ocr.hedge_when_ambiguous", True)
     retry_empty = ctx.config.get("ocr.retry_empty_readings", True)
     retry_floor = ctx.config.get("ocr.retry_confidence_floor", 0.6)
+    retry_experts = tuple(ctx.config.get("ocr.retry_experts", ("printed",)))
     readings: list[dict] = []
     region_count = hedged = overridden = empty = 0
+    total_regions = sum(len(r.get("regions") or [1]) for r in routes)
+    started = time.monotonic()
 
-    for route in routes:
+    for board_number, route in enumerate(routes, start=1):
         items = route.get("regions") or []
         if not items:
             # No regions found (an empty board, or regions disabled): fall back
@@ -317,8 +321,16 @@ def stage_ocr(ctx) -> dict:
             # 2.6% CER to 39.2%. The same crop read by the text expert scores
             # 0.99. Genuine equations score ~0.95, so the floor separates them
             # cleanly, and the retry costs a pass only where it is earned.
+            # The retry uses the *fast* text engine only. Retrying with TrOCR
+            # as well tripled the cost of the handwriting lecture for no
+            # measured gain: its readings average 0.307 confidence, because
+            # handwritten maths is genuinely hard to score, so the floor fires
+            # on nearly every region and each TrOCR pass costs ~30s against
+            # PaddleOCR's ~4.5s. PaddleOCR is what recovered the mis-routed
+            # text block that motivated this, and a region that is really
+            # handwriting was already routed there in the first place.
             if retry_empty and _needs_retry(outputs, retry_floor):
-                for label in ("printed", "handwriting"):
+                for label in retry_experts:
                     if label in attempts:
                         continue
                     try:
@@ -350,6 +362,17 @@ def stage_ocr(ctx) -> dict:
                 "hedged": len(outputs) > 1,
                 **chosen.to_dict(),
             })
+
+        # Progress, every board. Without it this stage is a black box for as
+        # long as an hour: it caches only on completion, so "still working" and
+        # "hung" look identical from outside.
+        elapsed = time.monotonic() - started
+        rate = elapsed / max(1, region_count)
+        log.info(
+            "ocr: board %d/%d done (%d/%d regions, %.1fs/region, ~%.0fs left)",
+            board_number, len(routes), region_count, total_regions, rate,
+            max(0.0, rate * (total_regions - region_count)),
+        )
 
         readings.append({
             "index": route["index"],

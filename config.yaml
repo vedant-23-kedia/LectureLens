@@ -178,6 +178,11 @@ ocr:
   # scored 0.48 and took its board from 2.6% to 39.2% CER, while the text
   # expert read the same crop at 0.99. Real equations score ~0.95.
   retry_confidence_floor: 0.6
+  # Retry with the fast text engine only. Adding TrOCR tripled the handwriting
+  # lecture's runtime for no measured gain - its readings average 0.307
+  # confidence, so the floor fires on nearly every region, at ~30s a pass
+  # against PaddleOCR's ~4.5s.
+  retry_experts: [printed]
   printed:
     lang: en
     # Must stay false: paddlepaddle's oneDNN path crashes in its PIR executor

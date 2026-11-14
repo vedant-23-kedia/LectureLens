@@ -94,6 +94,25 @@ def evaluate_references(
     fused = json.loads(Path(fuse_path).read_text(encoding="utf-8"))
     references = fused.get("references", [])
 
+    # The expected board is named by timestamp, never by index. Indices
+    # renumber whenever keyframe selection changes - the maximum-gap guarantee
+    # took this lecture from 17 boards to 24 - and an index-keyed expectation
+    # then scores against a different board while looking like it worked.
+    board_index_at = {}
+    for section in fused.get("sections", []):
+        for item in section.get("board_items", []):
+            board_index_at[round(float(item["timestamp"]))] = item["board_index"]
+
+    def expected_index(entry):
+        stamp = entry.get("expected_board_time")
+        if stamp is None:
+            return entry.get("expected_board")        # older files
+        exact = board_index_at.get(round(float(stamp)))
+        if exact is not None:
+            return exact
+        near = [t for t in board_index_at if abs(t - float(stamp)) <= 3.0]
+        return board_index_at[min(near, key=lambda t: abs(t - float(stamp)))] if near else None
+
     def find(entry) -> dict | None:
         phrase = entry["phrase"].lower()
         for reference in references:
@@ -110,7 +129,9 @@ def evaluate_references(
 
     for entry in entries:
         reference = find(entry)
-        expects_none = entry.get("expected_board") is None
+        wanted = expected_index(entry)
+        expects_none = (entry.get("expected_board_time") is None
+                        and entry.get("expected_board") is None)
         should_abstain += int(expects_none)
 
         if reference is None:
@@ -131,7 +152,7 @@ def evaluate_references(
         if expects_none:
             wrong.append({**entry, "got_board": reference["board_index"],
                           "reason": "linked when nothing was captured"})
-        elif reference["board_index"] == entry["expected_board"]:
+        elif reference["board_index"] == wanted:
             correct_links += 1
         else:
             wrong.append({**entry, "got_board": reference["board_index"],
