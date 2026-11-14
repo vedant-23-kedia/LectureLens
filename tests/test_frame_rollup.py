@@ -99,3 +99,58 @@ def test_the_frame_label_is_the_area_weighted_majority():
         region(1, "diagram", {"image": "x.png"}, area=0.60),
     ], ROUTE)
     assert frame["used_label"] == "diagram"
+
+
+# ------------------------------------------------------- output verification
+
+def _out(content, confidence):
+    class _O:
+        def __init__(self):
+            self.content = content
+            self.confidence = confidence
+    return _O()
+
+
+def test_an_empty_read_triggers_a_retry():
+    """A failed read is not a blank board, and downstream cannot tell."""
+    from lecturelens.stages.ocr import _needs_retry
+
+    assert _needs_retry([("equation", _out("", 0.9))], 0.6)
+
+
+def test_confident_looking_garbage_triggers_a_retry():
+    """The failure no routing check can catch.
+
+    A 21%-of-board text block was routed to the equation expert, came back as
+    fluent LaTeX at 0.48 and was dropped from the text projection, taking that
+    board from 2.6% to 39.2% CER. The text expert read the same crop at 0.99.
+    """
+    from lecturelens.stages.ocr import _needs_retry
+
+    assert _needs_retry([("equation", _out(r"\begin{array}{l}{{\left|", 0.48))], 0.6)
+
+
+def test_a_genuine_equation_is_not_retried():
+    """pix2tex scores a real formula ~0.95, well clear of the floor."""
+    from lecturelens.stages.ocr import _needs_retry
+
+    assert not _needs_retry([("equation", _out(r"\frac{1}{f}", 0.95))], 0.6)
+
+
+def test_a_confident_text_read_is_not_retried():
+    from lecturelens.stages.ocr import _needs_retry
+
+    assert not _needs_retry([("printed", _out("Focal Length (f)", 0.99))], 0.6)
+
+
+def test_a_successful_retry_stops_the_search():
+    from lecturelens.stages.ocr import _needs_retry
+
+    outputs = [("equation", _out("x", 0.48)), ("printed", _out("Focal Length", 0.99))]
+    assert not _needs_retry(outputs, 0.6)
+
+
+def test_a_diagram_dict_counts_as_content():
+    from lecturelens.stages.ocr import _has_content
+
+    assert _has_content([("diagram", _out({"image": "x.png"}, 0.5))])

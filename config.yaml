@@ -78,6 +78,11 @@ keyframes:
   ssim_threshold: 0.85    # only used when adaptive_threshold is false
   save_frame_before_change: true
   min_gap_seconds: 10     # suppress keyframes closer together than this
+  # Never leave the board unobserved longer than this. Change detection alone
+  # left gaps of 174s, 250s and 300s on the three reference lectures, and
+  # everything downstream is anchored to a board being on screen: 12 of 14
+  # deictic mentions in the sparsest lecture had no candidate region at all.
+  max_gap_seconds: 60
   max_keyframes: 200
   max_height: 720         # download cap; board text stays legible at 720p
   # A pixel-wise median over a few frames suppresses the moving lecturer before
@@ -168,6 +173,11 @@ ocr:
   # the difference. Retry those regions with the general text reader; routing
   # confidence does not predict them, so only the output can trigger it.
   retry_empty_readings: true
+  # Also retry when the best reading is below this. A mis-routed text block
+  # comes back as fluent LaTeX that no routing check can catch: one such region
+  # scored 0.48 and took its board from 2.6% to 39.2% CER, while the text
+  # expert read the same crop at 0.99. Real equations score ~0.95.
+  retry_confidence_floor: 0.6
   printed:
     lang: en
     # Must stay false: paddlepaddle's oneDNN path crashes in its PIR executor

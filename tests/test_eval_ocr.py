@@ -148,10 +148,39 @@ def test_no_overlap_raises_rather_than_reporting_zero(tmp_path):
     """Scoring nothing must not look like scoring perfectly."""
     truth, readings = _fixture(tmp_path, "focal length", "x", "x")
     data = json.loads(readings.read_text(encoding="utf-8"))
+    data["readings"][0]["timestamp"] = 900.0      # a different board state
     data["readings"][0]["index"] = 42
     readings.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError, match="no boards"):
         evaluate_ocr(truth, readings)
+
+
+def test_boards_are_matched_by_timestamp_not_index(tmp_path):
+    """Indices shift whenever keyframe selection changes.
+
+    Adding the maximum-gap guarantee took the reference lecture from 17 boards
+    to 24, so gold entry 5 became board 6. An index-keyed lookup would then
+    score a transcription against a different board while appearing to work.
+    """
+    truth, readings = _fixture(
+        tmp_path, "spherical mirror", "pherical mirror", "spherical mirror"
+    )
+    data = json.loads(readings.read_text(encoding="utf-8"))
+    data["readings"][0]["index"] = 7              # renumbered, same moment
+    readings.write_text(json.dumps(data), encoding="utf-8")
+
+    score = evaluate_ocr(truth, readings)
+    assert score.n == 1
+    assert score.boards_helped == 1
+
+
+def test_a_small_timestamp_drift_still_matches(tmp_path):
+    """Keyframe moments move by a frame interval when sampling changes."""
+    truth, readings = _fixture(tmp_path, "focal length", "focal length", "focal length")
+    data = json.loads(readings.read_text(encoding="utf-8"))
+    data["readings"][0]["timestamp"] = 3.0        # gold says 1.0
+    readings.write_text(json.dumps(data), encoding="utf-8")
+    assert evaluate_ocr(truth, readings).n == 1
 
 
 def test_report_mentions_each_board_and_the_verdict(tmp_path):

@@ -205,6 +205,20 @@ def _has_content(outputs) -> bool:
     return False
 
 
+def _needs_retry(outputs, floor: float) -> bool:
+    """True if nothing read yet is worth keeping.
+
+    Either no attempt returned content, or the best of them is below the
+    confidence floor - which for an equation reading means pix2tex produced
+    something structurally implausible, and for a text reading means the engine
+    was unsure of its own characters.
+    """
+    if not _has_content(outputs):
+        return True
+    best = max((o.confidence for _, o in outputs), default=0.0)
+    return best < floor
+
+
 def _quality(pair):
     """Rank two readings of the same crop: content first, then confidence.
 
@@ -243,6 +257,7 @@ def stage_ocr(ctx) -> dict:
 
     hedge = ctx.config.get("ocr.hedge_when_ambiguous", True)
     retry_empty = ctx.config.get("ocr.retry_empty_readings", True)
+    retry_floor = ctx.config.get("ocr.retry_confidence_floor", 0.6)
     readings: list[dict] = []
     region_count = hedged = overridden = empty = 0
 
@@ -289,12 +304,20 @@ def stage_ocr(ctx) -> dict:
                         label, route["index"], item["order"], exc,
                     )
 
-            # An empty read is a failure, not a blank board, and it is
-            # indistinguishable from one downstream. Routing confidence says
-            # nothing about it - these regions were routed confidently - so
-            # retry on the *output* instead, with the general text reader.
-            # Costs a second pass only on regions that returned nothing.
-            if retry_empty and not _has_content(outputs):
+            # Verify the *output*, not the routing. Two failures look fine to
+            # the router and are indistinguishable downstream:
+            #
+            #   empty   - a failed read is not a blank board
+            #   garbage - a mis-routed text block comes back as fluent LaTeX
+            #
+            # The second is the costlier one. A 21%-of-board text block on the
+            # reference lecture was routed to the equation expert, returned
+            # \begin{array}{l}{{\left|\left.\cos\vartheta... at confidence 0.48
+            # and was dropped from the text projection, taking that board from
+            # 2.6% CER to 39.2%. The same crop read by the text expert scores
+            # 0.99. Genuine equations score ~0.95, so the floor separates them
+            # cleanly, and the retry costs a pass only where it is earned.
+            if retry_empty and _needs_retry(outputs, retry_floor):
                 for label in ("printed", "handwriting"):
                     if label in attempts:
                         continue
@@ -303,7 +326,7 @@ def stage_ocr(ctx) -> dict:
                     except Exception as exc:
                         log.warning("retry %s failed on board %s region %s: %s",
                                     label, route["index"], item["order"], exc)
-                    if _has_content(outputs):
+                    if not _needs_retry(outputs, retry_floor):
                         break
             if not outputs:
                 continue

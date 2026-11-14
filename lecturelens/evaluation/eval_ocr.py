@@ -37,6 +37,11 @@ log = logging.getLogger(__name__)
 
 _WS = re.compile(r"\s+")
 
+#: Seconds a transcription's timestamp may differ from a board's and still be
+#: the same board state. Keyframe moments move by a frame interval or two when
+#: sampling changes; a different board state is tens of seconds away.
+_TIME_TOLERANCE = 3.0
+
 
 def normalise(text: str) -> str:
     """Collapse whitespace and lowercase, so layout differences are not errors.
@@ -141,12 +146,35 @@ def evaluate_ocr(
     truth = {entry["index"]: entry for entry in gold["transcriptions"]}
 
     readings = json.loads(Path(readings_path).read_text(encoding="utf-8"))["readings"]
-    by_index = {r["index"]: r for r in readings}
     field = "text_content" if text_only else "content"
+
+    # Match on timestamp, not index. A board's index shifts whenever keyframe
+    # selection changes - adding the maximum-gap guarantee took the reference
+    # lecture from 17 boards to 24, so gold entry 5 became board 6 - and an
+    # index-keyed lookup then scores a transcription against a different board
+    # entirely while looking like it worked. The timestamp identifies the board
+    # state itself, which is what was transcribed.
+    by_time = {round(float(r["timestamp"]), 1): r for r in readings}
+    by_index = {r["index"]: r for r in readings}
+
+    def find(entry: dict) -> dict | None:
+        stamp = entry.get("timestamp")
+        if stamp is not None:
+            exact = by_time.get(round(float(stamp), 1))
+            if exact is not None:
+                return exact
+            near = [
+                r for r in readings
+                if abs(float(r["timestamp"]) - float(stamp)) <= _TIME_TOLERANCE
+            ]
+            if near:
+                return min(near, key=lambda r: abs(float(r["timestamp"]) - float(stamp)))
+            return None
+        return by_index.get(entry["index"])
 
     rows: list[dict] = []
     for index, entry in sorted(truth.items()):
-        reading = by_index.get(index)
+        reading = find(entry)
         if reading is None:
             continue
         after = reading.get(field)
