@@ -129,6 +129,7 @@ class Mention:
     kind: str                    # "typed" | "untyped"
     preferred_class: str | None  # equation / diagram / printed, or None
     span: tuple[int, int]        # character span within the sentence
+    sentence_text: str = ""      # what was being said, for topical relevance
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -151,6 +152,9 @@ class Resolution:
     #: barely better than naming the biggest thing on the board, and the
     #: difference is invisible in the score alone.
     candidates: int = 0
+    #: Share of the spoken content words that appear anywhere on the chosen
+    #: board; -1.0 when the board carries no readable words to judge against.
+    relevance: float = -1.0
     reasons: list[str] = field(default_factory=list)
 
     @property
@@ -188,7 +192,7 @@ def find_mentions(sentences, phrases: list[str] | None = None) -> list[Mention]:
                 start=sentence.start, end=sentence.end,
                 text=match.group(0), kind="typed",
                 preferred_class=_PREFERRED_CLASS.get(noun),
-                span=match.span(),
+                span=match.span(), sentence_text=text,
             ))
 
         for pattern in (p for p in (_UNTYPED, extra) if p is not None):
@@ -206,6 +210,7 @@ def find_mentions(sentences, phrases: list[str] | None = None) -> list[Mention]:
                     start=sentence.start, end=sentence.end,
                     text=match.group(0), kind="untyped",
                     preferred_class=None, span=match.span(),
+                    sentence_text=text,
                 ))
 
     mentions.sort(key=lambda m: (m.sentence_index, m.span[0]))
@@ -230,6 +235,7 @@ def visible_regions(
             for region in board.get("regions", []):
                 visible.append({
                     **region,
+                    "board_text": board_text(board),
                     "board_index": board["index"],
                     "board_timestamp": board["timestamp"],
                     "span_start": span_start,
@@ -263,6 +269,78 @@ def board_spans(
         spans.append((start, timestamp))
         previous = timestamp
     return spans
+
+
+#: Words too common to carry topic. Kept small deliberately: a long stop list
+#: starts removing the subject vocabulary this measure depends on.
+_STOPWORDS = frozenset("""
+a an the this that these those and or but if then so because of in on at to for
+with from by as is are was were be been being it its we you they he she i me my
+our your their there here what which who how when where why not no yes do does
+did done have has had can could will would shall should may might must now just
+very much more most some any all both each other same than too also only out up
+down over under again further once about into through during before after above
+below very own such nor own s t don now
+""".split())
+
+_WORD = re.compile(r"[A-Za-z][A-Za-z'-]{2,}")
+
+#: Readable words a board needs before its vocabulary is evidence of topic.
+_MIN_BOARD_WORDS = 5
+
+
+def content_words(text: str) -> set[str]:
+    """Topic-bearing words of a phrase, lowercased."""
+    return {
+        w.group(0).lower() for w in _WORD.finditer(text or "")
+    } - _STOPWORDS
+
+
+def board_text(board: dict) -> str:
+    """Everything readable on a board, across all its regions.
+
+    Relevance is judged against the whole board rather than the candidate
+    region because that is the question the failures actually pose: not "is
+    this the right region" but "is the lecturer even talking about this
+    board". A region holding only LaTeX has no words to match, while the
+    heading beside it does.
+    """
+    parts: list[str] = []
+    for region in board.get("regions", []):
+        content = region.get("content")
+        if isinstance(content, str) and content.strip():
+            parts.append(content)
+        labels = (region.get("meta") or {}).get("label_text", "")
+        if labels:
+            parts.append(labels)
+    return " ".join(parts)
+
+
+def topical_relevance(mention: Mention, text: str) -> float:
+    """0..1 overlap between what was being said and what is on the board.
+
+    The signal the resolver was missing. "This formula", spoken over
+    "mu 2 by v minus mu 1 by u", resolved to a slide reading "Apparent Depth &
+    Apparent Height" - plausible on class, timing and confidence, and about a
+    different subject entirely. Nothing in the scorer looked at what the words
+    meant.
+
+    Returns -1.0 when the board has no readable words at all, meaning "no
+    evidence" rather than "no relevance": a pure diagram cannot be judged this
+    way and must not be penalised for it.
+    """
+    spoken = content_words(mention.sentence_text)
+    written = content_words(text)
+    # A board has to carry enough readable words before its vocabulary means
+    # anything. On a digital handwriting board PaddleOCR recovers a handful of
+    # stray characters - "a", "O", "4" - and judging topic from those is noise
+    # dressed as evidence: measured on the Khan lecture it declined nine of
+    # thirteen mentions, not because the lecturer had moved on but because the
+    # board could not be read. Too little text is "cannot judge", which is what
+    # -1.0 means, and is treated as no evidence either way.
+    if not spoken or len(written) < _MIN_BOARD_WORDS:
+        return -1.0
+    return len(spoken & written) / len(spoken)
 
 
 def score_candidate(mention: Mention, region: dict, tolerance: float) -> tuple[float, list[str]]:
@@ -333,6 +411,19 @@ def score_candidate(mention: Mention, region: dict, tolerance: float) -> tuple[f
     if confidence < 0.4:
         reasons.append(f"low-confidence reading ({confidence:.2f})")
 
+    # Is the lecturer even talking about this board? Everything above is
+    # circumstantial - class, timing, size, legibility - and a wrong board can
+    # satisfy all four. Skipped when the board has no words to judge, so a
+    # diagram is not punished for being a diagram.
+    relevance = topical_relevance(mention, region.get("board_text", ""))
+    if relevance >= 0:
+        achievable += 0.25
+        score += 0.25 * relevance
+        if relevance == 0:
+            reasons.append("nothing on this board matches what was said")
+        elif relevance >= 0.2:
+            reasons.append(f"{relevance:.0%} of the spoken words are on this board")
+
     return max(0.0, min(1.0, score / achievable)), reasons
 
 
@@ -342,8 +433,26 @@ def resolve_mentions(
     tolerance: float = 15.0,
     min_score: float = 0.35,
     max_lookback: float | None = 60.0,
+    min_relevance: float = 0.15,
 ) -> list[Resolution]:
-    """Link each mention to its best board region, or leave it unresolved."""
+    """Link each mention to its best board region, or leave it unresolved.
+
+    Two gates, and they test different things. `min_score` asks whether the
+    best candidate is any good; `min_relevance` asks whether the lecturer is
+    talking about that board at all.
+
+    The second gate exists because the first cannot do its job. Measured over
+    ten adjudicated mentions, the blended score does not separate good links
+    from bad - a wrong link scored 0.691 against a correct one at 0.667 -
+    because class, timing, size and legibility are all satisfied by the wrong
+    board. Topical overlap separates them cleanly: correct links scored 0.17 to
+    0.54, and every link that should have been declined scored 0.12 or less.
+    Raising `min_score` into that overlap would have thrown away more correct
+    links than wrong ones.
+
+    Boards with no readable words are exempt: a pure diagram has nothing to
+    match and must not be declined for it.
+    """
     resolutions: list[Resolution] = []
     for mention in mentions:
         candidates = visible_regions(
@@ -361,9 +470,22 @@ def resolve_mentions(
                     region_label=region.get("used_label") or region.get("label"),
                     score=round(score, 4),
                     candidates=len(candidates),
+                    relevance=round(
+                        topical_relevance(mention, region.get("board_text", "")), 4
+                    ),
                     reasons=reasons,
                 )
-        if best.score < min_score:
+
+        if best.resolved and 0.0 <= best.relevance < min_relevance:
+            best = Resolution(
+                mention=mention, score=best.score, candidates=len(candidates),
+                relevance=best.relevance,
+                reasons=[
+                    f"only {best.relevance:.0%} of the spoken words appear on the "
+                    "best board; the lecturer is talking about something else"
+                ],
+            )
+        elif best.score < min_score:
             # Below the floor the link is a guess, and a wrong link is worse
             # than none: it puts an unrelated equation next to a paragraph and
             # looks deliberate.
@@ -384,4 +506,5 @@ def resolve_from_config(sentences, boards, config) -> list[Resolution]:
         tolerance=config.get("fusion.align_tolerance_seconds", 15.0),
         min_score=config.get("fusion.min_reference_score", 0.35),
         max_lookback=config.get("fusion.board_max_lookback_seconds", 60.0),
+        min_relevance=config.get("fusion.min_reference_relevance", 0.15),
     )

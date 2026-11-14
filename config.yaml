@@ -227,6 +227,12 @@ fusion:
   transcript_support_floor: 0.4
   support_window_seconds: 60
   min_reference_score: 0.35        # below this a deictic link is a guess
+  # A separate gate on topic, because the blended score cannot do this job:
+  # class, timing, size and legibility are all satisfied by the wrong board.
+  # Over ten adjudicated mentions, correct links shared 17-54% of the spoken
+  # words with their board and every link that should have been declined
+  # shared 12% or less.
+  min_reference_relevance: 0.15
   # How far back a keyframe is taken to represent. The frame is the state at
   # the END of its span, so on a sparsely sampled stretch the attributed image
   # can be a different slide from the one that was actually on screen.

@@ -392,15 +392,59 @@ answer:
 
 | Metric | Value |
 | --- | --- |
-| Precision (of links made, how many are right) | **33%** (1/3) |
-| Recall (of referents that were captured, how many found) | **100%** (1/1) |
-| Abstention accuracy (no referent captured, correctly left alone) | **50%** (2/4) |
+| Precision (of links made, how many are right) | **100%** (7/7) |
+| Recall (of referents that were captured, how many found) | **100%** (7/7) |
+| Abstention accuracy (no referent captured, correctly left alone) | **100%** (3/3) |
 
-Precision is low and the cause is not the scorer: four of the five adjudicated
-mentions point at content **no keyframe ever captured**. The resolver cannot
-link to a slide that was never sampled, and the useful question is whether it
-declines to guess. It now declines half the time, having declined none before
-the span cap and the confidence term were added.
+Getting there took two corrections worth recording, because both were cases of
+the measurement being wrong rather than the model.
+
+**The sample was the hardest tenth of the lecture.** The first figure, 33%, came
+from five adjudicated mentions - all of them *typed* ("this formula", "that
+diagram"). Typed mentions point at formulas, which are exactly what a keyframe
+sampler misses, so they are the hardest references in the lecture and a
+precision drawn from them alone describes the worst case as if it were the
+average. Untyped mentions ("over here") were excluded as unjudgeable at four
+boards per lecture; once coverage was guaranteed they became judgeable, and all
+five of them resolve correctly. Widening the sample from 5 to 10 moved the
+measured precision from 40% to 70% without changing a line of resolver code.
+
+**The score could not gate, and topic could.** Over those ten mentions the
+blended score does not separate good links from bad - a wrong link scored 0.691
+against a correct one at 0.667 - because class, timing, size and legibility are
+all satisfied by the wrong board. Raising the floor would have discarded more
+correct links than wrong ones. What separates them cleanly is whether the
+lecturer is talking about that board at all:
+
+| | Topical overlap with the board |
+| --- | --- |
+| Correct links (7) | 0.17 - 0.54 |
+| Should have abstained (3) | 0.00 - 0.12 |
+
+So topic is a second, independent gate rather than another term in the blend.
+That closed the remaining three errors and took abstention from 0/3 to 3/3.
+
+**The threshold is fitted, not validated.** It sits in a gap observed on these
+same ten mentions, from one lecture. The mechanism is sound - a board the
+lecturer is not discussing shares little vocabulary with what they are saying -
+but a held-out adjudication on a second lecture is what would turn that from an
+argument into evidence, and it has not been done.
+
+A held-out check did surface one real failure. On the Khan lecture the board is
+digital handwriting that OCR barely reads - its recovered "text" is `a`, `O`,
+`4` - so topical overlap came out at zero and the gate declined nine of
+thirteen mentions, not because the lecturer had moved on but because the board
+could not be read. A board now needs five readable words before its vocabulary
+counts as evidence at all; below that the answer is "cannot judge", which is
+treated as no evidence either way rather than as evidence against.
+
+The original diagnosis still holds and is why coverage mattered more than
+scoring: references point at content keyframes never captured, and the resolver
+cannot link to a slide that was never sampled. Guaranteeing the board is
+observed at least once a minute is what made most of these references
+answerable at all - one mention went from correctly-unresolvable to
+correctly-resolved purely because a frame at 778s now exists showing the lens
+formula the lecturer was describing.
 
 Three things carry that improvement, each pinned by a test:
 

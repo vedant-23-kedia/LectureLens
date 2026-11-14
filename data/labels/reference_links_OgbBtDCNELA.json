@@ -1,5 +1,5 @@
 {
- "_comment": "Hand adjudication of cross-modal deictic references for the reference slide lecture. For each typed mention (a demonstrative with a board-ish head noun, where the referent is determinable) this records what SHOULD happen: either the TIMESTAMP of the board whose content the lecturer is pointing at (a timestamp, never an index: indices renumber whenever keyframe selection changes, and an index-keyed expectation then silently scores against a different board), or `none` when the referent was never captured as a keyframe. `none` is the common case and is not a failure of the resolver - a slide that SSIM never sampled cannot be linked to, and a system that links to the nearest thing anyway produces confident nonsense. Scoring abstention as a correct answer is what keeps that honest. Only typed mentions are adjudicated: an untyped 'over here' has no determinable referent at this keyframe density, so marking one right or wrong would be scoring a guess against a guess. Re-adjudicated after keyframe coverage changed: an expectation of `none` records that no keyframe captured the referent, which is a fact about the sampling rather than about the lecture, so it must be revisited whenever sampling changes.",
+ "_comment": "Hand adjudication of cross-modal deictic references for the reference slide lecture. For each typed mention (a demonstrative with a board-ish head noun, where the referent is determinable) this records what SHOULD happen: either the TIMESTAMP of the board whose content the lecturer is pointing at (a timestamp, never an index: indices renumber whenever keyframe selection changes, and an index-keyed expectation then silently scores against a different board), or `none` when the referent was never captured as a keyframe. `none` is the common case and is not a failure of the resolver - a slide that SSIM never sampled cannot be linked to, and a system that links to the nearest thing anyway produces confident nonsense. Scoring abstention as a correct answer is what keeps that honest. Untyped mentions were originally left unadjudicated because at four boards per lecture there was nothing to judge against. With the maximum-gap guarantee there is a board on screen throughout, so each can be checked against what was being said and they are included. This matters for honesty as well as sample size: the five typed mentions are the hardest cases in the lecture - they point at formulas, which are exactly what the sampler misses - so a precision figure drawn from them alone understates the resolver on the references it actually meets. Re-adjudicated after keyframe coverage changed: an expectation of `none` records that no keyframe captured the referent, which is a fact about the sampling rather than about the lecture, so it must be revisited whenever sampling changes.",
  "video_id": "OgbBtDCNELA",
  "links": [
   {
@@ -36,6 +36,41 @@
    "expected_label": "equation",
    "note": "the lens formula 1/f = 1/v - 1/u. Not captured when this was first adjudicated against 17 boards; the maximum-gap guarantee added a keyframe at 778s showing 'Lens Formula & Magnification', so the referent now exists and the expectation changes with the data. Verified by reading the board image, not inferred from the link.",
    "expected_board_time": 778
+  },
+  {
+   "sentence_time": 28,
+   "phrase": "over here",
+   "expected_board_time": 42,
+   "expected_label": "printed",
+   "note": "'a real image is formed when the rays converge... shown over here' - board 42s is 'Types of Images' and states exactly that"
+  },
+  {
+   "sentence_time": 36,
+   "phrase": "over here",
+   "expected_board_time": 42,
+   "expected_label": "diagram",
+   "note": "'real images can be obtained on a screen, like the one shown over here' - board 42s carries the candle/screen photograph"
+  },
+  {
+   "sentence_time": 45,
+   "phrase": "over here",
+   "expected_board_time": 42,
+   "expected_label": "printed",
+   "note": "virtual images, still on the 'Types of Images' slide"
+  },
+  {
+   "sentence_time": 56,
+   "phrase": "over here",
+   "expected_board_time": 98,
+   "expected_label": "diagram",
+   "note": "'the image formed over here is virtual' - board 98s is the plane-mirror ray diagram with Object and Image marked"
+  },
+  {
+   "sentence_time": 90,
+   "phrase": "over here",
+   "expected_board_time": 112,
+   "expected_label": "printed",
+   "note": "'the image size and the object size are always the same' - board 112s states 'The image is same size as the object'"
   }
  ]
 }

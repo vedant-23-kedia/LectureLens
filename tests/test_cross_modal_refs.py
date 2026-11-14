@@ -218,3 +218,136 @@ def test_resolutions_are_json_friendly():
 
 def test_no_mentions_means_no_resolutions():
     assert resolve_mentions([], [board()]) == []
+
+
+# ------------------------------------------------------- topical relevance
+
+def mention_saying(text: str, phrase: str = "this formula") -> Mention:
+    return Mention(0, 100.0, 105.0, phrase, "typed", "equation", (0, 12),
+                   sentence_text=text)
+
+
+def wordy(*words) -> dict:
+    """A board carrying enough readable text to judge topic from."""
+    return {"regions": [{"content": " ".join(words), "meta": {}}]}
+
+
+def test_relevance_is_the_share_of_spoken_words_on_the_board():
+    from lecturelens.nlp.cross_modal_refs import board_text, topical_relevance
+
+    m = mention_saying("the image size and the object size are always the same")
+    board = wordy("Image", "formed", "by", "a", "plane", "mirror", "the", "image",
+                  "is", "same", "size", "as", "the", "object", "distance")
+    assert topical_relevance(m, board_text(board)) > 0.3
+
+
+def test_a_short_board_is_exempt_rather_than_scored():
+    """Five readable words is the bar for judging topic at all.
+
+    Below it the measure is dominated by whichever stray word OCR happened to
+    recover, so it reports "cannot judge" instead of a number.
+    """
+    from lecturelens.nlp.cross_modal_refs import board_text, topical_relevance
+
+    m = mention_saying("the image size and the object size are the same")
+    assert topical_relevance(m, board_text(wordy("image", "size", "object"))) == -1.0
+
+
+def test_an_unrelated_board_scores_zero():
+    """The signal the resolver was missing.
+
+    "This formula", spoken over "mu 2 by v minus mu 1 by u", resolved to a
+    slide reading "Apparent Depth & Apparent Height" - plausible on class,
+    timing and confidence, and about a different subject entirely.
+    """
+    from lecturelens.nlp.cross_modal_refs import board_text, topical_relevance
+
+    m = mention_saying("the mathematical way of locating the image uses this formula")
+    board = wordy("Apparent", "Depth", "Apparent", "Height", "thickness", "shift")
+    assert topical_relevance(m, board_text(board)) == 0.0
+
+
+def test_a_board_with_too_few_words_cannot_be_judged():
+    """Digital handwriting boards yield stray characters, not vocabulary.
+
+    Judging topic from "a", "O", "4" is noise dressed as evidence: it declined
+    nine of thirteen mentions on the Khan lecture, not because the lecturer had
+    moved on but because the board could not be read.
+    """
+    from lecturelens.nlp.cross_modal_refs import board_text, topical_relevance
+
+    m = mention_saying("y is equal to f of x on this axis")
+    assert topical_relevance(m, board_text(wordy("a", "O", "4"))) == -1.0
+
+
+def test_a_wordless_board_is_exempt_not_penalised():
+    from lecturelens.nlp.cross_modal_refs import topical_relevance
+
+    assert topical_relevance(mention_saying("look at the shape"), "") == -1.0
+
+
+def test_board_text_gathers_regions_and_diagram_labels():
+    from lecturelens.nlp.cross_modal_refs import board_text
+
+    text = board_text({"regions": [
+        {"content": "Curved Mirror", "meta": {}},
+        {"content": {"image": "x.png"}, "meta": {"label_text": "Object, Mirror"}},
+    ]})
+    assert "Curved Mirror" in text and "Object, Mirror" in text
+
+
+def test_an_off_topic_board_is_declined_even_when_it_scores_well():
+    """The gate the blended score could not provide.
+
+    Class, timing, size and legibility are all satisfied by the wrong board -
+    a wrong link scored 0.691 against a correct one at 0.667 - so raising
+    min_score would have cost more correct links than wrong ones.
+    """
+    boards = [{
+        "index": 0, "timestamp": 100.0,
+        "regions": [{
+            "order": 0, "used_label": "equation", "area_fraction": 0.4,
+            "confidence": 0.95, "path": "r0.png",
+            "content": "Apparent Depth and Apparent Height thickness shift slab",
+            "meta": {},
+        }],
+    }]
+    mentions = find_mentions([sentence(
+        "The mathematical way of locating the image is given by this formula.",
+        start=95.0,
+    )])
+    assert resolve_mentions(mentions, boards, tolerance=15.0,
+                            min_relevance=0.15)[0].resolved is False
+
+
+def test_an_on_topic_board_is_still_linked():
+    boards = [{
+        "index": 0, "timestamp": 100.0,
+        "regions": [{
+            "order": 0, "used_label": "equation", "area_fraction": 0.4,
+            "confidence": 0.95, "path": "r0.png",
+            "content": "Lens Formula and Magnification locating the image",
+            "meta": {},
+        }],
+    }]
+    mentions = find_mentions([sentence(
+        "The mathematical way of locating the image is given by this formula.",
+        start=95.0,
+    )])
+    assert resolve_mentions(mentions, boards, tolerance=15.0,
+                            min_relevance=0.15)[0].resolved
+
+
+def test_the_gate_can_be_disabled():
+    boards = [{
+        "index": 0, "timestamp": 100.0,
+        "regions": [{
+            "order": 0, "used_label": "equation", "area_fraction": 0.4,
+            "confidence": 0.95, "path": "r0.png",
+            "content": "Apparent Depth and Apparent Height thickness shift slab",
+            "meta": {},
+        }],
+    }]
+    mentions = find_mentions([sentence("Notice this formula here.", start=95.0)])
+    assert resolve_mentions(mentions, boards, tolerance=15.0,
+                            min_relevance=0.0)[0].resolved
