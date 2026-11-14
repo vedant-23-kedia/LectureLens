@@ -25,3 +25,6 @@ Thumbs.db
 
 # run logs
 *.log
+
+# local assistant context; the tracked brief is PROJECT_BRIEF.md
+CLAUDE.md
