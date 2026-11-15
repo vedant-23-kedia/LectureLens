@@ -573,9 +573,16 @@ on the map.
 - **Key terms are noisy.** KeyBERT returns n-grams like "normal laws" and
   "left person", which reach the concept map as nodes and the quiz as
   distractors.
-- **No LLM summariser.** `notes.summarizer: llm` needs a provider key; without
-  one the stage falls back to TextRank and reports *that* in its stats rather
-  than labelling a TextRank summary as an LLM's. BART is wired and selectable.
+- **The LLM summariser needs a key.** `notes.summarizer: llm` calls Groq
+  through [lecturelens/llm_client.py](lecturelens/llm_client.py) and is given
+  *both* the transcript section and the board content, as separate labelled
+  blocks — the board marked as OCR output, so recognition errors are read past
+  rather than reproduced as the lecturer's words. Without `GROQ_API_KEY` in
+  `.env` the stage falls back to TextRank and reports *that* in its stats,
+  rather than labelling a TextRank summary as an LLM's; a test enforces it,
+  because that one mislabelling would quietly corrupt the Phase 8 comparison.
+  Groq's free tier is enough: a lecture is about a dozen requests against a
+  limit of roughly 30 a minute.
 - **Summary quality is unmeasured.** ROUGE and BERTScore need human reference
   notes, and notes written by the same system that is being scored are not
   evidence. That belongs in Phase 8, against references a person writes.
@@ -686,6 +693,41 @@ the same stages on a timer. That covers all of live mode except
 `LoopbackAudio.record` and `MonitorScreen.grab`. It cannot show that
 `soundcard` returns *this* machine's output rather than silence, and no test
 can; only holding a class shows that.
+
+### Reading a board on a GPU
+
+Some board reading is impractical on a laptop CPU. On the handwriting lecture
+`fSBg_3qTmwI`, pix2tex took roughly **ten minutes per region**, and that lecture
+has 32 equation regions — about five hours. That lecture was parked at board
+reading for Phases 3–5 rather than left to run.
+
+[notebooks/board_reading_gpu.ipynb](notebooks/board_reading_gpu.ipynb) runs just
+the four stages that need the GPU — `ocr`, `ocr_correct`, `align`, `fuse` — on a
+Colab T4:
+
+```bash
+python scripts/make_gpu_bundle.py --id fSBg_3qTmwI   # -> a 37 MB zip
+# upload it to the notebook, run it, download the results
+python scripts/make_gpu_bundle.py --id fSBg_3qTmwI --unpack fSBg_3qTmwI_gpu_results.zip
+```
+
+The video is not uploaded. Keyframe extraction and board preprocessing already
+ran locally, so the bundle carries the *processed* crops, the package itself —
+so the notebook runs the same code rather than a copy that has drifted — and
+the cached transcript stages that OCR correction and fusion need.
+
+The non-obvious part is paths. The cache stores absolute paths, which are
+correct locally and useless on another machine: a Windows path does not resolve
+on Colab's Linux, so the first bundle would have failed on every board it tried
+to read. They are rewritten relative on the way out and absolute on the way
+back, and `--unpack` keeps whatever was there as `*.before_gpu.json`, because
+these overwrite stage outputs and a GPU run that turns out worse needs a way
+back. `source_keyframe` is deliberately left absolute: it is provenance, written
+and never read.
+
+Colab was chosen over the machine's own RTX 3050 for a dull reason worth
+recording — installing a CUDA build of torch needs 3–4 GB and the disk had 3.2
+GB free. The T4's 16 GB of VRAM also beats the 3050's 4 GB.
 
 ## Install
 

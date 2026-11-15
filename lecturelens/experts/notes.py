@@ -228,29 +228,81 @@ def summarise_bart(
         return summarise_textrank(text)
 
 
+LLM_SYSTEM = (
+    "You write study notes from a university lecture. You are given what the "
+    "lecturer said and, separately, what was written on the board. Write a "
+    "short, factual summary of the ideas in this section.\n"
+    "Rules:\n"
+    "- Use only what you are given. Do not add facts, examples or formulas "
+    "that are not there.\n"
+    "- Prefer the board's wording for symbols, formulas and definitions: it "
+    "was written deliberately, while the transcript is speech.\n"
+    "- Where the transcript and the board disagree, follow the board for "
+    "notation and the transcript for explanation.\n"
+    "- Write plain prose in 2-5 sentences. No headings, no bullet points, no "
+    "preamble such as 'In this section'.\n"
+    "- Keep mathematics inline as the board writes it."
+)
+
+
+def llm_prompt(text: str, board: str) -> str:
+    """Both modalities, labelled, so the model is told which is which.
+
+    The point of this summariser in the comparison is that it sees the board
+    as well as the speech, so the board is a separate labelled block rather
+    than concatenated onto the transcript - and it is marked as OCR output,
+    because it contains recognition errors the model should read past rather
+    than reproduce as if they were the lecturer's words.
+    """
+    parts = [f"What the lecturer said:\n{text.strip()}"]
+    if board.strip():
+        parts.append(
+            "What was written on the board (read by OCR, so it may contain "
+            f"recognition errors):\n{board.strip()}"
+        )
+    else:
+        parts.append("Nothing legible was captured from the board for this "
+                     "section.")
+    return "\n\n".join(parts)
+
+
 def summarise_llm(text: str, board: str, config) -> str:
     """Optional third summariser; sees the board as well as the transcript.
 
-    Returns "" when no provider is configured, which is the normal case here -
-    the caller then keeps whichever local summariser it asked for rather than
-    silently producing nothing.
+    Returns "" when no provider is configured or the call fails, which is the
+    normal case on a fresh clone - the caller then keeps whichever local
+    summariser it asked for, and reports *that* one, rather than labelling a
+    TextRank summary as an LLM's.
     """
-    from lecturelens.config import get_api_key
-
     if config is None:
         # The expert is usable without a config - tests and callers that only
         # want a summary construct it that way - and "no config" plainly means
         # no LLM provider rather than a crash.
         return ""
-    provider = config.get("llm.provider", "none")
-    if provider in (None, "", "none"):
+
+    from lecturelens.llm_client import complete
+
+    out = complete(llm_prompt(text, board), system=LLM_SYSTEM, config=config)
+    if not out:
         return ""
-    key = get_api_key("GROQ_API_KEY" if provider == "groq" else "GEMINI_API_KEY")
-    if not key:
-        log.info("llm.provider=%s but no API key is set; skipping", provider)
-        return ""
-    log.warning("LLM summariser is configured but not implemented; skipping")
-    return ""
+
+    # Models like to open with "Here is a summary of..." however firmly the
+    # prompt says not to. One line of cleanup is cheaper than a retry.
+    return strip_preamble(out)
+
+
+_PREAMBLE = re.compile(
+    r"^\s*(here(?:'s| is)[^\n:]{0,60}:|summary:|in this section,?)\s*",
+    re.IGNORECASE,
+)
+
+
+def strip_preamble(text: str) -> str:
+    """Drop a leading 'Here is a summary:' and any wrapping quotes."""
+    cleaned = _PREAMBLE.sub("", text.strip(), count=1).strip()
+    if len(cleaned) > 1 and cleaned[0] == cleaned[-1] == '"':
+        cleaned = cleaned[1:-1].strip()
+    return cleaned or text.strip()
 
 
 # ------------------------------------------------------------------- the expert

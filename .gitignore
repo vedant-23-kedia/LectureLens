@@ -28,3 +28,7 @@ Thumbs.db
 
 # local assistant context; the tracked brief is PROJECT_BRIEF.md
 CLAUDE.md
+
+# GPU bundles for Colab board reading (rebuild with scripts/make_gpu_bundle.py)
+*_gpu_bundle.zip
+*_gpu_results.zip
