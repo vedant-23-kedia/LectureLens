@@ -32,3 +32,6 @@ CLAUDE.md
 # GPU bundles for Colab board reading (rebuild with scripts/make_gpu_bundle.py)
 *_gpu_bundle.zip
 *_gpu_results.zip
+
+# Labelling bundle for a teammate (rebuild with scripts/make_labeling_bundle.py)
+labeling_bundle.zip

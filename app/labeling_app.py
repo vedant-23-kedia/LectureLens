@@ -198,8 +198,15 @@ def region_tab() -> None:
     region = queue[cursor]
 
     def pick(label: str) -> None:
+        # Re-read immediately before writing, rather than reusing the copy
+        # loaded when the page rendered. Two people labelling at once each sit
+        # on a page for several seconds before clicking, and a write built on
+        # that stale snapshot silently erases every label the other person
+        # made in between. Reading here shrinks the window to the microseconds
+        # between the read and the atomic rename.
+        fresh = load_region_gold(gold_path)
         save_region_gold(gold_path,
-                         put_region_label(store, region, label,
+                         put_region_label(fresh, region, label,
                                           region["video_id"]))
         st.session_state["region_last"] = region["path"]
         st.session_state["region_cursor"] = 0     # the queue reorders; restart
@@ -221,7 +228,8 @@ def region_tab() -> None:
         last = st.session_state.get("region_last")
         if last and st.button("u  undo", key="region_undo",
                               use_container_width=True):
-            save_region_gold(gold_path, drop_region_label(store, last))
+            save_region_gold(gold_path,
+                             drop_region_label(load_region_gold(gold_path), last))
             st.session_state["region_last"] = None
             st.rerun()
 
@@ -293,9 +301,11 @@ def sentence_tab() -> None:
     suggestion = suggestions.get((sentence["video_id"], sentence["index"]))
 
     def pick(label: str) -> None:
+        # Re-read before writing - see the note in the region tab. Two people
+        # labelling at once would otherwise overwrite each other's rows.
         save_sentence_labels(out_path, put_sentence_label(
-            rows, sentence["video_id"], sentence["index"], label,
-            sentence["text"]))
+            load_sentence_labels(out_path), sentence["video_id"],
+            sentence["index"], label, sentence["text"]))
         st.session_state["sentence_last"] = (sentence["video_id"],
                                              sentence["index"])
         st.session_state["sentence_cursor"] = 0
@@ -325,7 +335,8 @@ def sentence_tab() -> None:
 
     last = st.session_state.get("sentence_last")
     if last and st.button("u  undo", key="sentence_undo"):
-        save_sentence_labels(out_path, drop_sentence_label(rows, *last))
+        save_sentence_labels(
+            out_path, drop_sentence_label(load_sentence_labels(out_path), *last))
         st.session_state["sentence_last"] = None
         st.rerun()
 

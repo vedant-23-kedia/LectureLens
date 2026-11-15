@@ -277,3 +277,63 @@ def test_explanation_is_among_the_discourse_labels():
     five fits least badly."""
     assert "explanation" in DISCOURSE_LABELS
     assert len(DISCOURSE_LABELS) == 6
+
+
+# ------------------------------------------------- two people at once
+
+def test_two_labellers_do_not_overwrite_each_other(tmp_path):
+    """The failure that only appears once the tool is shared.
+
+    Each person's page loads the store, then sits on screen for a few seconds
+    before they press a key. If the write reuses that loaded copy, it is built
+    on a snapshot from before the other person's labels existed and silently
+    erases them. Re-reading at write time is what makes the two interleave.
+    """
+    path = tmp_path / "gold.json"
+    save_region_gold(path, {"labels": []})
+
+    # Both pages render and load the store.
+    vedant_view = load_region_gold(path)
+    anchal_view = load_region_gold(path)
+
+    # Vedant labels first, from his view.
+    save_region_gold(path, put_region_label(vedant_view, region("a.png"),
+                                            "printed", "vid"))
+
+    # Anchal labels second. Re-reading is the fix; using `anchal_view` here
+    # would drop Vedant's label entirely.
+    save_region_gold(path, put_region_label(load_region_gold(path),
+                                            region("b.png"), "equation", "vid"))
+
+    labels = {e["path"]: e["label"] for e in load_region_gold(path)["labels"]}
+    assert labels == {"a.png": "printed", "b.png": "equation"}
+    assert anchal_view is not None     # the stale view existed and was not used
+
+
+def test_the_stale_view_is_what_loses_labels(tmp_path):
+    """Pins why the fix is needed, by showing the bug it prevents."""
+    path = tmp_path / "gold.json"
+    save_region_gold(path, {"labels": []})
+    stale = load_region_gold(path)
+
+    save_region_gold(path, put_region_label(load_region_gold(path),
+                                            region("a.png"), "printed", "vid"))
+    # Writing from the stale view loses a.png - this is the old behaviour.
+    save_region_gold(path, put_region_label(stale, region("b.png"),
+                                            "equation", "vid"))
+
+    paths = {e["path"] for e in load_region_gold(path)["labels"]}
+    assert paths == {"b.png"}, "stale writes drop the other person's label"
+
+
+def test_two_labellers_interleave_on_sentences(tmp_path):
+    path = tmp_path / "s.csv"
+    save_sentence_labels(path, [])
+
+    save_sentence_labels(path, put_sentence_label(
+        load_sentence_labels(path), "v", 1, "definition", "a"))
+    save_sentence_labels(path, put_sentence_label(
+        load_sentence_labels(path), "v", 2, "exam_hint", "b"))
+
+    rows = {r["index"]: r["label"] for r in load_sentence_labels(path)}
+    assert rows == {1: "definition", 2: "exam_hint"}
