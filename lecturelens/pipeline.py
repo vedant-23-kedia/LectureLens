@@ -24,6 +24,8 @@ from lecturelens.stages import audio as audio_stages
 from lecturelens.stages import discourse as discourse_stages
 from lecturelens.stages import export as export_stages
 from lecturelens.stages import notes as notes_stages
+from lecturelens.stages import concept_map as concept_map_stages
+from lecturelens.stages import quiz as quiz_stages
 from lecturelens.stages import fusion as fusion_stages
 from lecturelens.stages import ocr as ocr_stages
 from lecturelens.stages import vision as vision_stages
@@ -88,8 +90,10 @@ STAGES: list[Stage] = [
           run=fusion_stages.stage_fuse),
     Stage("notes", 6, "Summarise each section from transcript plus board content",
           run=notes_stages.stage_notes),
-    Stage("quiz", 6, "Generate MCQs across Bloom's levels with embedding distractors"),
-    Stage("concept_map", 6, "Extract concepts and relations into a graph"),
+    Stage("quiz", 6, "Generate MCQs across Bloom's levels with embedding distractors",
+          run=quiz_stages.stage_quiz),
+    Stage("concept_map", 6, "Extract concepts and relations into a graph",
+          run=concept_map_stages.stage_concept_map),
     Stage("export", 6, "Write notes.md, notes.pdf, quiz.json, concept_map.html",
           run=export_stages.stage_export),
 ]

@@ -494,6 +494,92 @@ keyframes, board images and routing decisions are cached and complete - only
 `ocr`, `align` and `fuse` are outstanding, and
 `scripts/rerun_ocr.sh` finishes it unattended.
 
+## What Phase 6 produces
+
+One command turns a lecture into four artefacts:
+
+```bash
+python -m lecturelens.pipeline "https://youtu.be/..." --output notes/
+# notes.md  notes.pdf  quiz.json  concept_map.html
+```
+
+The notes expert consumes the *fused* section rather than raw text, which is
+what makes the output notes instead of a shorter transcript. Off-topic speech
+is excluded, exam hints are quoted verbatim (a hint paraphrased is a hint
+lost), board items carry their trust level, and equations reach the PDF as
+equations - rendered through headless Chromium and MathJax rather than
+WeasyPrint, which needs the GTK runtime and cannot typeset LaTeX.
+
+| Artefact | On the reference lecture |
+| --- | --- |
+| `notes.md` | 12 sections, 64 equations, 36 diagrams, 3 exam hints |
+| `notes.pdf` | 5.2MB, diagrams embedded, equations typeset |
+| `quiz.json` | 16 MCQs - 9 understand, 4 apply, 3 remember |
+| `concept_map.html` | 32 concepts, 21 relations |
+
+### Reading the output found what measuring had not
+
+Every earlier phase was validated with numbers. Notes are the first artefact a
+person reads, and reading one exposed four faults that every metric had passed
+over:
+
+- **the summary was its own source.** `max_summary_sentences: 6` against a
+  seven-sentence section returns the section. Length scales with the source
+  now, with the config as a ceiling.
+- **the intro and the "smash that like button" outro were published under
+  "Exam hints at a glance".** The hybrid router's docstring claims off-topic
+  takes precedence over exam hints; the weighted vote never implemented it, so
+  two exam cues outvoted one off-topic cue. Fixing it improved Phase 4 on its
+  own measure - hybrid accuracy 71.9% to 73.3%, macro-F1 0.647 to 0.707,
+  off-topic F1 0.73 to 0.92, exam-hint F1 0.50 to 0.67 - which was re-measured
+  rather than assumed, since those rules feed training as well as inference.
+- **OCR fragments were presented as board content** ("C", "2 2 0 0") and the
+  presenter's handle appeared on every section. Recurrence cannot catch a
+  watermark: OCR reads it differently on each frame, which splits the count,
+  and gap-filled keyframes make genuine content recur too. Shape catches it,
+  and generalises - the calculus boards carry a URL instead.
+- **a diagram caption listed seventeen OCR fragments**, repeating the slide it
+  captioned.
+
+### Quiz design
+
+Bloom's level follows the discourse label rather than a guess at difficulty: a
+`definition` asks you to *remember*, an `explanation` to *understand*, a
+`derivation` to *apply*. That inheritance needed a guard - the router labels
+some plain statements `derivation`, which filed recall questions under apply -
+so an apply question must carry an actual relationship.
+
+Distractors are the part that usually fails invisibly. Random wrong answers
+make every question trivial; near-synonyms make them unfair. They are drawn by
+embedding similarity inside a band (`quiz.distractor_similarity_range`), and a
+question that cannot fill the band is **dropped rather than padded**, because a
+question with a giveaway option teaches nothing while still counting towards
+the quiz's apparent size. The answer is also blanked out of the sentence the
+question quotes - without that, "which concept is explained here: *the next
+kind of image is a virtual image*" answers itself.
+
+### Concept map
+
+Relations come from spaCy's dependency parse, then survive only if one end is
+a key term of this lecture. Without that filter the graph fills with "angle →
+make → ray" and says nothing the title did not. Recall is bounded by the
+parser - `en_core_web_sm` tags "converges" as a noun in "a convex lens
+converges parallel rays", so that sentence contributes nothing - and silence is
+the right failure there: inventing an edge from a bad parse puts a false claim
+on the map.
+
+### Known limitations
+
+- **Key terms are noisy.** KeyBERT returns n-grams like "normal laws" and
+  "left person", which reach the concept map as nodes and the quiz as
+  distractors.
+- **No LLM summariser.** `notes.summarizer: llm` needs a provider key; without
+  one the stage falls back to TextRank and reports *that* in its stats rather
+  than labelling a TextRank summary as an LLM's. BART is wired and selectable.
+- **Summary quality is unmeasured.** ROUGE and BERTScore need human reference
+  notes, and notes written by the same system that is being scored are not
+  evidence. That belongs in Phase 8, against references a person writes.
+
 ## Install
 
 Python 3.11 is the target; **3.12 works and is what this machine uses**. Python
@@ -613,6 +699,6 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 3** — region segmentation, board router, OCR experts, OCR correction
 - [x] **Phase 4** — transcript router (discourse classification)
 - [x] **Phase 5** — fusion layer
-- [ ] **Phase 6** — notes, quiz, concept map, export
+- [x] **Phase 6** — notes, quiz, concept map, export
 - [ ] **Phase 7** — Streamlit app and live mode
 - [ ] **Phase 8** — evaluation suite

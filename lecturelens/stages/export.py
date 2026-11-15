@@ -21,6 +21,18 @@ def _notes(ctx) -> list[dict]:
     return data.get("sections", [])
 
 
+def _quiz(ctx) -> dict:
+    from lecturelens.stages.quiz import stage_quiz
+
+    return ctx.results.get("quiz") or stage_quiz(ctx)
+
+
+def _concept_map(ctx) -> dict:
+    from lecturelens.stages.concept_map import stage_concept_map
+
+    return ctx.results.get("concept_map") or stage_concept_map(ctx)
+
+
 def _title(ctx, metadata: dict) -> str:
     title = (metadata or {}).get("title")
     return title or f"Lecture notes - {ctx.cache.video_id}"
@@ -69,6 +81,30 @@ def stage_export(ctx) -> dict:
         else:
             files["html"] = str((out_dir / "notes.html"))
 
+    # The brief asks one command to produce four artefacts, so export pulls
+    # the quiz and the concept map rather than leaving them to be requested
+    # separately. Each is optional: a failure in one should not cost the
+    # others, because partial notes beat no notes.
+    try:
+        quiz = _quiz(ctx)
+        quiz_path = out_dir / "quiz.json"
+        quiz_path.write_text(
+            json.dumps({"questions": quiz["questions"], "stats": quiz["stats"]},
+                       indent=1, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        files["quiz"] = str(quiz_path)
+    except Exception as exc:
+        log.warning("export: quiz unavailable (%s)", exc)
+
+    try:
+        concept_map = _concept_map(ctx)
+        path = concept_map.get("stats", {}).get("path")
+        if path:
+            files["concept_map"] = str(path)
+    except Exception as exc:
+        log.warning("export: concept map unavailable (%s)", exc)
+
     stats = {
         "sections": len(sections),
         "characters": len(markdown),
@@ -76,6 +112,7 @@ def stage_export(ctx) -> dict:
         "diagrams": sum(len(s.get("diagrams") or []) for s in sections),
         "exam_hints": sum(len(s.get("exam_hints") or []) for s in sections),
         "pdf": "pdf" in files,
+        "questions": len(_quiz(ctx).get("questions", [])) if "quiz" in files else 0,
     }
     log.info("export: %s", ", ".join(f"{k}={v}" for k, v in files.items()))
 

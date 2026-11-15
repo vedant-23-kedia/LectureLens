@@ -168,5 +168,12 @@ def write_pdf(
         )
         return None
 
+    # The HTML was only a staging post for Chromium; leaving it beside the
+    # PDF invites the question of which one is the deliverable.
+    try:
+        html_path.unlink()
+    except OSError:
+        pass
+
     log.info("wrote %s", path)
     return path

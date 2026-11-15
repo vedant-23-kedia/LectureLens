@@ -66,21 +66,54 @@ def test_unknown_stage_names_are_rejected(args):
 
 
 def test_run_reports_pending_stages_without_crashing(tmp_path, capsys, monkeypatch):
-    """Phase 0 has no stages built, so a real run should say so and exit 0."""
+    """An unbuilt stage is reported, and the run still exits 0.
+
+    This used to drive a real pipeline run, which was safe only while every
+    stage was unbuilt and nothing executed. With all sixteen built it started
+    downloading a video inside the test suite. The behaviour under test is the
+    reporting, so the stages are stubbed and nothing runs.
+    """
+    monkeypatch.setattr(pipeline, "STAGES", [
+        pipeline.Stage("built", 1, "a stage that exists", run=lambda ctx: {"ok": True}),
+        pipeline.Stage("pending", 7, "a stage not written yet"),
+    ])
+    monkeypatch.setattr(
+        pipeline, "STAGES_BY_NAME", {s.name: s for s in pipeline.STAGES}
+    )
     args = argparse.Namespace(
-        source="https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        config=None,
-        output=None,
-        stages=None,
-        from_stage=None,
-        device="cpu",
-        no_cache=False,
-        status=False,
-        list_stages=False,
-        verbose=False,
+        source="lecture.mp4", config=None, output=None, stages=None,
+        from_stage=None, device="cpu", no_cache=False, status=False,
+        list_stages=False, verbose=False,
     )
     monkeypatch.setattr(
         pipeline.Config, "resolve_path", lambda self, dotted: tmp_path
     )
+
     assert pipeline.run(args) == 0
-    assert "not built yet" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "not built yet" in out
+    assert "phase 7" in out
+
+
+def test_a_run_with_everything_built_reports_no_pending_stages(
+    tmp_path, capsys, monkeypatch
+):
+    monkeypatch.setattr(pipeline, "STAGES", [
+        pipeline.Stage("built", 1, "a stage that exists", run=lambda ctx: {"ok": True}),
+    ])
+    monkeypatch.setattr(
+        pipeline, "STAGES_BY_NAME", {s.name: s for s in pipeline.STAGES}
+    )
+    args = argparse.Namespace(
+        source="lecture.mp4", config=None, output=None, stages=None,
+        from_stage=None, device="cpu", no_cache=False, status=False,
+        list_stages=False, verbose=False,
+    )
+    monkeypatch.setattr(
+        pipeline.Config, "resolve_path", lambda self, dotted: tmp_path
+    )
+
+    assert pipeline.run(args) == 0
+    out = capsys.readouterr().out
+    assert "not built yet" not in out
+    assert "Ran 1 stage" in out
