@@ -22,6 +22,8 @@ from lecturelens.cache import Cache, video_id_for
 from lecturelens.config import Config, load_config, load_env, resolve_device
 from lecturelens.stages import audio as audio_stages
 from lecturelens.stages import discourse as discourse_stages
+from lecturelens.stages import export as export_stages
+from lecturelens.stages import notes as notes_stages
 from lecturelens.stages import fusion as fusion_stages
 from lecturelens.stages import ocr as ocr_stages
 from lecturelens.stages import vision as vision_stages
@@ -52,6 +54,9 @@ class PipelineContext:
     cache: Cache
     device: str
     results: dict
+    #: Where Phase 6 writes notes.md / notes.pdf. None means the video's
+    #: cache directory, which keeps a run self-contained.
+    output_dir: str | None = None
 
 
 # The full stage list. `run=None` means "not built yet"; each phase fills in its
@@ -81,10 +86,12 @@ STAGES: list[Stage] = [
           run=fusion_stages.stage_align),
     Stage("fuse", 5, "Resolve cross-modal references and merge by confidence",
           run=fusion_stages.stage_fuse),
-    Stage("notes", 6, "Summarise each section from transcript plus board content"),
+    Stage("notes", 6, "Summarise each section from transcript plus board content",
+          run=notes_stages.stage_notes),
     Stage("quiz", 6, "Generate MCQs across Bloom's levels with embedding distractors"),
     Stage("concept_map", 6, "Extract concepts and relations into a graph"),
-    Stage("export", 6, "Write notes.md, notes.pdf, quiz.json, concept_map.html"),
+    Stage("export", 6, "Write notes.md, notes.pdf, quiz.json, concept_map.html",
+          run=export_stages.stage_export),
 ]
 
 STAGES_BY_NAME = {stage.name: stage for stage in STAGES}
@@ -212,6 +219,7 @@ def run(args: argparse.Namespace) -> int:
         cache=cache,
         device=device,
         results={},
+        output_dir=args.output,
     )
 
     pending: list[str] = []

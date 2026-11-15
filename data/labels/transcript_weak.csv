@@ -1,6 +1,6 @@
 video_id,index,weak_label,agreement,rules,text
 OgbBtDCNELA,0,off_topic,1.0,\b(?:hello|hi) (?:everyone|guys|students)\b,Hello everyone.
-OgbBtDCNELA,1,exam_hint,1.0,\b(?:very )?important (?:for|question|topic|point)\b | \b(?:jee|neet|kvpy)\b,"This is here, your physics master teacher at vedantu, and today we are going to revise the entire chapter of reoptics, which is very important for jay neet as well as boats."
+OgbBtDCNELA,1,off_topic,1.0,\b(?:master )?teacher at\b,"This is here, your physics master teacher at vedantu, and today we are going to revise the entire chapter of reoptics, which is very important for jay neet as well as boats."
 OgbBtDCNELA,2,exam_hint,1.0,\bexams?\b|\bexamination\b | \bmake sure you\b,"So just before your examination, or while you are preparing for this chapter or revising through the problems, make sure you put on your earphones and see this video again and again so you can brush up all the concepts as well as the formulas."
 OgbBtDCNELA,3,,0.0,,"So let's get started, and the first important thing that I want to talk about is the kinds of images."
 OgbBtDCNELA,4,,0.0,,"A real image is formed when the rays converge at a particular point, like it's shown over here, and it produces a crisp image on the screen."
@@ -109,8 +109,8 @@ OgbBtDCNELA,106,derivation,0.526,\bhence\b,"Now all of these three can be combin
 OgbBtDCNELA,107,,0.0,,Now all you need to do is add the power of the lens and this lens and the power of this mirror.
 OgbBtDCNELA,108,,0.0,,That will give you the power of the equivalent mirror.
 OgbBtDCNELA,109,derivation,1.0,\bformula (?:is|for|becomes)\b,"Now we all know the formula for converting power into focal length, and that will help you solve the problem really easily."
-OgbBtDCNELA,110,exam_hint,0.652,\bboard exams?\b|\bboards\b | \bdo not forget\b|\bdon't forget\b,"Now, if you have loved this session and this video, do not forget to smash that like button out there and share it with your friends who are preparing for jay, need boards and all such competitive examinations, and subscribe to our channel for more such videos."
-OgbBtDCNELA,111,off_topic,0.516,\b(?:subscribe|like the video|comment below|telegram|instagram|handle)\b,"And if you want to know more about me, do not forget you can also follow me on my instagram."
+OgbBtDCNELA,110,off_topic,1.0,\b(?:subscribe|like the video|comment below|telegram|instagram|handle)\b,"Now, if you have loved this session and this video, do not forget to smash that like button out there and share it with your friends who are preparing for jay, need boards and all such competitive examinations, and subscribe to our channel for more such videos."
+OgbBtDCNELA,111,off_topic,1.0,\b(?:subscribe|like the video|comment below|telegram|instagram|handle)\b,"And if you want to know more about me, do not forget you can also follow me on my instagram."
 OgbBtDCNELA,112,off_topic,1.0,\b(?:subscribe|like the video|comment below|telegram|instagram|handle)\b,Handle that stress underscore with atum.
 fSBg_3qTmwI,0,off_topic,1.0,\bwelcome (?:to|back)\b,Welcome to.
 fSBg_3qTmwI,1,,0.0,,I lecture online and here's another example of how you take a derivative of something that is began to look a little complicated.

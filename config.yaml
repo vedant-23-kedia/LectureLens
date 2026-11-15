@@ -250,7 +250,19 @@ fusion:
 
 # ------------------------------------------------------------- output experts
 notes:
-  summarizer: llm                  # textrank | bart | llm
+  # textrank | bart | llm. `llm` needs a provider key in .env; without one the
+  # notes stage falls back to textrank and says so in its stats rather than
+  # labelling a TextRank summary as an LLM one.
+  summarizer: textrank
+  # A board reading this uncertain is shown hedged rather than asserted - the
+  # reader can judge a hedged line but not one that was never offered.
+  min_board_confidence: 0.35
+  # A board line recurring on this share of the lecture's boards is a
+  # watermark or a social handle - furniture, not content.
+  boilerplate_share: 0.4
+  # Fewer real words than this and an OCR fragment is noise that looks like
+  # content ("C", "2 2 0 0").
+  min_board_words: 2
   bart_model: facebook/bart-large-cnn
   max_summary_sentences: 6
   include_board: true

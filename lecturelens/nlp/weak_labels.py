@@ -109,6 +109,11 @@ _OFF_TOPIC = [
     _rx(r"\b(?:hello|hi) (?:everyone|guys|students)\b"),
     _rx(r"\bwelcome (?:to|back)\b"),
     _rx(r"\bmy name is\b|\bthis is \w+ here\b"),
+    # Self-introduction naming an institution. ASR routinely drops the
+    # speaker's own name - "this is [Shreyas] here" - which defeats the
+    # pattern above, and that intro was published as an exam hint because it
+    # also happened to mention JEE and NEET.
+    _rx(r"\b(?:master )?teacher at\b"),
     _rx(r"\b(?:link|description) below\b"),
     _rx(r"\bdoubt session\b|\blive session\b"),
     _rx(r"\bbatch\b.*\bjoin\b|\bjoin\b.*\bbatch\b"),
@@ -160,6 +165,18 @@ def weak_label(text: str, default: str | None = None) -> tuple[str | None, float
     votes = vote(text)
     if not votes:
         return default, 0.0, []
+
+    # Off-topic wins outright, rather than on points. A sponsor read is a
+    # sponsor read however many exam words it contains, and on a weighted vote
+    # it loses: "do not forget to smash that like button... preparing for JEE,
+    # boards and all such competitive examinations, and subscribe to our
+    # channel" fires two exam-hint cues against one off-topic cue, and was
+    # published in the notes under "Exam hints at a glance". Promotion is
+    # recognisable from a single unambiguous cue in a way the other classes are
+    # not, which is what justifies precedence instead of a heavier weight.
+    off_topic = [v for v in votes if v.label == "off_topic"]
+    if off_topic:
+        return "off_topic", 1.0, [v.rule for v in off_topic]
 
     weights: Counter = Counter()
     for v in votes:
