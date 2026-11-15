@@ -378,15 +378,27 @@ def main() -> None:
         "item appears. `u` undoes the last one. Everything is written to disk "
         "immediately, so closing the tab loses nothing."
     )
-    regions, sentences, frames = st.tabs(
-        ["Board regions", "Transcript sentences", "Board frames"]
+    # The frame tab is superseded and needs whole-board images, which the
+    # teammate bundle deliberately leaves behind - it ships region crops only,
+    # which is what makes it 40 MB rather than 200. Showing the tab there put
+    # "No preprocessed lectures yet" in front of someone who had done nothing
+    # wrong, so it only appears when it has something to show.
+    has_frames = any(
+        (p / "board_preprocess.json").exists()
+        for p in cache_root().iterdir() if p.is_dir()
     )
-    with regions:
+    names = ["Board regions", "Transcript sentences"]
+    if has_frames:
+        names.append("Board frames")
+
+    tabs = st.tabs(names)
+    with tabs[0]:
         region_tab()
-    with sentences:
+    with tabs[1]:
         sentence_tab()
-    with frames:
-        frame_tab()
+    if has_frames:
+        with tabs[2]:
+            frame_tab()
 
 
 if __name__ == "__main__":
