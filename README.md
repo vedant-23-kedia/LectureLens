@@ -580,6 +580,113 @@ on the map.
   notes, and notes written by the same system that is being scored are not
   evidence. That belongs in Phase 8, against references a person writes.
 
+## What Phase 7 adds
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Paste a YouTube URL or upload a file, watch each stage as it runs, then read
+the result in five tabs: **Notes**, **Board**, **Quiz**, **Concept map**,
+**Chapters**. The quiz is answerable in the browser and marks itself; the
+chapters link back into the video at the right second.
+
+The app offers any lecture already in `data/cache/` before it offers to process
+a new one, which is the difference between a demo that opens and a demo that
+needs five minutes of transcription first.
+
+Two decisions are worth stating:
+
+- **The UI holds no logic.** Everything that decides anything — which lectures
+  can be opened, what to say for an artefact that is missing, what happens when
+  a stage throws — lives in
+  [lecturelens/app_support.py](lecturelens/app_support.py) and is tested. A
+  Streamlit script reruns top to bottom on every click, so anything written
+  inside it is awkward to test and easy to break without noticing.
+- **One stage failing does not empty the page.** A lecture whose board cannot
+  be read still shows the notes from its audio, and the app says which stage
+  failed and why. Phase 3 parked one lecture at board reading for exactly this
+  reason, so this is not hypothetical.
+
+`scripts/smoke_app.py` drives the app in a real browser with Playwright and
+fails if any tab shows a traceback. An HTTP 200 proves only that the shell was
+served — a Python exception inside a Streamlit script still returns 200, with
+an empty page.
+
+### Live mode
+
+```bash
+python -m lecturelens.live_runner --id monday-thermo --minutes 50
+```
+
+Captures an online class as it happens: audio from a **loopback of the system's
+own output**, so it hears the meeting app rather than the room, and the screen
+every few seconds, which for an online class is the board. Every minute it
+transcribes that chunk on its own and shifts the times into lecture time; every
+five minutes it writes `ingest.json`, `transcribe.json` and `keyframes.json` in
+the same shape the offline stages produce and re-runs the stages from `clean`
+onward. Nothing downstream knows it is live — the notes, quiz and concept map
+come out of the same components, and the app opens the result like any other
+lecture, because it is just another cache directory.
+
+Three things genuinely had to change for a stream, and each is a place where
+the offline code could not simply be reused:
+
+- **The change threshold has no future to average over.** Phase 2 decides what
+  counts as a board change from the whole video's distribution of SSIM drops,
+  because the absolute size of a drop does not transport between videos — on a
+  real lecture a wipe scored 0.07 where a fixed cutoff demanded 0.15 and caught
+  nothing. At minute three of a live class there is no minute forty, so the same
+  outlier rule runs over a **trailing window** of recent scores. It needs a
+  warm-up before it means anything, and during that warm-up the periodic
+  max-gap rule is what keeps the board observed.
+- **Peak-finding is gone.** Offline, one wipe spans two samples and the local
+  maximum picks the better of them. Live cannot see the next sample yet, so the
+  minimum-gap rule does that job — blunter, and one comparison late.
+- **The refresh cannot run the board branch.** Reading the board takes minutes
+  on a CPU, and a refresh that outlasts its own interval would never finish
+  before the next began. So in-class refreshes run the text branch and the
+  board is read once at the end, when there is no clock. `--board-every-update`
+  is there for a machine that can afford it.
+
+A fourth difference only showed up on the first real run, and is worth stating
+because it limits what live notes contain. Leaving the board stages out of the
+refresh list does not skip them: every stage falls back to computing its own
+input, so `align` asked for `ocr_correct`, which asked for `ocr`, which went
+looking for the video file that live capture never produces — and the first
+replay crashed there. The chain is now satisfied with empty board results
+marked `live_pending`, so **the notes shown during class are from the audio
+alone** and the board is read once at the end. `live_pending` exists because
+"the board has not been read yet" and "the board was read and was blank" are
+different facts, and the app says which one it is.
+
+Reading only the *new* boards at each refresh would be better than either, and
+is the obvious next change: it needs `stage_ocr` to cache per board rather than
+all-or-nothing, which is a change to Phase 3, not Phase 7.
+
+Live capture also loses the lecturer removal, because that works by replacing
+the lecturer's pixels with the same board seen a moment earlier and only the
+saved PNGs survive — the frames in between were never recorded. For a shared
+screen there is usually no lecturer in front of the board, so the single-frame
+path (crop, CLAHE, auto-invert) is the right fallback rather than a compromise.
+
+Two smaller faults that only writing the tests found: the max-gap rule was
+seeded in the far past, so every class opened by saving its *second* screenshot
+— before the window had warmed up and before there was anything worth keeping;
+and the refresh has to clear the cache for the stages it re-runs, because
+`clean` otherwise hands back the transcript as it stood five minutes ago and
+the notes never grow.
+
+**How this is verified, and what is not verified.** The two device drivers are
+protocols, so `scripts/simulate_live.py` replays a recorded lecture as a live
+class: audio from a WAV instead of a loopback, screenshots from frames of the
+MP4 instead of a monitor, everything else the production path — the same
+chunking, the real speech expert, the same change detection, the same artefacts,
+the same stages on a timer. That covers all of live mode except
+`LoopbackAudio.record` and `MonitorScreen.grab`. It cannot show that
+`soundcard` returns *this* machine's output rather than silence, and no test
+can; only holding a class shows that.
+
 ## Install
 
 Python 3.11 is the target; **3.12 works and is what this machine uses**. Python
@@ -629,8 +736,8 @@ python -m lecturelens.pipeline lecture.mp4 --from-stage notes
 ```
 
 Inputs: a YouTube URL, a local video/audio file (`.mp4`, `.mkv`, `.mp3`, `.wav`),
-or a transcript (`.vtt`, `.srt`, `.txt`). Live online classes are supported in
-Phase 7.
+or a transcript (`.vtt`, `.srt`, `.txt`). A live online class is captured by
+`python -m lecturelens.live_runner` — see [Live mode](#live-mode).
 
 Every stage caches its result to `data/cache/<video_id>/`, so re-running a
 lecture only does the work that is missing. `--no-cache` forces a recompute.
@@ -700,5 +807,5 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 4** — transcript router (discourse classification)
 - [x] **Phase 5** — fusion layer
 - [x] **Phase 6** — notes, quiz, concept map, export
-- [ ] **Phase 7** — Streamlit app and live mode
+- [x] **Phase 7** — Streamlit app and live mode
 - [ ] **Phase 8** — evaluation suite

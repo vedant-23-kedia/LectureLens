@@ -104,7 +104,21 @@ def stage_board_preprocess(ctx) -> dict:
         return {"boards": [], "stats": {"boards": 0}}
 
     out_dir = ctx.cache.artifact_dir("boards")
-    capture, fps, _, duration = open_video(data["video_path"])
+
+    # Live capture has no video file - the saved PNGs are all there is, because
+    # the frames in between were never kept. That costs the lecturer removal,
+    # which works by replacing the lecturer's pixels with the same board seen
+    # at a nearby moment. For a shared screen there is usually no lecturer
+    # standing in front of the board at all, so the single-frame path (crop,
+    # CLAHE, auto-invert) is the right fallback rather than a compromise.
+    video_path = data.get("video_path")
+    capture = None
+    fps = 0.0
+    if video_path:
+        capture, fps, _, duration = open_video(video_path)
+    else:
+        log.info("board_preprocess: no video (live capture); "
+                 "single-frame path, no lecturer removal")
     neighbour_span = ctx.config.get("board_preprocess.neighbour_span", 4.0)
     neighbour_count = ctx.config.get("board_preprocess.neighbour_count_wide", 8)
 
@@ -131,7 +145,7 @@ def stage_board_preprocess(ctx) -> dict:
             # previous keyframe up to this one, so we only look backwards.
             state_start = state_starts[keyframe.index]
             neighbours = []
-            if keyframe.timestamp - state_start > 1.0:
+            if capture is not None and keyframe.timestamp - state_start > 1.0:
                 offsets = np.linspace(
                     state_start + 0.5, keyframe.timestamp, neighbour_count + 1
                 )[:-1]
@@ -159,7 +173,8 @@ def stage_board_preprocess(ctx) -> dict:
                 }
             )
     finally:
-        capture.release()
+        if capture is not None:
+            capture.release()
 
     stats = {
         "boards": len(boards),
