@@ -391,6 +391,95 @@ def frame_tab() -> None:
                f"in {out_path.name}.")
 
 
+# -------------------------------------------------- reference notes (Phase 8)
+
+def notes_tab() -> None:
+    """Write the human notes ROUGE and BERTScore are measured against.
+
+    One section at a time, with that section's transcript beside the box, so
+    the job is reading and condensing rather than writing from a blank page.
+
+    The system's own summary is deliberately **not** shown. Seeing it first
+    would anchor whatever gets written, and a reference anchored to the output
+    being scored measures agreement with itself rather than quality.
+    """
+    from lecturelens.labeling_support import (
+        load_reference_notes,
+        notes_progress,
+        put_reference_note,
+        reference_notes_path,
+        save_reference_notes,
+        section_transcript,
+    )
+
+    st.subheader("Reference notes")
+    st.caption(
+        "Ground truth for the summary evaluation. Write what the lecturer "
+        "actually taught in this section, in your own words - two to five "
+        "sentences, the way you would write revision notes. "
+        "**Do not read the generated notes first**: a reference written after "
+        "seeing the output measures agreement with that output, not quality."
+    )
+
+    lectures = sorted(
+        p.name for p in cache_root().iterdir()
+        if p.is_dir() and (p / "segment.json").exists()
+    )
+    if not lectures:
+        st.info("No segmented lectures yet. Run --stages segment.")
+        return
+
+    video_id = st.selectbox("Lecture", lectures, key="notes_video")
+    segment = load_json(cache_root() / video_id / "segment.json", {})
+    sections = segment.get("sections", [])
+    if not sections:
+        st.warning("That lecture has no sections.")
+        return
+
+    path = reference_notes_path(labels_dir(), video_id)
+    store = load_reference_notes(path)
+    done, total = notes_progress(store, sections)
+    st.progress(done / max(1, total))
+    st.caption(f"**{done} of {total} sections written** for {video_id} "
+               f"-> {path.name}")
+
+    def section_title(s: dict) -> str:
+        mark = "done" if str(s["index"]) in store["sections"] else "    "
+        start = int(s["start"])
+        name = s.get("title") or f"Section {s['index'] + 1}"
+        return f"[{mark}] {start // 60}:{start % 60:02d}  {name}"
+
+    titles = [section_title(s) for s in sections]
+    choice = st.selectbox("Section", range(len(sections)),
+                          format_func=lambda i: titles[i], key="notes_section")
+    section = sections[choice]
+
+    left, right = st.columns([1, 1])
+    with left:
+        st.markdown("**What was said** (the transcript for this section)")
+        st.text_area("transcript", section_transcript(section), height=360,
+                     disabled=True, label_visibility="collapsed",
+                     key=f"tr_{video_id}_{section['index']}")
+    with right:
+        st.markdown("**Your notes for this section**")
+        text = st.text_area(
+            "notes", store["sections"].get(str(section["index"]), ""),
+            height=360, label_visibility="collapsed",
+            placeholder="What did the lecturer actually teach here?",
+            key=f"nt_{video_id}_{section['index']}",
+        )
+        save, skip = st.columns(2)
+        if save.button("Save section", type="primary", use_container_width=True):
+            save_reference_notes(
+                path, put_reference_note(store, section["index"], text))
+            st.success("saved")
+            st.rerun()
+        if skip.button("Next section", use_container_width=True):
+            st.session_state["notes_section"] = min(choice + 1,
+                                                    len(sections) - 1)
+            st.rerun()
+
+
 def main() -> None:
     st.title("LectureLens labelling")
     st.caption(
@@ -407,7 +496,7 @@ def main() -> None:
         (p / "board_preprocess.json").exists()
         for p in cache_root().iterdir() if p.is_dir()
     )
-    names = ["Board regions", "Transcript sentences"]
+    names = ["Board regions", "Transcript sentences", "Reference notes"]
     if has_frames:
         names.append("Board frames")
 
@@ -416,8 +505,10 @@ def main() -> None:
         region_tab()
     with tabs[1]:
         sentence_tab()
+    with tabs[2]:
+        notes_tab()
     if has_frames:
-        with tabs[2]:
+        with tabs[3]:
             frame_tab()
 
 

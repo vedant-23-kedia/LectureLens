@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 from pathlib import Path
 
 from lecturelens.experts.base import Expert, ExpertOutput
@@ -24,6 +25,37 @@ from lecturelens.media import decode_audio
 from lecturelens.schema import TimedWord, TranscriptSegment
 
 log = logging.getLogger(__name__)
+
+
+def _expose_torch_cuda_libraries() -> None:
+    """Let CTranslate2 find the CUDA DLLs that torch already ships.
+
+    faster-whisper runs on CTranslate2, which loads `cublas64_12.dll` and
+    `cudnn64_9.dll` through the ordinary Windows DLL search. Those libraries
+    are installed - inside `site-packages/torch/lib` - but that directory is
+    not on the search path, so the load fails with
+
+        RuntimeError: Library cublas64_12.dll is not found or cannot be loaded
+
+    and it fails *during decoding*, not at construction, so the model reports
+    itself happily loaded on cuda and then dies minutes into a lecture.
+
+    Adding the directory is enough; nothing needs installing. A no-op off
+    Windows, where the loader uses RPATH instead.
+    """
+    if os.name != "nt":
+        return
+    try:
+        import torch
+
+        lib = Path(torch.__file__).resolve().parent / "lib"
+        if lib.is_dir():
+            os.add_dll_directory(str(lib))
+            log.debug("added %s to the DLL search path", lib)
+    except Exception as exc:                               # noqa: BLE001
+        # Never fatal: without this CUDA may fail, and the caller falls back
+        # to the CPU, which is slower but correct.
+        log.debug("could not expose torch CUDA libraries: %s", exc)
 
 
 def logprob_to_confidence(avg_logprob: float) -> float:
@@ -75,18 +107,47 @@ class SpeechExpert(Expert):
                 raise RuntimeError("faster-whisper is not installed") from exc
 
             compute_type = self.compute_type
-            if self.device == "cpu" and compute_type == "float16":
+            device = self.device
+            if device == "cpu" and compute_type == "float16":
                 # float16 is not supported on CPU; int8 is the usable choice.
                 log.warning("float16 unavailable on CPU, falling back to int8")
                 compute_type = "int8"
+            elif device.startswith("cuda"):
+                _expose_torch_cuda_libraries()
+                if compute_type == "int8":
+                    # The config ships int8 for the CPU default. float16 is
+                    # the right choice on a GPU, and the config's own comment
+                    # already said so without anything acting on it.
+                    log.info("using float16 on %s rather than int8", device)
+                    compute_type = "float16"
 
             log.info(
                 "loading whisper %s on %s (%s)",
-                self.model_size, self.device, compute_type,
+                self.model_size, device, compute_type,
             )
-            self._model = WhisperModel(
-                self.model_size, device=self.device, compute_type=compute_type
-            )
+            try:
+                self._model = WhisperModel(
+                    self.model_size, device=device, compute_type=compute_type
+                )
+            except Exception as exc:                       # noqa: BLE001
+                # CUDA can be unusable for reasons that only surface here - a
+                # missing CTranslate2 dependency, a busy card, a driver
+                # mismatch. An hour of lecture is worth transcribing slowly;
+                # it is not worth losing. The fallback is reported loudly
+                # because a silent one looks like a mysteriously slow GPU.
+                if not device.startswith("cuda"):
+                    raise
+                log.warning(
+                    "whisper could not start on %s (%s: %s); falling back to "
+                    "the CPU, which is slower but works",
+                    device, type(exc).__name__, exc,
+                )
+                device, compute_type = "cpu", "int8"
+                self._model = WhisperModel(
+                    self.model_size, device=device, compute_type=compute_type
+                )
+            self.resolved_device = device
+            self.resolved_compute_type = compute_type
         return self._model
 
     def process(self, item: str | Path) -> ExpertOutput:

@@ -214,3 +214,67 @@ def next_index(queue, labelled_keys, key_of, start: int = 0) -> int:
         if key_of(queue[position]) not in labelled_keys:
             return position
     return min(start, max(0, len(queue) - 1))
+
+
+# -------------------------------------------------- reference notes (Phase 8)
+
+def reference_notes_path(labels_root: Path, video_id: str) -> Path:
+    return Path(labels_root) / f"reference_notes_{video_id}.json"
+
+
+def load_reference_notes(path: Path) -> dict:
+    """Human-written notes for one lecture, keyed by section index.
+
+    These are the ground truth ROUGE and BERTScore are measured against, so
+    they have to be written by a person. Notes written by the system being
+    scored would make the metric measure self-consistency, which is not
+    evidence of anything.
+    """
+    path = Path(path)
+    if not path.exists():
+        return {"video_id": path.stem.replace("reference_notes_", ""),
+                "sections": {}}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.setdefault("sections", {})
+        return data
+    except (ValueError, OSError) as exc:
+        log.warning("could not read %s: %s", path, exc)
+        return {"video_id": "", "sections": {}}
+
+
+def save_reference_notes(path: Path, store: dict) -> None:
+    """Write through a temporary file, as with the labels."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(store, indent=2, ensure_ascii=False),
+                         encoding="utf-8")
+    temporary.replace(path)
+
+
+def put_reference_note(store: dict, index: int, text: str) -> dict:
+    """Record one section's note; an empty note removes it.
+
+    Removing rather than storing "" matters: a blank reference would be
+    scored as a reference the writer meant to be empty, dragging ROUGE down
+    for a section nobody got to.
+    """
+    text = (text or "").strip()
+    if text:
+        store["sections"][str(index)] = text
+    else:
+        store["sections"].pop(str(index), None)
+    return store
+
+
+def section_transcript(section: dict, max_chars: int = 4000) -> str:
+    """The spoken text of a section, for the writer to work from."""
+    parts = [s.get("text", "") for s in section.get("sentences", [])]
+    text = " ".join(p for p in parts if p).strip()
+    return text[:max_chars]
+
+
+def notes_progress(store: dict, sections: list) -> tuple[int, int]:
+    done = sum(1 for s in sections if str(s["index"]) in store.get("sections", {}))
+    return done, len(sections)
