@@ -160,7 +160,6 @@ def region_tab() -> None:
     gold_path = labels_dir() / "board_regions_gold.json"
     store = load_region_gold(gold_path)
     done = {entry["path"] for entry in store["labels"]}
-    counts = counts_by_label(store["labels"])
 
     chosen = st.multiselect("Lectures", lectures, default=lectures,
                             key="region_lectures")
@@ -177,9 +176,23 @@ def region_tab() -> None:
         st.warning("These lectures were routed before region segmentation existed.")
         return
 
-    st.progress(min(1.0, len(done) / max(1, len(regions))))
-    st.caption(f"**{len(done)} of {len(regions)} crops labelled.**  "
+    # Count only labels for crops that still exist. The gold file also holds
+    # entries from an earlier run of region segmentation, where the crops were
+    # cut differently and the file names no longer match. Those are harmless -
+    # the trainer joins on path, so they never match anything - but counting
+    # them produced "355 of 295 crops labelled", and a progress line that
+    # reads as more-than-everything is worse than no progress line.
+    here = {r["path"] for r in regions}
+    labelled_here = [e for e in store["labels"] if e["path"] in here]
+    counts = counts_by_label(labelled_here)
+    stale = len(store["labels"]) - len(labelled_here)
+
+    st.progress(min(1.0, len(labelled_here) / max(1, len(regions))))
+    st.caption(f"**{len(labelled_here)} of {len(regions)} crops labelled.**  "
                f"{progress_line(counts, REGION_LABELS, BALANCE_TARGET)}")
+    if stale:
+        st.caption(f"({stale} older labels in the file are from a previous "
+                   f"segmentation and are ignored.)")
 
     rare_first = st.checkbox(
         "Scarcest classes first", value=True, key="region_rare",

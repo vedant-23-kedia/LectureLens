@@ -39,3 +39,6 @@ labeling_bundle.zip
 # Local safety copies made before a label merge
 *.before_merge
 *.before_gpu.json
+
+# Backups made when the project moved drives
+*.before_move
