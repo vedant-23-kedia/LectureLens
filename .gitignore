@@ -42,3 +42,4 @@ labeling_bundle.zip
 
 # Backups made when the project moved drives
 *.before_move
+*.before_rebuild
