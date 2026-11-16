@@ -101,3 +101,90 @@ def test_repetition_is_a_fraction():
 
 def test_a_fully_repeated_string_scores_near_one():
     assert repetition("abcd" * 12) > 0.9
+
+
+# ------------------------------------------------- which device it runs on
+
+def test_the_device_reaches_pix2tex(monkeypatch):
+    """The expert took a `device` and never passed it on.
+
+    pix2tex decides for itself and its default is `no_cuda: True`, so
+    `LatexOCR()` with no arguments runs on the CPU however much GPU is idle.
+    The first GPU run of the handwriting lecture went at 94 seconds a region
+    with the card at 0%; passing the device took it to 14.
+    """
+    import sys
+    import types
+
+    seen = {}
+
+    class FakeLatexOCR:
+        def __init__(self, arguments=None):
+            seen["arguments"] = arguments
+            self.args = {"device": "cpu" if (arguments is None or
+                                             arguments["no_cuda"]) else "cuda"}
+
+        def __call__(self, image):
+            return "x^2"
+
+    module = types.ModuleType("pix2tex.cli")
+    module.LatexOCR = FakeLatexOCR
+    monkeypatch.setitem(sys.modules, "pix2tex", types.ModuleType("pix2tex"))
+    monkeypatch.setitem(sys.modules, "pix2tex.cli", module)
+
+    from lecturelens.experts.ocr_equation import EquationExpert
+
+    expert = EquationExpert(device="cuda")
+    expert._load()
+
+    assert seen["arguments"] is not None, "pix2tex was left to pick its own device"
+    assert seen["arguments"]["no_cuda"] is False
+    assert expert.actual_device == "cuda"
+
+
+def test_asking_for_cpu_keeps_pix2tex_on_cpu(monkeypatch):
+    import sys
+    import types
+
+    seen = {}
+
+    class FakeLatexOCR:
+        def __init__(self, arguments=None):
+            seen["arguments"] = arguments
+            self.args = {"device": "cpu"}
+
+    module = types.ModuleType("pix2tex.cli")
+    module.LatexOCR = FakeLatexOCR
+    monkeypatch.setitem(sys.modules, "pix2tex", types.ModuleType("pix2tex"))
+    monkeypatch.setitem(sys.modules, "pix2tex.cli", module)
+
+    from lecturelens.experts.ocr_equation import EquationExpert
+
+    expert = EquationExpert(device="cpu")
+    expert._load()
+    assert seen["arguments"]["no_cuda"] is True
+    assert expert.actual_device == "cpu"
+
+
+def test_a_device_mismatch_is_reported(monkeypatch, caplog):
+    """A silent CPU run must not be mistaken for a slow GPU one."""
+    import logging
+    import sys
+    import types
+
+    class StubbornLatexOCR:
+        def __init__(self, arguments=None):
+            self.args = {"device": "cpu"}      # ignores what it was asked
+
+    module = types.ModuleType("pix2tex.cli")
+    module.LatexOCR = StubbornLatexOCR
+    monkeypatch.setitem(sys.modules, "pix2tex", types.ModuleType("pix2tex"))
+    monkeypatch.setitem(sys.modules, "pix2tex.cli", module)
+
+    from lecturelens.experts.ocr_equation import EquationExpert
+
+    with caplog.at_level(logging.WARNING):
+        EquationExpert(device="cuda")._load()
+    assert any("running on cpu" in r.message.lower() or
+               "but is running on" in r.message.lower()
+               for r in caplog.records)

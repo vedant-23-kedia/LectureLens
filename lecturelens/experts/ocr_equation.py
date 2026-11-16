@@ -111,10 +111,40 @@ class EquationExpert(Expert):
     def _load(self) -> None:
         if self._model is not None:
             return
+        from munch import Munch
         from pix2tex.cli import LatexOCR
 
-        log.info("loading pix2tex")
-        self._model = LatexOCR()
+        # pix2tex picks its own device, and its default says no GPU:
+        #
+        #     arguments = Munch({..., 'no_cuda': True, ...})
+        #     self.args.device = ('cuda' if torch.cuda.is_available()
+        #                         and not self.args.no_cuda else 'cpu')
+        #
+        # so `LatexOCR()` with no arguments runs on the CPU however much GPU
+        # is sitting idle. This expert accepted a `device` and never passed it
+        # on, which is how the first GPU run of the handwriting lecture came
+        # out at 94 seconds a region with the card at 0% utilisation.
+        #
+        # The two paths below are pix2tex's own defaults and are relative on
+        # purpose: LatexOCR resolves them inside its package directory through
+        # its @in_model_path() decorator.
+        arguments = Munch({
+            "config": "settings/config.yaml",
+            "checkpoint": "checkpoints/weights.pth",
+            "no_cuda": self.device != "cuda",
+            "no_resize": False,
+        })
+        log.info("loading pix2tex (asking for %s)", self.device)
+        self._model = LatexOCR(arguments)
+
+        # Say so if it landed somewhere else, rather than leaving a silent
+        # CPU run to look like a slow GPU one.
+        self.actual_device = getattr(self._model, "args", {}).get("device", "?")
+        if self.actual_device != self.device:
+            log.warning("pix2tex asked for %s but is running on %s",
+                        self.device, self.actual_device)
+        else:
+            log.info("pix2tex running on %s", self.actual_device)
 
     def process(self, item) -> ExpertOutput:
         from PIL import Image
