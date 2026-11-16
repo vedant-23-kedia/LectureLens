@@ -9,6 +9,8 @@ frame-level roll-up that turns per-region labels back into one label per board.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -92,10 +94,31 @@ def test_scores_are_rounded_for_the_cache():
 
 # ---------------------------------------------------------------- construction
 
-def test_build_router_defaults_to_zero_shot():
-    router = build_router(load_config(), device="cpu")
+def test_zero_shot_is_built_when_the_config_asks_for_it():
+    """This asserted that the shipped config *defaults* to zero-shot, which
+    pinned a test to a config value rather than to behaviour: switching the
+    shipped default to the fine-tuned router broke it although nothing it
+    meant to test had changed. It now sets the version it is about."""
+    config = load_config()
+    config.data["board_router"]["version"] = "clip_zero_shot"
+    router = build_router(config, device="cpu")
     assert isinstance(router, ClipBoardRouter)
     assert router.labels == LABELS
+
+
+def test_the_shipped_config_names_a_router_that_can_be_built():
+    """Whichever version config.yaml ships has to be usable. An unknown name,
+    or mobilenet_v3 without its checkpoint beside it, would route every
+    lecture through a silent fallback."""
+    config = load_config()
+    version = config.get("board_router.version")
+    assert version in {"clip_zero_shot", "mobilenet_v3"}
+    if version == "mobilenet_v3":
+        checkpoint = Path(config.get("board_router.mobilenet_checkpoint"))
+        assert checkpoint.exists(), (
+            f"config.yaml selects mobilenet_v3 but {checkpoint} is missing, "
+            "so every run would quietly fall back to CLIP"
+        )
 
 
 def test_build_router_falls_back_when_no_checkpoint_exists(tmp_path):
@@ -113,8 +136,13 @@ def test_mobilenet_router_reports_a_missing_checkpoint_clearly(tmp_path):
 
 
 def test_single_prompt_per_label_is_accepted():
-    """config.yaml allows one prompt per class for brevity."""
+    """config.yaml allows one prompt per class for brevity.
+
+    Pins the version: this is about CLIP's prompt handling, and the shipped
+    config now selects the fine-tuned router, which has no prompts at all.
+    """
     config = load_config()
+    config.data["board_router"]["version"] = "clip_zero_shot"
     config.data["board_router"]["prompts"] = {label: f"a {label}" for label in LABELS}
     router = build_router(config, device="cpu")
     assert all(isinstance(v, list) for v in router.prompts.values())

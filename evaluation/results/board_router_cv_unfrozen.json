@@ -1,0 +1,182 @@
+{
+  "crops": 242,
+  "folds": 5,
+  "epochs": 15,
+  "frozen_backbone": false,
+  "per_fold": [
+    {
+      "fold": 1,
+      "n": 49,
+      "student": 0.7143,
+      "clip": 0.7143
+    },
+    {
+      "fold": 2,
+      "n": 49,
+      "student": 0.7143,
+      "clip": 0.6735
+    },
+    {
+      "fold": 3,
+      "n": 48,
+      "student": 0.75,
+      "clip": 0.6875
+    },
+    {
+      "fold": 4,
+      "n": 48,
+      "student": 0.7292,
+      "clip": 0.6458
+    },
+    {
+      "fold": 5,
+      "n": 48,
+      "student": 0.7083,
+      "clip": 0.7917
+    }
+  ],
+  "student": {
+    "accuracy_mean": 0.7232,
+    "accuracy_std": 0.0151,
+    "report": {
+      "printed": {
+        "precision": 0.7647058823529411,
+        "recall": 0.5098039215686274,
+        "f1-score": 0.611764705882353,
+        "support": 51.0
+      },
+      "handwriting": {
+        "precision": 0.46774193548387094,
+        "recall": 0.6590909090909091,
+        "f1-score": 0.5471698113207547,
+        "support": 44.0
+      },
+      "equation": {
+        "precision": 0.7804878048780488,
+        "recall": 0.810126582278481,
+        "f1-score": 0.7950310559006211,
+        "support": 79.0
+      },
+      "diagram": {
+        "precision": 0.875,
+        "recall": 0.8235294117647058,
+        "f1-score": 0.8484848484848485,
+        "support": 68.0
+      },
+      "accuracy": 0.7231404958677686,
+      "macro avg": {
+        "precision": 0.7219839056787152,
+        "recall": 0.7006377061756808,
+        "f1-score": 0.7006126053971443,
+        "support": 242.0
+      },
+      "weighted avg": {
+        "precision": 0.7468561229200669,
+        "recall": 0.7231404958677686,
+        "f1-score": 0.7263632016993057,
+        "support": 242.0
+      }
+    },
+    "confusion": [
+      [
+        26,
+        15,
+        4,
+        6
+      ],
+      [
+        6,
+        29,
+        9,
+        0
+      ],
+      [
+        0,
+        13,
+        64,
+        2
+      ],
+      [
+        2,
+        5,
+        5,
+        56
+      ]
+    ]
+  },
+  "clip_zero_shot": {
+    "accuracy_mean": 0.7026,
+    "accuracy_std": 0.0498,
+    "report": {
+      "printed": {
+        "precision": 0.5901639344262295,
+        "recall": 0.7058823529411765,
+        "f1-score": 0.6428571428571429,
+        "support": 51.0
+      },
+      "handwriting": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 44.0
+      },
+      "equation": {
+        "precision": 0.6875,
+        "recall": 0.9746835443037974,
+        "f1-score": 0.806282722513089,
+        "support": 79.0
+      },
+      "diagram": {
+        "precision": 0.8382352941176471,
+        "recall": 0.8382352941176471,
+        "f1-score": 0.8382352941176471,
+        "support": 68.0
+      },
+      "accuracy": 0.7024793388429752,
+      "macro avg": {
+        "precision": 0.5289748071359691,
+        "recall": 0.6297002978406553,
+        "f1-score": 0.5718437898719697,
+        "support": 242.0
+      },
+      "weighted avg": {
+        "precision": 0.5843423994038748,
+        "recall": 0.7024793388429752,
+        "f1-score": 0.634223344480365,
+        "support": 242.0
+      }
+    },
+    "confusion": [
+      [
+        36,
+        0,
+        6,
+        9
+      ],
+      [
+        20,
+        0,
+        23,
+        1
+      ],
+      [
+        0,
+        1,
+        77,
+        1
+      ],
+      [
+        5,
+        0,
+        6,
+        57
+      ]
+    ]
+  },
+  "labels": [
+    "printed",
+    "handwriting",
+    "equation",
+    "diagram"
+  ]
+}

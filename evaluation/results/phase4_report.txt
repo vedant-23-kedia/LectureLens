@@ -1,0 +1,214 @@
+
+##############################################################################
+# OgbBtDCNELA
+##############################################################################
+
+DISCOURSE LABELS
+================
+  class           sentences   share
+  derivation             57     50%
+  explanation            34     30%
+  definition             11     10%
+  exam_hint               7      6%
+  off_topic               3      3%
+  example                 1      1%
+
+  113 sentence(s) tagged by hybrid; 36 below the confidence floor
+
+FILTERED AS OFF-TOPIC
+=====================
+      0:00  conf 1.00  Hello everyone.
+     14:51  conf 0.52  And if you want to know more about me, do not forget you can also follow me on m
+     14:56  conf 1.00  Handle that stress underscore with atum.
+
+HIGHLIGHTED AS EXAM HINTS
+=========================
+      0:01  conf 1.00  This is here, your physics master teacher at vedantu, and today we are going to 
+      0:11  conf 1.00  So just before your examination, or while you are preparing for this chapter or 
+      1:26  conf 0.31  Now let's discuss the different properties of the images formed by a plane mirro  <- low confidence
+      1:38  conf 1.00  Also remember that the image formed by a plane mirror is virtual.
+      4:39  conf 0.36  Also, remember: you just need two rays to locate the exact position of an image   <- low confidence
+      7:56  conf 1.00  And also remember this is equal to absolute refractive index of medium two upon 
+     14:38  conf 0.65  Now, if you have loved this session and this video, do not forget to smash that 
+
+##############################################################################
+# fSBg_3qTmwI
+##############################################################################
+
+DISCOURSE LABELS
+================
+  class           sentences   share
+  derivation            124     87%
+  explanation            15     10%
+  off_topic               2      1%
+  example                 2      1%
+
+  143 sentence(s) tagged by hybrid; 21 below the confidence floor
+
+FILTERED AS OFF-TOPIC
+=====================
+      0:00  conf 1.00  Welcome to.
+     11:49  conf 0.86  Alright, so give it a try and see if you come up with the same answer.
+
+HIGHLIGHTED AS EXAM HINTS
+=========================
+  none
+
+##############################################################################
+# riXcZT2ICjA
+##############################################################################
+
+DISCOURSE LABELS
+================
+  class           sentences   share
+  explanation            56     46%
+  derivation             54     44%
+  example                 9      7%
+  definition              3      2%
+  off_topic               1      1%
+
+  123 sentence(s) tagged by hybrid; 36 below the confidence floor
+
+FILTERED AS OFF-TOPIC
+=====================
+      0:00  conf 0.26  In this video, I want to familiarize you with the idea of a limit, which is a su
+
+HIGHLIGHTED AS EXAM HINTS
+=========================
+  none
+
+ROUTER vs GOLD
+==============
+v1 TF-IDF + LogReg, 3-fold CV over 146 hand-labelled sentence(s): accuracy 68.5%  macro-F1 0.437  (n=146, all)
+
+  class             prec  recall      f1     n
+  definition        0.75    0.60    0.67    10
+  derivation        0.74    0.85    0.79    74
+  exam_hint         0.00    0.00    0.00     3
+  example           0.71    0.45    0.56    11
+  explanation       0.58    0.63    0.60    41
+  off_topic         0.00    0.00    0.00     7
+
+rows = truth, columns = predicted
+             definitio derivatio exam_hint   example explanati off_topic
+definition           6         3         0         0         1         0
+derivation           1        63         0         0        10         0
+exam_hint            0         1         0         0         1         1
+example              0         1         0         5         5         0
+explanation          1        12         0         2        26         0
+off_topic            0         5         0         0         2         0
+
+  46 error(s):
+    #0 @Nones        truth=off_topic    predicted=derivation  
+        Hello everyone.
+    #1 @Nones        truth=off_topic    predicted=derivation  
+        This is here, your physics master teacher at vedantu, and today we are
+    #2 @Nones        truth=exam_hint    predicted=off_topic   
+        So just before your examination, or while you are preparing for this c
+    #7 @Nones        truth=definition   predicted=explanation 
+        And a virtual image is formed when the rays appear to diverge from a p
+    #13 @Nones       truth=exam_hint    predicted=explanation 
+        And remember, these laws are not just valid for plane mirrors, but als
+    #17 @Nones       truth=exam_hint    predicted=derivation  
+        Also remember that the image formed by a plane mirror is virtual.
+    #18 @Nones       truth=explanation  predicted=derivation  
+        That means you cannot go behind the mirror and find the person behind 
+    #36 @Nones       truth=explanation  predicted=definition  
+        But in case of a convex mirror, these parallel rays appear to diverge 
+    #68 @Nones       truth=example      predicted=explanation 
+        This is the concept behind the transmission of light in optical fibers
+    #70 @Nones       truth=example      predicted=explanation 
+        Examples would be like the fossil preserved in an amber glass, or watc
+    #74 @Nones       truth=derivation   predicted=explanation 
+        Like this, v mu1 and u mu2.
+    #76 @Nones       truth=example      predicted=derivation  
+        So if you are an observer outside the pool, you will find that the app
+    #86 @Nones       truth=explanation  predicted=derivation  
+        Just like you had rules for locating the nature and the location of th
+    #87 @Nones       truth=explanation  predicted=derivation  
+        The first rule says that when you have rays which are parallel to the 
+    #101 @Nones      truth=explanation  predicted=derivation  
+        Now, when you have more than one lenses combined together and both the
+    #104 @Nones      truth=derivation   predicted=explanation 
+        In case of a lens which is silvered on one side, what you need to do i
+    #105 @Nones      truth=derivation   predicted=explanation 
+        Now what happens is the refraction happens two times and the reflectio
+    #106 @Nones      truth=derivation   predicted=explanation 
+        Now all of these three can be combined together into one single mirror
+    #110 @Nones      truth=off_topic    predicted=derivation  
+        Now, if you have loved this session and this video, do not forget to s
+    #111 @Nones      truth=off_topic    predicted=explanation 
+        And if you want to know more about me, do not forget you can also foll
+    #112 @Nones      truth=off_topic    predicted=derivation  
+        Handle that stress underscore with atum.
+    #0 @Nones        truth=off_topic    predicted=explanation 
+        Welcome to.
+    #3 @Nones        truth=explanation  predicted=derivation  
+        They each raised to some exponent and then does divide about another f
+    #8 @Nones        truth=explanation  predicted=derivation  
+        So where did we start?
+    #9 @Nones        truth=explanation  predicted=derivation  
+        So you can think of having the numerator and the denominator.
+    #109 @Nones      truth=explanation  predicted=derivation  
+        I will do that next.
+    #126 @Nones      truth=derivation   predicted=explanation 
+        That simplifies a little bit.
+    #134 @Nones      truth=derivation   predicted=explanation 
+        But that is the derivative of our initial function.
+    #141 @Nones      truth=off_topic    predicted=derivation  
+        Alright, so give it a try and see if you come up with the same answer.
+    #1 @Nones        truth=explanation  predicted=derivation  
+        It's really the idea that all of calculus is based upon.
+    #13 @Nones       truth=definition   predicted=derivation  
+        And so anything divided by 0, including 0 divided by 0, this is undefi
+    #19 @Nones       truth=explanation  predicted=derivation  
+        So let me graph it.
+    #22 @Nones       truth=explanation  predicted=derivation  
+        This over here would be x is equal to negative 1.
+    #26 @Nones       truth=derivation   predicted=explanation 
+        So it's essentially for any x other than 1 f of x is going to be equal
+    #29 @Nones       truth=derivation   predicted=definition  
+        At 1 f of x is undefined.
+    #36 @Nones       truth=example      predicted=explanation 
+        And so once again, if someone were to ask you what is f of 1, you go, 
+    #46 @Nones       truth=derivation   predicted=explanation 
+        Over here from the right hand side, you get the same thing.
+    #47 @Nones       truth=definition   predicted=derivation  
+        So you could say, and we'll get more and more familiar with this idea 
+    #52 @Nones       truth=example      predicted=explanation 
+        Let me do another example where we're dealing with a curve, just so th
+    #53 @Nones       truth=example      predicted=explanation 
+        So let's say that I have the function f of x, let me just for the sake
+    #60 @Nones       truth=explanation  predicted=example     
+        So let me draw it like this.
+    #66 @Nones       truth=explanation  predicted=derivation  
+        And that's looking better.
+    #73 @Nones       truth=explanation  predicted=example     
+        When x is equal to 2, so let's say that, and I'm not doing them on the
+    #93 @Nones       truth=definition   predicted=derivation  
+        It's saying as x gets closer and closer to 2, as you get closer and cl
+    #96 @Nones       truth=derivation   predicted=explanation 
+        Or if you were to go from the positive direction.
+    #105 @Nones      truth=derivation   predicted=explanation 
+        So let's try 1.94, for x is equal to 1.9, you would use this top claus
+
+  Class support in the gold set: definition=10, derivation=74, exam_hint=3, example=11, explanation=41, off_topic=7
+  exam_hint and off_topic are too rare in this corpus to learn or to
+  measure - the model fits them perfectly in training and generalises
+  to neither, which is a data problem rather than a model one.
+
+ROUTER VARIANTS, SAME SENTENCES, SAME PROTOCOL
+==============================================
+  The model and the hybrid are cross-validated; the labelling
+  functions are fixed and never trained, so they are scored directly.
+
+  variant              accuracy  macro-F1  off_topic F1  exam_hint F1
+  labelling functions  60.3%     0.664     0.92          0.67        
+  v1 TF-IDF + LogReg   68.5%     0.437     0.00          0.00        
+  hybrid (shipped)     73.3%     0.707     0.92          0.67        
+
+  The model never predicts off-topic or exam hint: 7 and 3 examples
+  in the whole corpus is too few to learn. Those are also the two
+  classes the pipeline acts on, and the two a cue-phrase rule is best
+  at, so the shipped router takes them from the rules and everything
+  else from the model.

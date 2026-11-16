@@ -14,7 +14,15 @@ data/raw/*
 data/cache/*
 data/labels/board_crops/*
 models/
+# config.yaml selects this one, so a clone without it would silently
+# fall back to CLIP. 6 MB.
+!models/board_router_mobilenetv3.pt
 evaluation/results/*
+# ...but the report tables are the deliverable of Phase 8, and they are
+# text measured in kilobytes. The brief asks for them to live here.
+!evaluation/results/*.txt
+!evaluation/results/*.json
+!evaluation/results/*.md
 !**/.gitkeep
 
 # os / editor

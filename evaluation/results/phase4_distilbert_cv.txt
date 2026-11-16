@@ -1,0 +1,192 @@
+WARNING reducing to 3 fold(s): rarest class has 3 example(s)
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased "HTTP/1.1 200 OK"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased/tree/main?recursive=true&expand=false "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights:  30%|###       | 30/100 [00:00<00:00, 276.41it/s]Loading weights: 100%|##########| 100/100 [00:00<00:00, 670.79it/s]
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.bias    | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+vocab_transform.weight  | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.weight       | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.bias         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+INFO    fold 1 of 3 done
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased "HTTP/1.1 200 OK"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased/tree/main?recursive=true&expand=false "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights:  18%|#8        | 18/100 [00:00<00:00, 178.21it/s]Loading weights:  36%|###6      | 36/100 [00:00<00:00, 158.83it/s]Loading weights: 100%|##########| 100/100 [00:00<00:00, 440.81it/s]
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.bias    | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+vocab_transform.weight  | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.weight       | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.bias         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+INFO    fold 2 of 3 done
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased "HTTP/1.1 200 OK"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased/tree/main?recursive=true&expand=false "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased "HTTP/1.1 307 Temporary Redirect"
+INFO    HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights:  23%|##3       | 23/100 [00:00<00:00, 213.54it/s]Loading weights: 100%|##########| 100/100 [00:00<00:00, 617.89it/s]
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_transform.bias    | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+vocab_transform.weight  | UNEXPECTED | 
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.weight       | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.bias         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+INFO    fold 3 of 3 done
+
+TRANSCRIPT ROUTER v2 (DistilBERT), 3-fold CV over 146 hand-labelled sentence(s), +0 weak: accuracy 68.5%  macro-F1 0.462  (n=146, all)
+
+  class             prec  recall      f1     n
+  definition        0.62    0.50    0.56    10
+  derivation        0.82    0.76    0.79    74
+  exam_hint         0.00    0.00    0.00     3
+  example           0.55    0.55    0.55    11
+  explanation       0.57    0.78    0.66    41
+  off_topic         0.50    0.14    0.22     7
+
+rows = truth, columns = predicted
+             definitio derivatio exam_hint   example explanati off_topic
+definition           5         2         0         1         2         0
+derivation           2        56         0         2        14         0
+exam_hint            0         1         0         0         1         1
+example              0         1         0         6         4         0
+explanation          1         6         0         2        32         0
+off_topic            0         2         1         0         3         1
+
+  46 error(s):
+    #0 @Nones        truth=off_topic    predicted=explanation 
+        Hello everyone.
+    #1 @Nones        truth=off_topic    predicted=exam_hint   
+        This is here, your physics master teacher at vedantu, and today we are
+    #2 @Nones        truth=exam_hint    predicted=off_topic   
+        So just before your examination, or while you are preparing for this c
+    #5 @Nones        truth=explanation  predicted=derivation  
+        Yes, real images can be obtained on a screen, like the one shown over 
+    #7 @Nones        truth=definition   predicted=explanation 
+        And a virtual image is formed when the rays appear to diverge from a p
+    #13 @Nones       truth=exam_hint    predicted=explanation 
+        And remember, these laws are not just valid for plane mirrors, but als
+    #17 @Nones       truth=exam_hint    predicted=derivation  
+        Also remember that the image formed by a plane mirror is virtual.
+    #22 @Nones       truth=definition   predicted=derivation  
+        Now that certain angle is called as the angle of deviation, which is t
+    #36 @Nones       truth=explanation  predicted=definition  
+        But in case of a convex mirror, these parallel rays appear to diverge 
+    #68 @Nones       truth=example      predicted=explanation 
+        This is the concept behind the transmission of light in optical fibers
+    #76 @Nones       truth=example      predicted=derivation  
+        So if you are an observer outside the pool, you will find that the app
+    #77 @Nones       truth=example      predicted=explanation 
+        But if you are an observer inside the denser medium and you look outsi
+    #86 @Nones       truth=explanation  predicted=derivation  
+        Just like you had rules for locating the nature and the location of th
+    #87 @Nones       truth=explanation  predicted=derivation  
+        The first rule says that when you have rays which are parallel to the 
+    #101 @Nones      truth=explanation  predicted=derivation  
+        Now, when you have more than one lenses combined together and both the
+    #102 @Nones      truth=derivation   predicted=explanation 
+        And the power of the effective lens is just the simple addition of the
+    #105 @Nones      truth=derivation   predicted=explanation 
+        Now what happens is the refraction happens two times and the reflectio
+    #106 @Nones      truth=derivation   predicted=explanation 
+        Now all of these three can be combined together into one single mirror
+    #109 @Nones      truth=derivation   predicted=explanation 
+        Now we all know the formula for converting power into focal length, an
+    #111 @Nones      truth=off_topic    predicted=explanation 
+        And if you want to know more about me, do not forget you can also foll
+    #112 @Nones      truth=off_topic    predicted=derivation  
+        Handle that stress underscore with atum.
+    #0 @Nones        truth=off_topic    predicted=derivation  
+        Welcome to.
+    #3 @Nones        truth=explanation  predicted=derivation  
+        They each raised to some exponent and then does divide about another f
+    #27 @Nones       truth=derivation   predicted=explanation 
+        So that means we have to use a product rule.
+    #64 @Nones       truth=derivation   predicted=explanation 
+        We have one of those, all right.
+    #84 @Nones       truth=derivation   predicted=explanation 
+        And so, to begin with, I find this here I'll just circle that part wit
+    #85 @Nones       truth=derivation   predicted=example     
+        Let's see here: 2x cubed minus x squared.
+    #113 @Nones      truth=derivation   predicted=explanation 
+        So what do I have left?
+    #126 @Nones      truth=derivation   predicted=explanation 
+        That simplifies a little bit.
+    #134 @Nones      truth=derivation   predicted=explanation 
+        But that is the derivative of our initial function.
+    #141 @Nones      truth=off_topic    predicted=explanation 
+        Alright, so give it a try and see if you come up with the same answer.
+    #13 @Nones       truth=definition   predicted=derivation  
+        And so anything divided by 0, including 0 divided by 0, this is undefi
+    #16 @Nones       truth=derivation   predicted=explanation 
+        Now this and this are equivalent, both of these are going to be equal 
+    #19 @Nones       truth=explanation  predicted=example     
+        So let me graph it.
+    #22 @Nones       truth=explanation  predicted=derivation  
+        This over here would be x is equal to negative 1.
+    #26 @Nones       truth=derivation   predicted=explanation 
+        So it's essentially for any x other than 1 f of x is going to be equal
+    #29 @Nones       truth=derivation   predicted=definition  
+        At 1 f of x is undefined.
+    #36 @Nones       truth=example      predicted=explanation 
+        And so once again, if someone were to ask you what is f of 1, you go, 
+    #37 @Nones       truth=derivation   predicted=definition  
+        It is undefined.
+    #47 @Nones       truth=definition   predicted=example     
+        So you could say, and we'll get more and more familiar with this idea 
+    #52 @Nones       truth=example      predicted=explanation 
+        Let me do another example where we're dealing with a curve, just so th
+    #73 @Nones       truth=explanation  predicted=example     
+        When x is equal to 2, so let's say that, and I'm not doing them on the
+    #91 @Nones       truth=derivation   predicted=explanation 
+        What is the limit as x approaches 2 of g of x.
+    #93 @Nones       truth=definition   predicted=explanation 
+        It's saying as x gets closer and closer to 2, as you get closer and cl
+    #96 @Nones       truth=derivation   predicted=explanation 
+        Or if you were to go from the positive direction.
+    #105 @Nones      truth=derivation   predicted=example     
+        So let's try 1.94, for x is equal to 1.9, you would use this top claus

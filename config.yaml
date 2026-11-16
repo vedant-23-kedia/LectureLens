@@ -134,7 +134,13 @@ board_regions:
 
 # ------------------------------------------------------------------- routers
 board_router:
-  version: clip_zero_shot          # clip_zero_shot | mobilenet_v3
+  # mobilenet_v3 after the cross-validated comparison on 242 hand-labelled
+  # crops: 72.3% +/- 1.5 against CLIP's 70.3% +/- 5.0. The accuracy gap is
+  # small and is not the reason to switch. CLIP's F1 on handwriting is 0.0 -
+  # it never predicts that class at all, so TrOCR was never reached on any
+  # lecture - where the student scores 54.7. It is also three times steadier
+  # across folds. See evaluation/results/board_router_cv.txt.
+  version: mobilenet_v3            # clip_zero_shot | mobilenet_v3
   clip_model: openai/clip-vit-base-patch32
   labels: [printed, handwriting, equation, diagram]
   prompts:
