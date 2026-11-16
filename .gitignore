@@ -35,3 +35,7 @@ CLAUDE.md
 
 # Labelling bundle for a teammate (rebuild with scripts/make_labeling_bundle.py)
 labeling_bundle.zip
+
+# Local safety copies made before a label merge
+*.before_merge
+*.before_gpu.json

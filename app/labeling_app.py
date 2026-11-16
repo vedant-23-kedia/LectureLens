@@ -351,9 +351,16 @@ def frame_tab() -> None:
     comes from - a frame's dominant class says nothing about the formula table
     in its corner.
     """
-    st.subheader("Board frames (whole-frame labels)")
-    st.caption("Superseded by **Board regions** - the router classifies "
-               "regions now. Here for the labels already collected.")
+    st.subheader("Board frames (whole-frame labels) — read only")
+    st.info(
+        "**Nothing to do here.** This tab shows whole-frame labels collected "
+        "before the router moved to regions. It has no labelling controls on "
+        "purpose: a frame's single label says nothing about the formula table "
+        "in its corner, and **no model reads these labels** — the board router "
+        "trains on `board_regions.csv` and `board_regions_gold.json`, which "
+        "come from the **Board regions** tab.\n\n"
+        "Labelling here would produce data nothing consumes."
+    )
 
     lectures = sorted(
         p.name for p in cache_root().iterdir()

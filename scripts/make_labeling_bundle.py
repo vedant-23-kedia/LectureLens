@@ -167,13 +167,38 @@ def build(out: Path, cache_root: Path, labels_root: Path) -> Path:
     return out
 
 
+def crop_key(path: str) -> tuple[str, str]:
+    """(lecture, crop file) - the identity of a crop on any machine.
+
+    The full path is not that identity. The bundle rewrites paths to be
+    relative, so a teammate's labels come back saying
+    `cache/<lecture>/regions/board_000_r00.png` while ours say
+    `C:\\...\\data\\cache\\<lecture>\\regions\\board_000_r00.png`. Keying on
+    the string made every returned label look new: the first real merge would
+    have doubled the file with several hundred entries whose paths resolve
+    nowhere.
+
+    The bare file name is not the identity either - `board_000_r00.png` exists
+    in every lecture - so the lecture has to be part of the key.
+    """
+    parts = Path(str(path).replace(chr(92), "/")).parts
+    if len(parts) >= 3 and parts[-2] == "regions":
+        return parts[-3], parts[-1]
+    return "?", parts[-1] if parts else str(path)
+
+
 def merge(incoming: Path, labels_root: Path) -> None:
     """Fold a teammate's labels into ours.
 
-    Theirs wins on a crop both of us labelled, because the only reason to run
+    Theirs wins on a crop both of us labelled, because the usual reason to run
     this is that they did work we do not have. Every disagreement is printed:
     two people reading the same crop differently is worth seeing, since it is
-    the honest measure of how clear the label definitions are.
+    the honest measure of how clear the label definitions are - the first real
+    use of this found 50% disagreement and a kappa of 0.39, which said more
+    about the label definitions than about either labeller.
+
+    Our own path is kept for a crop we both labelled, so the file stays usable
+    on this machine whoever's label wins.
     """
     if incoming.is_dir():
         files = {p.name: p.read_bytes() for p in incoming.iterdir()}
@@ -189,25 +214,28 @@ def merge(incoming: Path, labels_root: Path) -> None:
         ours = (json.loads(target.read_text(encoding="utf-8"))
                 if target.exists() else {"labels": []})
         theirs = json.loads(files[name].decode("utf-8"))
-        by_path = {e["path"]: e for e in ours["labels"]}
+        by_crop = {crop_key(e["path"]): e for e in ours["labels"]}
 
         added = changed = 0
         for entry in theirs["labels"]:
-            existing = by_path.get(entry["path"])
+            key = crop_key(entry["path"])
+            existing = by_crop.get(key)
             if existing is None:
                 added += 1
-            elif existing["label"] != entry["label"]:
-                print(f"  disagreement on {Path(entry['path']).name}: "
-                      f"ours={existing['label']} theirs={entry['label']} "
-                      f"(taking theirs)")
-                changed += 1
-            else:
+                by_crop[key] = entry
                 continue
-            by_path[entry["path"]] = entry
+            if existing["label"] == entry["label"]:
+                continue
+            print(f"  disagreement on {key[0]}/{key[1]}: "
+                  f"ours={existing['label']} theirs={entry['label']} "
+                  f"(taking theirs)")
+            changed += 1
+            # Their label, our path: the entry has to stay openable here.
+            by_crop[key] = {**existing, "label": entry["label"]}
 
         if target.exists():
             shutil.copy2(target, target.with_suffix(".json.before_merge"))
-        merged = {"labels": sorted(by_path.values(),
+        merged = {"labels": sorted(by_crop.values(),
                                    key=lambda e: (e.get("video_id", ""),
                                                   e.get("board", 0),
                                                   e.get("order", 0)))}

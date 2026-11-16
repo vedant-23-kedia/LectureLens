@@ -140,3 +140,81 @@ def test_the_built_bundle_has_no_absolute_paths_to_images_it_ships():
     for path in paths:
         assert path.startswith("cache/"), path
         assert ":" not in path and chr(92) not in path, path
+
+
+# ------------------------------------------- merging a teammate's labels
+
+def test_a_returned_label_matches_our_copy_of_the_same_crop():
+    """The bug the first real merge would have hit.
+
+    The bundle rewrites paths to be relative, so a teammate's labels come
+    back saying `cache/<lecture>/regions/x.png` while ours say the full local
+    path. Keying on the string made all 295 returned labels look new - the
+    merge would have doubled the gold file with entries whose paths resolve
+    nowhere on this machine.
+    """
+    from scripts.make_labeling_bundle import crop_key
+
+    theirs = "cache/DHG61XPuWyk/regions/board_000_r00.png"
+    ours = (chr(92).join(["C:", "Users", "vedan", "NLP project", "data",
+                          "cache", "DHG61XPuWyk", "regions",
+                          "board_000_r00.png"]))
+    assert crop_key(theirs) == crop_key(ours)
+
+
+def test_the_same_file_name_in_two_lectures_is_two_crops():
+    """board_000_r00.png exists in every lecture, so the bare name is not an
+    identity - keying on it would merge one lecture's label onto another's."""
+    from scripts.make_labeling_bundle import crop_key
+
+    assert crop_key("cache/lectureA/regions/board_000_r00.png") != \
+        crop_key("cache/lectureB/regions/board_000_r00.png")
+
+
+def test_merging_keeps_our_path_when_taking_their_label(tmp_path):
+    """Their judgement, our path: the entry must stay openable here."""
+    import json
+
+    from scripts.make_labeling_bundle import merge
+
+    labels = tmp_path / "labels"
+    labels.mkdir()
+    local = str(tmp_path / "cache" / "vid" / "regions" / "r.png")
+    (labels / "board_regions_gold.json").write_text(json.dumps({"labels": [
+        {"path": local, "video_id": "vid", "board": 0, "order": 0,
+         "label": "equation", "teacher_label": "equation"}]}), encoding="utf-8")
+
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    (incoming / "board_regions_gold.json").write_text(json.dumps({"labels": [
+        {"path": "cache/vid/regions/r.png", "video_id": "vid", "board": 0,
+         "order": 0, "label": "handwriting"}]}), encoding="utf-8")
+
+    merge(incoming, labels)
+
+    after = json.loads(
+        (labels / "board_regions_gold.json").read_text(encoding="utf-8"))
+    assert len(after["labels"]) == 1, "the same crop must not appear twice"
+    assert after["labels"][0]["label"] == "handwriting"      # theirs wins
+    assert after["labels"][0]["path"] == local               # our path kept
+
+
+def test_merging_adds_a_crop_we_never_labelled(tmp_path):
+    import json
+
+    from scripts.make_labeling_bundle import merge
+
+    labels = tmp_path / "labels"
+    labels.mkdir()
+    (labels / "board_regions_gold.json").write_text(
+        json.dumps({"labels": []}), encoding="utf-8")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    (incoming / "board_regions_gold.json").write_text(json.dumps({"labels": [
+        {"path": "cache/vid/regions/new.png", "video_id": "vid", "board": 1,
+         "order": 0, "label": "diagram"}]}), encoding="utf-8")
+
+    merge(incoming, labels)
+    after = json.loads(
+        (labels / "board_regions_gold.json").read_text(encoding="utf-8"))
+    assert [e["label"] for e in after["labels"]] == ["diagram"]
