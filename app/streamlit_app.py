@@ -3,7 +3,7 @@
     streamlit run app/streamlit_app.py
 
 Paste a YouTube URL or upload a lecture, watch the stages run, then read the
-notes, the board, the quiz, the concept map and the chapters.
+notes, the board and the chapters.
 
 The decisions live in lecturelens/app_support.py so they can be tested; this
 file is the UI and little else. The pipeline is long the first time and
@@ -29,7 +29,6 @@ from lecturelens.app_support import (                             # noqa: E402
     missing_message,
     plan_stages,
     processed_lectures,
-    quiz_score,
     run_stages,
 )
 from lecturelens.cache import Cache, video_id_for                  # noqa: E402
@@ -211,63 +210,6 @@ def tab_board(cache_dir, video_id):
                     st.text(f"[{region['used_label']}] {content[:400]}")
 
 
-def tab_quiz(cache_dir, video_id):
-    quiz = load_artefact(cache_dir, "quiz")
-    if not quiz or not quiz.get("questions"):
-        st.info(missing_message("Quiz", video_id))
-        return
-
-    questions = quiz["questions"]
-    st.caption(
-        f"{len(questions)} questions · "
-        + ", ".join(f"{k}: {v}" for k, v in quiz["stats"].get("by_bloom", {}).items())
-    )
-
-    answers: dict[int, str] = {}
-    with st.form("quiz"):
-        for index, question in enumerate(questions):
-            st.markdown(f"**{index + 1}. {question['question']}**")
-            st.caption(f"Bloom's level: {question['bloom']} · "
-                       f"{format_timestamp(question['timestamp'])}")
-            answers[index] = st.radio(
-                "Choose one", question["options"], key=f"q{index}",
-                index=None, label_visibility="collapsed",
-            )
-        submitted = st.form_submit_button("Check my answers", type="primary")
-
-    if submitted:
-        score = quiz_score(questions, answers)
-        st.metric("Score", f"{score['correct']}/{score['total']}",
-                  f"{score['percent']}%")
-        for index, question in enumerate(questions):
-            chosen = answers.get(index)
-            if chosen == question["answer"]:
-                st.success(f"{index + 1}. {question['answer']}", icon="✅")
-            else:
-                st.error(
-                    f"{index + 1}. answer: **{question['answer']}**"
-                    + (f" (you chose {chosen})" if chosen else " (unanswered)"),
-                    icon="❌",
-                )
-
-
-def tab_concept_map(cache_dir, video_id):
-    html = Path(cache_dir) / "concept_map.html"
-    graph = load_artefact(cache_dir, "concept_map")
-    if not html.exists() and not graph:
-        st.info(missing_message("Concept map", video_id))
-        return
-
-    if graph:
-        stats = graph.get("stats", {})
-        st.caption(f"{stats.get('nodes', 0)} concepts, "
-                   f"{stats.get('relations_kept', 0)} relations "
-                   f"(of {stats.get('relations_found', 0)} found).")
-    if html.exists():
-        st.components.v1.html(html.read_text(encoding="utf-8"), height=780,
-                              scrolling=True)
-
-
 def tab_chapters(cache_dir, video_id):
     segment = load_artefact(cache_dir, "segment")
     if not segment:
@@ -285,8 +227,7 @@ def show(config, video_id: str):
         st.caption(metadata["channel"])
 
     tabs = st.tabs(list(TAB_ARTEFACTS))
-    for tab, render in zip(tabs, (tab_notes, tab_board, tab_quiz,
-                                  tab_concept_map, tab_chapters)):
+    for tab, render in zip(tabs, (tab_notes, tab_board, tab_chapters)):
         with tab:
             render(cache_dir, video_id)
 

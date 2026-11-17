@@ -15,7 +15,7 @@ from typing import Any, Iterable
 
 # Modalities an ExpertOutput may carry. The board router emits one of the four
 # visual ones; the speech branch emits "speech"; "text" covers derived products
-# such as notes or quiz items.
+# such as the notes.
 MODALITIES = (
     "speech",
     "printed",

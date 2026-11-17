@@ -28,8 +28,6 @@ log = logging.getLogger(__name__)
 TAB_ARTEFACTS = {
     "Notes": "notes",
     "Board": "ocr_correct",
-    "Quiz": "quiz",
-    "Concept map": "concept_map",
     "Chapters": "segment",
 }
 
@@ -76,7 +74,7 @@ def processed_lectures(cache_root: Path) -> list[dict]:
             "title": title,
             "stages": stages,
             "has_notes": "notes" in stages,
-            "complete": {"notes", "quiz", "concept_map"} <= stages,
+            "complete": "notes" in stages,
         })
     found.sort(key=lambda row: (not row["complete"], not row["has_notes"],
                                 row["title"].lower()))
@@ -170,18 +168,3 @@ def chapter_rows(segment: dict, notes: dict | None, video_id: str | None) -> lis
                      if video_id else ""),
         })
     return rows
-
-
-def quiz_score(questions: list[dict], answers: dict[int, str]) -> dict:
-    """Mark an attempt. Unanswered questions count as wrong, not as skipped."""
-    correct = sum(
-        1 for i, question in enumerate(questions)
-        if answers.get(i) == question["answer"]
-    )
-    total = len(questions)
-    return {
-        "correct": correct,
-        "total": total,
-        "answered": sum(1 for i in range(total) if answers.get(i)),
-        "percent": round(100 * correct / total, 1) if total else 0.0,
-    }

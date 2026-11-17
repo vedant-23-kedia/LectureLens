@@ -5,7 +5,7 @@
 Capture lives in `lecturelens/ingestion/live.py`; this is the part that joins
 it to the pipeline. Every refresh it writes the accumulated transcript and
 board frames into the cache and re-runs the stages from `clean` onward, so the
-notes, quiz and concept map come from the same components the offline pipeline
+notes come from the same components the offline pipeline
 uses - there is no second, simpler implementation for live.
 
 Two details matter and are easy to get wrong:

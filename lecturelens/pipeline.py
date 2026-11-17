@@ -24,8 +24,6 @@ from lecturelens.stages import audio as audio_stages
 from lecturelens.stages import discourse as discourse_stages
 from lecturelens.stages import export as export_stages
 from lecturelens.stages import notes as notes_stages
-from lecturelens.stages import concept_map as concept_map_stages
-from lecturelens.stages import quiz as quiz_stages
 from lecturelens.stages import fusion as fusion_stages
 from lecturelens.stages import ocr as ocr_stages
 from lecturelens.stages import vision as vision_stages
@@ -90,11 +88,7 @@ STAGES: list[Stage] = [
           run=fusion_stages.stage_fuse),
     Stage("notes", 6, "Summarise each section from transcript plus board content",
           run=notes_stages.stage_notes),
-    Stage("quiz", 6, "Generate MCQs across Bloom's levels with embedding distractors",
-          run=quiz_stages.stage_quiz),
-    Stage("concept_map", 6, "Extract concepts and relations into a graph",
-          run=concept_map_stages.stage_concept_map),
-    Stage("export", 6, "Write notes.md, notes.pdf, quiz.json, concept_map.html",
+    Stage("export", 6, "Write notes.md and notes.pdf",
           run=export_stages.stage_export),
 ]
 
@@ -105,8 +99,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m lecturelens.pipeline",
         description=(
-            "LectureLens: turn a lecture video into sectioned notes, a quiz and "
-            "a concept map, using both the spoken audio and the board content."
+            "LectureLens: turn a lecture video into sectioned study notes, "
+            "using both the spoken audio and the board content."
         ),
         epilog="Run with --status to see which stages are built.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -128,7 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--output",
         default=None,
         metavar="DIR",
-        help="where to write notes/quiz/concept map (default: the video's cache dir)",
+        help="where to write the notes (default: the video's cache dir)",
     )
     parser.add_argument(
         "--stages",

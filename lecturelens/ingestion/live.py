@@ -23,7 +23,7 @@ What it does with it, every ``chunk_seconds``:
 Then every ``update_every_seconds`` it writes the accumulated transcript and
 keyframes into the cache in the same shape the offline stages produce, and the
 caller re-runs the stages from ``clean`` onward. Nothing downstream knows it is
-live: the notes, quiz and concept map come out of the same components, and the
+live: the notes come out of the same components, and the
 Streamlit app opens the result like any other lecture, because it is just
 another cache directory.
 

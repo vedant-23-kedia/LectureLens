@@ -48,8 +48,7 @@ def test_stages_are_in_phase_order():
 
 def test_from_stage_drops_earlier_stages():
     selected = pipeline.select_stages(parse("x.mp4", "--from-stage", "align"))
-    assert [s.name for s in selected] == ["align", "fuse", "notes", "quiz",
-                                          "concept_map", "export"]
+    assert [s.name for s in selected] == ["align", "fuse", "notes", "export"]
 
 
 def test_stages_filter_keeps_pipeline_order():

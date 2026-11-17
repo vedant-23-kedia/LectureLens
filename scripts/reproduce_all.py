@@ -87,13 +87,6 @@ def steps(lectures: list[str]) -> list[Step]:
             or [labels / "reference_notes_<lecture>.json"],
             note="needs reference notes a person wrote",
         ),
-        Step(
-            "phase8_quiz", "Phase 8 - quiz ratings",
-            [PY, "scripts/eval_quizzes.py"],
-            needs=list(labels.glob("quiz_ratings_*.json"))[:1]
-            or [labels / "quiz_ratings_<lecture>.json"],
-            note="needs quiz questions rated 1-5 by a person",
-        ),
     ]
 
 

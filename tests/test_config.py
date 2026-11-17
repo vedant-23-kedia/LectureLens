@@ -26,8 +26,6 @@ def test_config_loads_and_has_every_phase_section(cfg):
         "ocr_correction",
         "fusion",
         "notes",
-        "quiz",
-        "concept_map",
         "llm",
         "evaluation",
     ]:

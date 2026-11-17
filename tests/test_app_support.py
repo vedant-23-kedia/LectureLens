@@ -20,7 +20,6 @@ from lecturelens.app_support import (
     missing_message,
     plan_stages,
     processed_lectures,
-    quiz_score,
     run_stages,
 )
 
@@ -166,24 +165,3 @@ def test_chapters_fall_back_to_a_number():
         {"sections": [{"index": 2, "start": 0.0, "sentences": []}]}, None, None)
     assert rows[0]["Section"] == "Section 3"
     assert rows[0]["Link"] == ""
-
-
-# --------------------------------------------------------------- the quiz
-
-def test_scoring_counts_correct_answers():
-    questions = [{"answer": "a"}, {"answer": "b"}]
-    score = quiz_score(questions, {0: "a", 1: "b"})
-    assert score["correct"] == 2 and score["percent"] == 100.0
-
-
-def test_an_unanswered_question_is_wrong_not_skipped():
-    """Otherwise answering one question correctly scores 100%."""
-    score = quiz_score([{"answer": "a"}, {"answer": "b"}], {0: "a"})
-    assert score["correct"] == 1
-    assert score["total"] == 2
-    assert score["answered"] == 1
-    assert score["percent"] == 50.0
-
-
-def test_scoring_an_empty_quiz_does_not_divide_by_zero():
-    assert quiz_score([], {})["percent"] == 0.0

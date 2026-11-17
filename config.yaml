@@ -275,23 +275,14 @@ notes:
   keybert_model: sentence-transformers/all-MiniLM-L6-v2
   keywords_per_section: 6
 
-quiz:
-  generator: llm                   # t5 | llm
-  t5_model: valhalla/t5-base-qg-hl
-  questions_per_section: 2
-  bloom_levels: [remember, understand, apply]
-  num_distractors: 3
-  distractor_model: sentence-transformers/all-MiniLM-L6-v2
-  distractor_similarity_range: [0.4, 0.8]
-
-concept_map:
-  relation_extraction: llm         # spacy | llm
-  max_nodes: 60
-  layout: force
-
 llm:
   provider: groq                   # groq | gemini | none
-  model: llama-3.3-70b-versatile
+  # Groq retired llama-3.3-70b-versatile; this key's account lists
+  # openai/gpt-oss-120b, openai/gpt-oss-20b and qwen/qwen3.8-27b.
+  # 120b is the most capable and was also the fastest of the three on
+  # a note-sized prompt. qwen is the multilingual one, worth switching
+  # to when Phase B starts translating Hindi lectures.
+  model: openai/gpt-oss-120b
   temperature: 0.2
   max_tokens: 2048
   timeout_seconds: 60

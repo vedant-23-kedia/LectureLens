@@ -97,7 +97,7 @@ class Sentence:
 
 @dataclass
 class Section:
-    """One topic segment of the lecture: the unit notes and quizzes are built on."""
+    """One topic segment of the lecture: the unit the notes are built on."""
 
     index: int
     start: float

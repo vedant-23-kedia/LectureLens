@@ -2,7 +2,7 @@
 
 An equation read as plain text loses its structure: "1/f = (mu-1)(1/R1 - 1/R2)"
 flattened into a line of characters is nearly useless in notes, and useless for
-generating a quiz question about it. pix2tex outputs LaTeX, so the fraction,
+writing it into the notes. pix2tex outputs LaTeX, so the fraction,
 the subscripts and the grouping survive into the notes and the PDF.
 
 pix2tex has no confidence output, so one is derived from the structure of what
