@@ -194,6 +194,7 @@ def _experts(ctx) -> dict:
             min_confidence=config.get("ocr.printed.min_confidence", 0.5),
             device=where("printed"),
             enable_mkldnn=config.get("ocr.printed.enable_mkldnn", False),
+            also_try=tuple(config.get("ocr.printed.also_try", ()) or ()),
         ),
         "handwriting": lambda: HandwritingExpert.from_config(
             config, device=where("handwriting")),

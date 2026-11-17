@@ -204,6 +204,15 @@ ocr:
   retry_experts: [printed]
   printed:
     lang: en
+    # Scripts to try when the configured one reads a region badly. Indian
+    # lecture decks mix English and Hindi on one slide often enough that the
+    # right unit is the region, not the lecture. Each entry costs a second
+    # recogniser pass over regions, and a second model in memory, so keep the
+    # list to scripts a lecture might actually contain.
+    #
+    # PaddleOCR covers Devanagari (hi, mr, ne, sa); handwritten Hindi has no
+    # model at all, so this helps printed slides and not a Hindi blackboard.
+    also_try: [hi]
     # Must stay false: paddlepaddle's oneDNN path crashes in its PIR executor
     # on CPU and silently yields zero text lines. See experts/ocr_printed.py.
     enable_mkldnn: false
