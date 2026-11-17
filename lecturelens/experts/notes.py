@@ -291,6 +291,90 @@ def summarise_llm(text: str, board: str, config) -> str:
     return strip_preamble(out)
 
 
+INTEGRATED_SYSTEM = (
+    "You write revision notes from a lecture, the way a good student writes "
+    "them up afterwards.\n\n"
+    "You are given two records of the same moment: what the lecturer said, "
+    "and what was written on the board or slide. They describe one lesson, "
+    "not two, and your notes must read as one piece of writing.\n\n"
+    "Rules:\n"
+    "- Write the notes as continuous prose, with short paragraphs. Use a "
+    "bullet list only where the lecture itself was a list.\n"
+    "- Put the board's formulas, definitions and figures into the sentences "
+    "where they belong. A formula belongs next to the idea it expresses.\n"
+    "- Never mention the recording. Do not write 'the lecturer said', 'on the "
+    "board', 'the slide shows', 'in this section' or 'the video explains'. "
+    "Write the subject, not the lesson.\n"
+    "- Prefer the board's spelling for names, symbols and formulas: it was "
+    "written deliberately, while the transcript is speech and the board text "
+    "is OCR, so each corrects the other.\n"
+    "- Use only what you are given. Do not add facts, examples or formulas "
+    "from your own knowledge, however well you know the topic.\n"
+    "- Leave out greetings, subscribe requests and anything about the channel.\n"
+    "- Keep mathematics inline in LaTeX, as $...$.\n"
+    "- Write 80 to 200 words unless there is genuinely less to say."
+)
+
+
+def integrated_prompt(spoken: str, board: str, equations: list[str] | None = None,
+                      hints: list[str] | None = None) -> str:
+    """Both records of one moment, labelled, for notes that merge them.
+
+    The two are kept apart in the prompt and asked to be merged in the answer.
+    Concatenating them first reads as one noisy source and loses the thing
+    that makes the merge possible: knowing which text was spoken aloud and
+    which was written down deliberately.
+    """
+    parts = [f"What the lecturer said:\n{spoken.strip()}"]
+
+    if board and board.strip():
+        parts.append(
+            "What was written on the board or slide (read by OCR, so expect "
+            f"recognition errors):\n{board.strip()}"
+        )
+    if equations:
+        parts.append("Formulas written during this part:\n"
+                     + "\n".join(f"- {e}" for e in equations if str(e).strip()))
+    if hints:
+        parts.append(
+            "The lecturer flagged these as exam-relevant. Keep what they say, "
+            "in your own sentences:\n" + "\n".join(f"- {h}" for h in hints))
+
+    parts.append(
+        "Write the revision notes for this part of the lecture now. One piece "
+        "of prose, no headings, no mention of the recording."
+    )
+    return "\n\n".join(parts)
+
+
+def summarise_integrated(spoken: str, board: str, config,
+                         equations: list[str] | None = None,
+                         hints: list[str] | None = None) -> str:
+    """Notes that merge speech and board into one narrative.
+
+    This is what separates the notes from a transcript summary with an
+    appendix. The earlier design summarised the speech and listed the board
+    underneath, which reads as a machine report - "What was explained" and
+    then "What was on the board", with the two never meeting.
+
+    Only the LLM can do this. TextRank selects existing sentences and cannot
+    merge two sources into new prose; BART rewrites one text and has no way to
+    take notation from a second. So this returns "" without a provider, and
+    the caller falls back to a single-modality summariser and says which one
+    actually ran.
+    """
+    if config is None:
+        return ""
+
+    from lecturelens.llm_client import complete
+
+    out = complete(
+        integrated_prompt(spoken, board, equations, hints),
+        system=INTEGRATED_SYSTEM, config=config,
+    )
+    return strip_preamble(out) if out else ""
+
+
 _PREAMBLE = re.compile(
     r"^\s*(here(?:'s| is)[^\n:]{0,60}:|summary:|in this section,?)\s*",
     re.IGNORECASE,
@@ -366,36 +450,75 @@ class NotesExpert(Expert):
             elif label == "diagram":
                 diagrams.append(item)
             elif label in _TEXT_LABELS and isinstance(content, str) and content.strip():
-                cleaned = strip_attribution(content)
+                # Strip the furniture from the content itself, not only from
+                # the decision about whether to keep it - otherwise a block
+                # that survives because of its real lines still carries the
+                # watermark into the notes.
+                cleaned = self.strip_boilerplate(strip_attribution(content))
                 if cleaned and self.is_readable(cleaned):
                     text.append({**item, "content": cleaned})
         return text, equations, diagrams
+
+    def strip_boilerplate(self, content: str) -> str:
+        """Drop the lecture's recurring furniture, line by line.
+
+        `find_boilerplate` works per line, because a line is the unit a
+        watermark occupies. But one board region is usually several lines at
+        once:
+
+            The Making of a Global World
+            GB
+            GRADEBOOSTER
+            1. The Premodern World
+
+        Testing that whole block against a set of single lines never matched,
+        so the watermark survived into the notes and appeared three times on
+        the first page of a real lecture. Filtering line by line drops the
+        furniture and keeps the two real lines around it.
+        """
+        kept = [
+            line for line in str(content).splitlines()
+            if normalise_board_line(line)
+            and normalise_board_line(line) not in self.boilerplate
+        ]
+        return "\n".join(kept).strip()
 
     def is_readable(self, content: str) -> bool:
         """Is this board text worth showing a reader?
 
         OCR on a slide recovers fragments as well as sentences - "C", "2 2 0
         0", a stray bullet glyph - and a watermark on every frame. Published
-        verbatim they fill the notes with noise that looks like content, so a
-        line has to carry at least a couple of real words and not be the
-        lecture's boilerplate.
+        verbatim they fill the notes with noise that looks like content, so
+        what survives the boilerplate filter has to carry at least a couple of
+        real words.
         """
-        normalised = normalise_board_line(content)
-        if normalised in self.boilerplate:
+        remaining = self.strip_boilerplate(content)
+        if not remaining:
             return False
-        if is_attribution(content):
+        if is_attribution(remaining):
             return False
-        return len(_WORDS.findall(content)) >= self.min_board_words
+        return len(_WORDS.findall(remaining)) >= self.min_board_words
 
     def board_text_blob(self, section: dict) -> str:
         text, _, _ = self.board_pieces(section)
         return " ".join(str(i["content"]).replace("\n", " ") for i in text).strip()
 
-    def summarise(self, text: str, board: str = "") -> tuple[str, str]:
+    def summarise(self, text: str, board: str = "",
+                  equations: list[str] | None = None,
+                  hints: list[str] | None = None) -> tuple[str, str]:
         """-> (summary, which summariser actually produced it)."""
         wanted = summary_length(text, self.sentences)
         if self.summariser == "bart":
             return summarise_bart(text, self.bart_model, self.device), "bart"
+        if self.summariser == "integrated":
+            out = summarise_integrated(text, board, self.config, equations, hints)
+            if out:
+                return out, "integrated"
+            # Falling back loses the merge - the whole point of this mode -
+            # so the name reported is the one that really ran, and the export
+            # keeps the board separate for these sections rather than
+            # pretending they were woven in.
+            return summarise_textrank(text, wanted), "textrank"
         if self.summariser == "llm":
             out = summarise_llm(text, board, self.config)
             if out:
@@ -416,9 +539,16 @@ class NotesExpert(Expert):
             str(i["content"]).replace("\n", " ") for i in text_items
         ).strip()
 
-        summary, used = self.summarise(spoken, board_blob)
-
         sentences = section.get("sentences", [])
+        hints = [
+            s["text"] for s in sentences
+            if s.get("exam_hint") and not s.get("ambiguous")
+        ]
+        summary, used = self.summarise(
+            spoken, board_blob,
+            equations=[str(e.get("content") or "") for e in equations],
+            hints=hints,
+        )
         notes = SectionNotes(
             index=section["index"],
             start=float(section["start"]),
@@ -440,16 +570,19 @@ class NotesExpert(Expert):
             # This list is a highlights feature: one wrong entry costs more
             # than a missing one, because a reader who finds junk in it stops
             # trusting the rest.
-            exam_hints=[
-                s["text"] for s in sentences
-                if s.get("exam_hint") and not s.get("ambiguous")
-            ],
+            exam_hints=hints,
             definitions=[s["text"] for s in sentences if s.get("label") == "definition"],
             references=section.get("references", []),
             meta={
                 "off_topic_dropped": sum(1 for s in sentences if s.get("off_topic")),
                 "board_items": len(section.get("board_items", [])),
                 "spoken_words": len(spoken.split()),
+                # Numbers in the summary that were not in the lecture.
+                # An abstractive summariser may choose its own words,
+                # but not its own dates: a fabricated figure in
+                # revision notes gets memorised.
+                "ungrounded_numbers": ungrounded_numbers(
+                    summary, f"{spoken} {board_blob}"),
             },
         )
         return ExpertOutput(
@@ -460,3 +593,50 @@ class NotesExpert(Expert):
             end=notes.end,
             meta={"summariser": used, "section": notes.index},
         )
+
+
+_NUMBER = re.compile(r"\d[\d,.\u2013\u2014-]*")
+
+
+def normalise_number(text: str) -> str:
+    """A comparable form of a written number.
+
+    "3,000" and "3000" are the same fact written twice, and a check that
+    cannot see that reports the summariser for inventing a date it copied
+    faithfully - which is exactly what happened the first time this was
+    tested by hand.
+    """
+    cleaned = str(text).replace(",", "").strip(".-\u2013\u2014")
+    return cleaned
+
+
+def ungrounded_numbers(summary: str, source: str) -> list[str]:
+    """Numbers in the summary that do not appear in what it was given.
+
+    A summariser that rewrites prose is free to choose its own words, and
+    paraphrase is not an error. A number is different: a date or a quantity
+    that was not in the lecture is a fabrication, and in revision notes it is
+    worse than vagueness because a student will memorise it.
+
+    This is a check on the LLM rather than a reason to trust it. It cannot
+    catch an invented claim expressed in words, only one carrying a figure -
+    which is the kind most likely to be remembered and repeated.
+    """
+    have = {normalise_number(m) for m in _NUMBER.findall(str(source))}
+    # Years also appear inside ranges like "1815-1914", so both the whole
+    # match and its parts count as present.
+    for match in _NUMBER.findall(str(source)):
+        for part in re.split(r"[\u2013\u2014-]", match):
+            if part:
+                have.add(normalise_number(part))
+
+    missing = []
+    for match in _NUMBER.findall(str(summary)):
+        value = normalise_number(match)
+        if not value or value in have:
+            continue
+        if any(normalise_number(p) in have
+               for p in re.split(r"[\u2013\u2014-]", match) if p):
+            continue
+        missing.append(match)
+    return missing

@@ -96,6 +96,11 @@ def stage_notes(ctx) -> dict:
         "definitions": sum(len(n["definitions"]) for n in written),
         "off_topic_dropped": sum(n["meta"]["off_topic_dropped"] for n in written),
         "empty_summaries": sum(1 for n in written if not n["summary"]),
+        # Figures asserted by the summariser that the lecture never
+        # gave it. Zero is the expected reading; anything else is a
+        # fabrication worth seeing rather than averaging away.
+        "ungrounded_numbers": sum(
+            len(n["meta"].get("ungrounded_numbers") or []) for n in written),
     }
     log.info(
         "notes: %d section(s) via %s; %d equation(s), %d diagram(s), "

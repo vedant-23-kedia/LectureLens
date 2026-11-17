@@ -26,6 +26,12 @@ import logging
 from pathlib import Path
 
 from lecturelens.schema import format_timestamp
+from lecturelens.vision.figures import (
+    figure_caption,
+    image_path,
+    relative_image_path,
+    select_figures,
+)
 
 log = logging.getLogger(__name__)
 
@@ -70,7 +76,8 @@ def diagram_caption(labels: list[str] | None, max_labels: int = 6,
     return caption or "Board diagram"
 
 
-def section_markdown(notes: dict, video_id: str | None, include_transcript: bool) -> str:
+def section_markdown(notes: dict, video_id: str | None, include_transcript: bool,
+                     base_dir: Path | None = None) -> str:
     """One section."""
     stamp = format_timestamp(notes["start"])
     heading = notes.get("title") or f"Section {notes['index'] + 1}"
@@ -81,8 +88,12 @@ def section_markdown(notes: dict, video_id: str | None, include_transcript: bool
 
     lines = [head, ""]
 
+    # The notes themselves, with no heading above them. When the summariser
+    # merged speech and board into one narrative there is nothing to separate,
+    # and "What was explained" sitting over a paragraph reads as a machine
+    # report rather than as notes.
     if notes.get("summary"):
-        lines += ["### What was explained", "", notes["summary"], ""]
+        lines += [notes["summary"], ""]
 
     if notes.get("key_terms"):
         lines += ["**Key terms:** " + ", ".join(
@@ -95,28 +106,38 @@ def section_markdown(notes: dict, video_id: str | None, include_transcript: bool
     board_text = notes.get("board_text") or []
     equations = notes.get("equations") or []
     diagrams = notes.get("diagrams") or []
-    if board_text or equations or diagrams:
-        lines += ["### What was on the board", ""]
+    # Board text is quoted underneath only when the summariser could not weave
+    # it into the prose. An integrated summary already contains it, and
+    # repeating it as a block quote recreates the split this format was
+    # rewritten to remove. Formulas and figures keep their place either way:
+    # a reader wants to see those set out, whoever wrote the surrounding
+    # sentences.
+    integrated = notes.get("summariser") == "integrated"
 
-    for item in board_text:
-        body = str(item["content"]).strip().replace("\n", "  \n")
-        mark = " _(uncertain reading)_" if item.get("uncertain") else ""
-        lines += [f"> {body}{mark}", ""]
+    if not integrated and board_text:
+        lines += ["### From the board", ""]
+        for item in board_text:
+            body = str(item["content"]).strip().replace("\n", "  \n")
+            mark = " _(uncertain reading)_" if item.get("uncertain") else ""
+            lines += [f"> {body}{mark}", ""]
 
     for item in equations:
         latex = _clean_latex(str(item["content"]))
         if latex:
             lines += ["$$", latex, "$$", ""]
 
-    for item in diagrams:
-        path = (item.get("content") or {}).get("image") if isinstance(
-            item.get("content"), dict) else item.get("path")
+    # Not every figure the router found: a lecturer leaves a diagram on screen
+    # while talking, so the same figure is captured on board after board and
+    # one section arrived with five near-identical crops of it.
+    for item in select_figures(diagrams):
+        path = image_path(item)
         if not path:
             continue
         labels = (item.get("content") or {}).get("labels") if isinstance(
             item.get("content"), dict) else None
-        caption = diagram_caption(labels)
-        lines += [f"![{caption}]({Path(path).as_posix()})", f"*{caption}*", ""]
+        caption = figure_caption(labels, notes.get("title") or "")
+        shown = relative_image_path(path, base_dir)
+        lines += [f"![{caption}]({shown})", f"*{caption}*", ""]
 
     if notes.get("exam_hints"):
         lines += ["### Exam hints", ""]
@@ -145,6 +166,7 @@ def build_markdown(
     video_id: str | None = None,
     metadata: dict | None = None,
     include_transcript: bool = True,
+    base_dir: Path | None = None,
 ) -> str:
     """The whole document, chapters first."""
     metadata = metadata or {}
@@ -176,7 +198,7 @@ def build_markdown(
 
     out += ["---", ""]
     for notes in sections:
-        out.append(section_markdown(notes, video_id, include_transcript))
+        out.append(section_markdown(notes, video_id, include_transcript, base_dir))
         out.append("---")
         out.append("")
     return "\n".join(out).rstrip() + "\n"

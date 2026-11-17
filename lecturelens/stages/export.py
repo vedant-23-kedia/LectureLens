@@ -55,6 +55,10 @@ def stage_export(ctx) -> dict:
     markdown = build_markdown(
         sections, title=title, video_id=video_id, metadata=metadata,
         include_transcript=ctx.config.get("export.include_transcript", True),
+        # Figures are written relative to where notes.md lands, so the file
+        # still resolves them once it is moved or shared - the normal fate of
+        # exported notes, and what an absolute D:\ path breaks.
+        base_dir=out_dir,
     )
     md_path = write_markdown(markdown, out_dir / "notes.md")
 

@@ -259,7 +259,10 @@ notes:
   # textrank | bart | llm. `llm` needs a provider key in .env; without one the
   # notes stage falls back to textrank and says so in its stats rather than
   # labelling a TextRank summary as an LLM one.
-  summarizer: textrank
+  # integrated: one narrative merging speech and board, via the LLM.
+  # textrank and bart stay available as single-modality baselines -
+  # neither can merge two sources, so neither can produce this.
+  summarizer: integrated   # textrank | bart | llm | integrated
   # A board reading this uncertain is shown hedged rather than asserted - the
   # reader can judge a hedged line but not one that was never offered.
   min_board_confidence: 0.35

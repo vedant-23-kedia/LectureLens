@@ -213,3 +213,65 @@ def test_an_empty_section_does_not_crash():
     notes = NotesExpert().process(section()).content
     assert notes["summary"] == ""
     assert notes["exam_hints"] == []
+
+
+# ------------------------------------------------- boilerplate, line by line
+
+def test_a_watermark_inside_a_multi_line_block_is_removed():
+    """The bug this fixes.
+
+    find_boilerplate works per line, because a line is the unit a watermark
+    occupies. A board region is usually several lines at once, so testing the
+    whole block against a set of single lines never matched - and "GB /
+    GRADEBOOSTER" reached the notes three times on the first page of a real
+    lecture.
+    """
+    from lecturelens.experts.notes import NotesExpert
+
+    expert = NotesExpert(boilerplate=frozenset({"gb", "gradebooster"}))
+    block = "The Making of a Global World\nGB\nGRADEBOOSTER\n1. The Premodern World"
+    assert expert.strip_boilerplate(block) == (
+        "The Making of a Global World\n1. The Premodern World")
+
+
+def test_the_real_lines_around_a_watermark_survive():
+    """Dropping the whole block to remove its watermark would cost the
+    content that made it worth keeping."""
+    from lecturelens.experts.notes import NotesExpert
+
+    expert = NotesExpert(boilerplate=frozenset({"gradebooster"}))
+    kept = expert.strip_boilerplate("Silk Routes\nGRADEBOOSTER\nlink the world")
+    assert "Silk Routes" in kept and "link the world" in kept
+    assert "GRADEBOOSTER" not in kept
+
+
+def test_a_block_that_is_only_boilerplate_is_not_readable():
+    from lecturelens.experts.notes import NotesExpert
+
+    expert = NotesExpert(boilerplate=frozenset({"gb", "gradebooster"}))
+    assert expert.is_readable("GB\nGRADEBOOSTER") is False
+
+
+def test_board_pieces_strips_the_watermark_from_the_content_it_keeps():
+    """Not only from the decision to keep it: a block kept for its real lines
+    would otherwise still carry the watermark into the notes."""
+    from lecturelens.experts.notes import NotesExpert
+
+    expert = NotesExpert(boilerplate=frozenset({"gradebooster"}))
+    section = {"board_items": [{
+        "label": "printed",
+        "content": "Silk Routes link the world\nGRADEBOOSTER",
+        "confidence": 0.9,
+    }]}
+    text, _equations, _diagrams = expert.board_pieces(section)
+    assert len(text) == 1
+    assert "GRADEBOOSTER" not in text[0]["content"]
+    assert "Silk Routes" in text[0]["content"]
+
+
+def test_content_without_boilerplate_is_unchanged():
+    from lecturelens.experts.notes import NotesExpert
+
+    expert = NotesExpert(boilerplate=frozenset({"gradebooster"}))
+    text = "A convex lens converges light\nf = R/2"
+    assert expert.strip_boilerplate(text) == text

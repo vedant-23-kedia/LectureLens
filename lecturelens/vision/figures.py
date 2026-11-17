@@ -1,0 +1,144 @@
+"""Choosing which board figures are worth putting in the notes.
+
+The diagram expert keeps a crop for every region the router calls a figure,
+which on a slide deck is a lot of crops: one physics lecture produced sixty
+across twelve sections, five of them in a single section. Most are the same
+figure photographed again on the next board, because the lecturer left it on
+screen while talking - the keyframe detector is right to keep those boards,
+and the notes are wrong to print the figure five times.
+
+Two rules decide what survives, in this order:
+
+1. **Drop near-duplicates.** Two crops that look the same are the same
+   figure, and the later one usually has more drawn on it, so the last of a
+   run is kept rather than the first.
+2. **Cap what is left.** Past three or four figures a section stops being
+   notes and becomes a contact sheet. The cap is a readability judgement, not
+   a claim that the rest are duplicates, so it keeps the largest - a figure
+   occupying more of the board is more likely to be the one being discussed.
+
+Comparison is by the same downscaled grey SSIM the keyframe detector uses, so
+"looks the same" means one thing throughout the project.
+"""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+log = logging.getLogger(__name__)
+
+#: Above this SSIM two crops are treated as the same figure. Deliberately
+#: strict: wrongly dropping a figure the reader needed costs more than
+#: printing one twice.
+SAME_FIGURE = 0.88
+
+#: Figures per section before the notes read as a contact sheet.
+MAX_PER_SECTION = 3
+
+
+def _load_grey(path: str):
+    import cv2
+
+    image = cv2.imread(str(path))
+    if image is None:
+        return None
+    grey = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    # One fixed size, so SSIM can compare any two crops regardless of how the
+    # region segmenter cut them.
+    return cv2.resize(grey, (128, 128), interpolation=cv2.INTER_AREA)
+
+
+def looks_same(first, second) -> float:
+    """SSIM between two prepared crops; 1.0 is identical."""
+    from skimage.metrics import structural_similarity
+
+    if first is None or second is None:
+        return 0.0
+    return float(structural_similarity(first, second))
+
+
+def image_path(item: dict) -> str | None:
+    content = item.get("content")
+    if isinstance(content, dict) and content.get("image"):
+        return str(content["image"])
+    return str(item["path"]) if item.get("path") else None
+
+
+def area(item: dict) -> float:
+    content = item.get("content")
+    if isinstance(content, dict) and content.get("area_fraction") is not None:
+        return float(content["area_fraction"])
+    return float(item.get("area_fraction") or 0.0)
+
+
+def select_figures(diagrams: list[dict], max_per_section: int = MAX_PER_SECTION,
+                   same: float = SAME_FIGURE) -> list[dict]:
+    """The figures worth showing, in the order they appeared."""
+    if len(diagrams) <= 1:
+        return list(diagrams)
+
+    prepared = [(item, _load_grey(image_path(item) or "")) for item in diagrams]
+
+    # Keep the last of each run of near-identical crops: a figure being drawn
+    # gains detail as the lecturer talks, so the later crop is the fuller one.
+    deduped: list[tuple[dict, object]] = []
+    for item, grey in prepared:
+        if deduped and looks_same(deduped[-1][1], grey) >= same:
+            deduped[-1] = (item, grey)
+            continue
+        deduped.append((item, grey))
+
+    dropped = len(diagrams) - len(deduped)
+    if dropped:
+        log.debug("figures: %d near-duplicate(s) dropped", dropped)
+
+    if len(deduped) <= max_per_section:
+        return [item for item, _ in deduped]
+
+    # Too many distinct figures: keep the largest, then restore reading order.
+    ranked = sorted(deduped, key=lambda pair: -area(pair[0]))[:max_per_section]
+    keep = {id(item) for item, _ in ranked}
+    log.debug("figures: capped %d distinct to %d", len(deduped), max_per_section)
+    return [item for item, _ in deduped if id(item) in keep]
+
+
+def figure_caption(labels: list[str] | None, section_title: str = "",
+                   max_labels: int = 6, max_chars: int = 110) -> str:
+    """A caption for a figure, from whatever is actually known about it.
+
+    The honest order is: the text OCR found inside the figure, then the
+    section it belongs to, then nothing useful. Nothing here looks at the
+    picture, so the caption never claims to know what is drawn - "Board
+    diagram" is a poor caption but a true one, and inventing "A ray diagram
+    showing reflection" from the surrounding prose would caption some figures
+    wrongly and the reader could not tell which.
+    """
+    from lecturelens.experts.notes import is_attribution
+
+    cleaned = [
+        str(label).strip() for label in (labels or [])
+        if str(label).strip() and not is_attribution(str(label))
+    ]
+    if cleaned:
+        caption = ", ".join(cleaned[:max_labels])
+        if len(caption) > max_chars:
+            caption = caption[:max_chars].rsplit(",", 1)[0].rstrip(" ,") + "…"
+        return caption
+
+    title = (section_title or "").strip()
+    return f"Figure from the board — {title}" if title else "Figure from the board"
+
+
+def relative_image_path(path: str, base: Path | None) -> str:
+    """A path the exported Markdown can still resolve if it is moved.
+
+    An absolute Windows path in a .md file breaks the moment the notes are
+    opened anywhere else, which is the normal fate of exported notes.
+    """
+    if not base:
+        return Path(path).as_posix()
+    try:
+        return Path(path).resolve().relative_to(Path(base).resolve()).as_posix()
+    except (ValueError, OSError):
+        return Path(path).as_posix()
