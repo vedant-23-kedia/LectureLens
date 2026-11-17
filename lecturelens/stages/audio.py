@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from lecturelens import gpu
 from lecturelens.experts.speech import CaptionExpert, SpeechExpert
 from lecturelens.ingestion import upload, youtube
 from lecturelens.ingestion.youtube import TranscriptUnavailable
@@ -155,7 +156,16 @@ def stage_transcribe(ctx) -> dict:
         expert = SpeechExpert.from_config(
             ctx.config, device=ctx.device, initial_prompt=prompt
         )
-        output = expert.process(audio_path)
+        try:
+            output = expert.process(audio_path)
+        finally:
+            # Whisper's work ends when this stage does, but nothing dropped
+            # it - so roughly a gigabyte of a four-gigabyte card stayed
+            # occupied right through the board branch, and the OCR experts
+            # loading afterwards were short by that much. One of the
+            # contributors to the stall this change is part of fixing.
+            gpu.release(expert)
+            gpu.log_memory("after transcribe")
 
     result = output.to_dict()
     log.info(

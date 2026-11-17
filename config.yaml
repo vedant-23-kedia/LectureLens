@@ -28,6 +28,19 @@ ingestion:
 
 speech:
   model: small.en         # faster-whisper size: tiny.en | base.en | small.en | medium
+  # Hindi (and any other language) in, English notes out.
+  #
+  # Every stage after this one is English-only - spaCy, the sentence
+  # embeddings, both routers, the summarisers - so the honest choices are to
+  # translate at the door or to rebuild all of them. Translating keeps one
+  # pipeline and costs the notes being in English rather than the lecture's
+  # own language.
+  #
+  # An .en checkpoint cannot do this: trained on English alone, it does not
+  # refuse Hindi, it forces it into English-sounding words. So turning this on
+  # switches to the multilingual checkpoint below, which is larger and slower.
+  translate_to_english: true
+  multilingual_model: small   # used only when translate_to_english is on
   compute_type: int8      # int8 on CPU, float16 on GPU
   beam_size: 5
   vad_filter: true

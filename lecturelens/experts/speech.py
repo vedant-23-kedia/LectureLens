@@ -85,6 +85,8 @@ class SpeechExpert(Expert):
         vad_filter: bool = True,
         language: str | None = "en",
         initial_prompt: str | None = None,
+        translate: bool = False,
+        multilingual_model: str = "small",
     ):
         self.model_size = model_size
         self.device = device
@@ -95,6 +97,16 @@ class SpeechExpert(Expert):
         # Conditions decoding on the lecture's subject vocabulary; see
         # nlp/domain_vocab.py for why this matters so much.
         self.initial_prompt = initial_prompt or None
+        # Whisper's `.en` checkpoints are English-only: given Hindi they do
+        # not fail, they force it into English words and emit confident
+        # nonsense. So a lecture that may not be English needs the
+        # multilingual checkpoint, and `translate` says to ask Whisper for
+        # English out of whatever goes in - which is what lets every later
+        # stage, all of them English-only, work unchanged.
+        self.translate = translate
+        self.multilingual_model = multilingual_model
+        self.detected_language: str | None = None
+        self.translated = False
         self._model = None   # loaded on first process()
 
     @property
@@ -121,13 +133,22 @@ class SpeechExpert(Expert):
                     log.info("using float16 on %s rather than int8", device)
                     compute_type = "float16"
 
-            log.info(
-                "loading whisper %s on %s (%s)",
-                self.model_size, device, compute_type,
-            )
+            # An .en checkpoint has no other language to translate from: it
+            # was trained on English alone. Asking one to translate silently
+            # produces English-shaped nonsense rather than an error, so the
+            # swap happens here rather than being left to the config.
+            size = self.model_size
+            if self.translate and size.endswith(".en"):
+                log.info(
+                    "%s is English-only and cannot translate; using %s",
+                    size, self.multilingual_model,
+                )
+                size = self.multilingual_model
+
+            log.info("loading whisper %s on %s (%s)", size, device, compute_type)
             try:
                 self._model = WhisperModel(
-                    self.model_size, device=device, compute_type=compute_type
+                    size, device=device, compute_type=compute_type
                 )
             except Exception as exc:                       # noqa: BLE001
                 # CUDA can be unusable for reasons that only surface here - a
@@ -144,9 +165,10 @@ class SpeechExpert(Expert):
                 )
                 device, compute_type = "cpu", "int8"
                 self._model = WhisperModel(
-                    self.model_size, device=device, compute_type=compute_type
+                    size, device=device, compute_type=compute_type
                 )
             self.resolved_device = device
+            self.resolved_model = size
             self.resolved_compute_type = compute_type
         return self._model
 
@@ -160,15 +182,36 @@ class SpeechExpert(Expert):
         # Decode ourselves rather than letting faster-whisper do it - see
         # media.decode_audio for why.
         audio = decode_audio(audio_path)
+
+        task = "transcribe"
+        language = self.language
+        if self.translate:
+            # Let Whisper decide. Pinning language="en" on Hindi audio is how
+            # a lecture came back as "Rama Narayan Tevari, Johudek indentured
+            # labourer, zaraunki's testimony kosunne" - English words forced
+            # onto Hindi speech, fluent and meaningless.
+            language = None
+            task = "translate"
+
         segments_iter, info = self.model.transcribe(
             audio,
             beam_size=self.beam_size,
-            language=self.language,
+            language=language,
+            task=task,
             vad_filter=self.vad_filter,
             word_timestamps=True,
             initial_prompt=self.initial_prompt,
             condition_on_previous_text=False,   # avoids repetition loops on lectures
         )
+        self.detected_language = getattr(info, "language", None)
+        # Whisper translates into English whatever the source, so English
+        # audio under `translate` is simply transcribed. Recording which
+        # happened keeps a translated transcript from being mistaken for an
+        # original one later.
+        self.translated = bool(self.translate and self.detected_language not in
+                               (None, "en"))
+        if self.translated:
+            log.info("translating %s audio to English", self.detected_language)
 
         segments: list[TranscriptSegment] = []
         confidences: list[float] = []
@@ -219,6 +262,14 @@ class SpeechExpert(Expert):
                 "audio_duration": getattr(info, "duration", None),
                 "word_timestamps": True,
                 "initial_prompt": self.initial_prompt,
+                # A translated transcript is not a record of what was said,
+                # it is a record of what it means. Anything later that quotes
+                # the lecturer - exam hints are published verbatim - should be
+                # able to tell, and so should anyone reading an evaluation
+                # number computed from it.
+                "task": "translate" if self.translate else "transcribe",
+                "translated": self.translated,
+                "source_language": self.detected_language,
             },
         )
 
@@ -234,6 +285,8 @@ class SpeechExpert(Expert):
             vad_filter=config.get("speech.vad_filter", True),
             language=config.get("speech.language", "en"),
             initial_prompt=initial_prompt,
+            translate=config.get("speech.translate_to_english", False),
+            multilingual_model=config.get("speech.multilingual_model", "small"),
         )
 
 

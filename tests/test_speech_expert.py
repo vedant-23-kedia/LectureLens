@@ -63,3 +63,107 @@ def _resolved(expert) -> str:
         else:
             sys.modules.pop("faster_whisper", None)
     return seen["compute_type"]
+
+
+# ------------------------------------------------- translating to English
+
+def _transcribe_call(expert, language_detected="hi"):
+    """Run process() against a stub and return the kwargs Whisper was given."""
+    import sys
+    import types
+
+    seen = {}
+
+    class Info:
+        language = language_detected
+        language_probability = 0.99
+        duration = 10.0
+
+    class StubModel:
+        def __init__(self, size, device=None, compute_type=None):
+            seen["model_size"] = size
+
+        def transcribe(self, audio, **kwargs):
+            seen.update(kwargs)
+            return iter(()), Info()
+
+    module = types.ModuleType("faster_whisper")
+    module.WhisperModel = StubModel
+    original = sys.modules.get("faster_whisper")
+    sys.modules["faster_whisper"] = module
+    try:
+        import numpy as np
+
+        import lecturelens.experts.speech as speech
+        real_decode = speech.decode_audio
+        speech.decode_audio = lambda *a, **k: np.zeros(16000, dtype="float32")
+        try:
+            out = expert.process(__file__)      # any existing path
+        finally:
+            speech.decode_audio = real_decode
+    finally:
+        if original is not None:
+            sys.modules["faster_whisper"] = original
+        else:
+            sys.modules.pop("faster_whisper", None)
+    return seen, out
+
+
+def test_translation_asks_whisper_for_the_translate_task():
+    from lecturelens.experts.speech import SpeechExpert
+
+    seen, _ = _transcribe_call(SpeechExpert(translate=True))
+    assert seen["task"] == "translate"
+
+
+def test_translation_lets_whisper_detect_the_language():
+    """Pinning language="en" on Hindi audio is how a lecture came back as
+    fluent English-shaped nonsense: the model forces the words it knows onto
+    speech it was never meant to hear."""
+    from lecturelens.experts.speech import SpeechExpert
+
+    seen, _ = _transcribe_call(SpeechExpert(translate=True, language="en"))
+    assert seen["language"] is None
+
+
+def test_an_english_only_checkpoint_is_swapped_for_a_multilingual_one():
+    """`.en` models were trained on English alone. Asked to translate they do
+    not error, so the swap cannot be left to whoever edits the config."""
+    from lecturelens.experts.speech import SpeechExpert
+
+    seen, _ = _transcribe_call(
+        SpeechExpert(model_size="small.en", translate=True,
+                     multilingual_model="small"))
+    assert seen["model_size"] == "small"
+
+
+def test_without_translation_the_configured_model_is_used():
+    from lecturelens.experts.speech import SpeechExpert
+
+    seen, _ = _transcribe_call(SpeechExpert(model_size="small.en"))
+    assert seen["model_size"] == "small.en"
+    assert seen["task"] == "transcribe"
+    assert seen["language"] == "en"
+
+
+def test_a_translated_transcript_says_so():
+    """Exam hints are published verbatim, and an evaluation number computed
+    from a translation is not the same claim as one from a transcript."""
+    from lecturelens.experts.speech import SpeechExpert
+
+    _seen, out = _transcribe_call(SpeechExpert(translate=True),
+                                  language_detected="hi")
+    assert out.meta["translated"] is True
+    assert out.meta["source_language"] == "hi"
+    assert out.meta["task"] == "translate"
+
+
+def test_english_audio_under_translation_is_not_marked_translated():
+    """Whisper translates into English whatever the source, so English in is
+    simply transcribed - calling that a translation would be false."""
+    from lecturelens.experts.speech import SpeechExpert
+
+    _seen, out = _transcribe_call(SpeechExpert(translate=True),
+                                  language_detected="en")
+    assert out.meta["translated"] is False
+    assert out.meta["source_language"] == "en"

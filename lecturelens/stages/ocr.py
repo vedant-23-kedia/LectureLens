@@ -25,6 +25,7 @@ import logging
 import time
 from pathlib import Path
 
+from lecturelens import gpu
 from lecturelens.experts.diagram import DiagramExpert
 from lecturelens.experts.ocr_equation import EquationExpert
 from lecturelens.experts.ocr_handwriting import HandwritingExpert
@@ -175,21 +176,34 @@ def stage_board_route(ctx) -> dict:
 def _experts(ctx) -> dict:
     """One expert per label, constructed lazily on first use."""
     config, device = ctx.config, ctx.device
+
+    def where(name: str) -> str:
+        """The device this expert can actually run on, asked at load time.
+
+        Per expert rather than once for the stage: by the time the third
+        model loads, the card looks nothing like it did at the first, and a
+        model that will not fit belongs on the CPU rather than waiting for
+        memory that is not coming.
+        """
+        return gpu.device_for(name, device)
+
     return {
         "printed": lambda: PrintedTextExpert(
             lang=config.get("ocr.printed.lang", "en"),
             use_angle_cls=config.get("ocr.printed.use_angle_cls", True),
             min_confidence=config.get("ocr.printed.min_confidence", 0.5),
-            device=device,
+            device=where("printed"),
             enable_mkldnn=config.get("ocr.printed.enable_mkldnn", False),
         ),
-        "handwriting": lambda: HandwritingExpert.from_config(config, device=device),
+        "handwriting": lambda: HandwritingExpert.from_config(
+            config, device=where("handwriting")),
         "equation": lambda: EquationExpert(
-            device=device,
+            device=where("equation"),
             min_confidence=config.get("ocr.equation.min_confidence", 0.4),
         ),
         "diagram": lambda: DiagramExpert(
-            caption=config.get("ocr.diagram.caption", True), device=device
+            caption=config.get("ocr.diagram.caption", True),
+            device=where("diagram"),
         ),
     }
 
@@ -250,10 +264,40 @@ def stage_ocr(ctx) -> dict:
 
     factories = _experts(ctx)
     built: dict[str, object] = {}
+    recent: list[str] = []          # least recently used first
 
     def expert(label: str):
-        if label not in built:
-            built[label] = factories[label]()
+        """The expert for a label, keeping only what the card can hold.
+
+        Every expert used to be built once and kept for the whole stage. On a
+        4 GB card that is three resident OCR models at roughly 2.8 GB, on top
+        of whatever the speech stage left behind - and when pix2tex went to
+        load there was nothing left. It did not raise: it waited sixteen
+        minutes for memory that was never coming, while the card sat at 0% and
+        the log said nothing. A slide lecture survived only by needing fewer
+        experts.
+
+        So check a model fits before building it, and evict the one used
+        longest ago if it does not. Loading costs seconds and a board usually
+        needs one or two experts, so eviction is occasional rather than
+        constant - and an occasional reload is worth paying to never stall.
+        """
+        if label in built:
+            recent.remove(label)
+            recent.append(label)
+            return built[label]
+
+        cost = gpu.EXPERT_COST_MB.get(label, 800)
+        while recent and not gpu.fits(cost):
+            evicted = recent.pop(0)
+            log.info("ocr: releasing the %s expert to make room for %s",
+                     evicted, label)
+            gpu.release(built.pop(evicted, None))
+
+        gpu.log_memory(f"before the {label} expert")
+        built[label] = factories[label]()
+        recent.append(label)
+        gpu.log_memory(f"after the {label} expert")
         return built[label]
 
     hedge = ctx.config.get("ocr.hedge_when_ambiguous", True)
@@ -262,6 +306,7 @@ def stage_ocr(ctx) -> dict:
     equation_max_area = ctx.config.get("ocr.equation.max_area_fraction", 0.25)
     oversize_expert = ctx.config.get("ocr.equation.oversize_expert", "printed")
     retry_experts = tuple(ctx.config.get("ocr.retry_experts", ("printed",)))
+    checkpoint_every = int(ctx.config.get("ocr.checkpoint_every_boards", 10))
     readings: list[dict] = []
     region_count = hedged = overridden = empty = 0
     total_regions = sum(len(r.get("regions") or [1]) for r in routes)
@@ -411,6 +456,23 @@ def stage_ocr(ctx) -> dict:
             "regions": region_readings,
             **_frame_reading(region_readings, route),
         })
+
+        # Save what has been read so far. This stage used to cache only on
+        # completion, so a failure at board 13 of 98 threw away twenty
+        # minutes of GPU work - which is exactly what the memory stall cost.
+        # A partial file also lets a rerun resume instead of starting over.
+        if board_number % checkpoint_every == 0:
+            ctx.cache.save("ocr_partial", {
+                "readings": readings,
+                "stats": {"boards": len(readings), "regions": region_count,
+                          "complete": False},
+            })
+
+    gpu.release(*built.values())
+    built.clear()
+    recent.clear()
+    gpu.log_memory("after ocr")
+    ctx.cache.clear("ocr_partial")
 
     stats = {
         "boards": len(readings),
