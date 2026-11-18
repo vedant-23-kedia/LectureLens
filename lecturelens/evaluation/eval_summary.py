@@ -45,6 +45,9 @@ class SummaryScore:
     rouge: dict[str, float] = field(default_factory=dict)
     bertscore: dict[str, float] = field(default_factory=dict)
     per_pair: list[dict] = field(default_factory=list)
+    #: The same reference scored against other lectures' notes, which is
+    #: what says whether the headline means anything. See score_control.
+    controls: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -53,6 +56,7 @@ class SummaryScore:
             "rouge": self.rouge,
             "bertscore": self.bertscore,
             "per_pair": self.per_pair,
+            "controls": self.controls,
         }
 
 
@@ -163,9 +167,57 @@ def score_bertscore(pairs, model_type: str | None = None,
     }
 
 
+def score_control(reference: dict, control_notes_paths, device: str = "cpu",
+                  skip_bertscore: bool = False) -> list[dict]:
+    """Score the reference against notes from *other* lectures.
+
+    Without this the headline number is unreadable. Unrescaled BERTScore is
+    built on cosine similarity between contextual embeddings, and any two
+    pieces of fluent English share a great deal of that, so it does not start
+    at zero - it starts wherever two unrelated texts happen to land. On this
+    project that floor is high:
+
+        reference vs. its own lecture's notes       ROUGE-1 28.4%  BERT 83.7%
+        reference vs. a physics lecture's notes     ROUGE-1 12.3%  BERT 78.7%
+        reference vs. an economics lecture's notes  ROUGE-1 17.6%  BERT 81.2%
+
+    So 83.7% is 2.5 points above a lecture about something else, and quoting
+    it alone would claim a result the measurement does not support. ROUGE-1
+    separates the real pairing from the controls by 11-16 points and is, for
+    once, the more honest headline of the two.
+
+    The economics control sits higher than the physics one because that
+    lecture is also about globalisation. That is the point of having two: one
+    says what unrelated looks like, the other what merely-same-topic looks
+    like, and the real score has to beat both.
+    """
+    rows = []
+    for path in control_notes_paths:
+        path = Path(path)
+        notes = json.loads(path.read_text(encoding="utf-8"))
+        pairs = pair_up(reference, notes)
+        if not pairs:
+            continue
+        rouge, _ = score_rouge(pairs)
+        bert = {} if skip_bertscore else score_bertscore(pairs, device=device)
+        rows.append({
+            "control": path.parent.name,
+            "pairs": len(pairs),
+            "rouge": rouge,
+            "bertscore": bert,
+        })
+    return rows
+
+
 def evaluate_summary(reference_path, notes_path, summariser: str = "unknown",
-                     device: str = "cpu", skip_bertscore: bool = False
-                     ) -> SummaryScore:
+                     device: str = "cpu", skip_bertscore: bool = False,
+                     control_notes=None) -> SummaryScore:
+    """Score the notes, and score the same reference against other lectures.
+
+    `control_notes` are notes.json paths for lectures the reference is *not*
+    about. They cost one more pass over six short pairs and they are what
+    makes the headline readable: see `score_control`.
+    """
     reference = load_reference(reference_path)
     notes = json.loads(Path(notes_path).read_text(encoding="utf-8"))
     pairs = pair_up(reference, notes)
@@ -177,9 +229,11 @@ def evaluate_summary(reference_path, notes_path, summariser: str = "unknown",
 
     rouge, per_pair = score_rouge(pairs)
     bert = {} if skip_bertscore else score_bertscore(pairs, device=device)
+    controls = score_control(reference, control_notes or [], device=device,
+                             skip_bertscore=skip_bertscore)
     return SummaryScore(
         summariser=summariser, pairs=len(pairs), rouge=rouge,
-        bertscore=bert, per_pair=per_pair,
+        bertscore=bert, per_pair=per_pair, controls=controls,
     )
 
 
@@ -199,13 +253,36 @@ def report(scores: list[SummaryScore], title: str = "SUMMARY QUALITY") -> str:
         row += f"{f1 * 100:>11.1f}%" if f1 is not None else f"{'-':>12}"
         lines.append(row)
 
+    controlled = [s for s in scores if s.controls]
+    if controlled:
+        lines += ["", "CONTROLS - the same references against other "
+                      "lectures' notes", ""]
+        for score in controlled:
+            for row in score.controls:
+                label = f"  vs {row['control']}"
+                line = f"{label:21}{row['pairs']:>7}"
+                line += "".join(f"{row['rouge'].get(n, 0) * 100:>9.1f}%"
+                                for n in ROUGE_TYPES)
+                f1 = row.get("bertscore", {}).get("f1")
+                line += (f"{f1 * 100:>11.1f}%" if f1 is not None
+                         else f"{'-':>12}")
+                lines.append(line)
+
     lines += [
         "",
         "ROUGE counts shared n-grams, so it reads low whenever the reference "
         "is written in a",
         "different register from the output - terse handwritten notes against "
-        "generated prose,",
-        "for instance. BERTScore compares meaning and is the fairer headline "
-        "for that case.",
+        "generated prose.",
+        "",
+        "Read the controls before the headline. Unrescaled BERTScore does not "
+        "start at zero:",
+        "two unrelated pieces of fluent English already score in the high "
+        "seventies, so what",
+        "counts is the distance above the control, not the number. On this "
+        "data ROUGE-1",
+        "separates the real pairing from the controls by a far wider margin "
+        "than BERTScore",
+        "does, which makes it the more honest headline of the two here.",
     ]
     return "\n".join(lines)

@@ -31,15 +31,50 @@ WHAT THE ROUTER SEES
 
 FRAME ROUTER vs GOLD
 ====================
-  no gold frame labels at C:\Users\vedan\NLP project\data\labels\board_labels_DHG61XPuWyk.json; skipped
+  no gold frame labels at D:\NLP project\data\labels\board_labels_DHG61XPuWyk.json; skipped
 
 REGION ROUTER vs GOLD
 =====================
-  no gold crops from this lecture; skipped
+CLIP zero-shot, region level (30 crops): accuracy 66.7%  macro-F1 0.466  (n=30, all)
+
+  class             prec  recall      f1     n
+  printed           1.00    0.25    0.40     4
+  handwriting       0.00    0.00    0.00     6
+  equation          0.33    1.00    0.50     5
+  diagram           1.00    0.93    0.97    15
+
+rows = truth, columns = predicted
+               printed handwriti  equation   diagram
+printed              1         0         3         0
+handwriting          0         0         6         0
+equation             0         0         5         0
+diagram              0         0         1        14
+
+  10 error(s):
+    #4 @630.0s       truth=handwriting  predicted=equation    
+        region 0
+    #5 @652.0s       truth=handwriting  predicted=equation    
+        region 0
+    #5 @652.0s       truth=diagram      predicted=equation    
+        region 2
+    #6 @714.0s       truth=handwriting  predicted=equation    
+        region 0
+    #6 @714.0s       truth=handwriting  predicted=equation    
+        region 1
+    #9 @854.0s       truth=handwriting  predicted=equation    
+        region 0
+    #9 @854.0s       truth=handwriting  predicted=equation    
+        region 1
+    #9 @854.0s       truth=printed      predicted=equation    
+        region 3
+    #9 @854.0s       truth=printed      predicted=equation    
+        region 4
+    #9 @854.0s       truth=printed      predicted=equation    
+        region 5
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-  no hand transcriptions at C:\Users\vedan\NLP project\data\labels\board_text_DHG61XPuWyk.json; skipped
+  no hand transcriptions at D:\NLP project\data\labels\board_text_DHG61XPuWyk.json; skipped
 
 ##############################################################################
 # HOvkvbPzSo8
@@ -65,7 +100,158 @@ WHAT THE ROUTER SEES
 
 FRAME ROUTER vs GOLD
 ====================
-  no gold frame labels at C:\Users\vedan\NLP project\data\labels\board_labels_HOvkvbPzSo8.json; skipped
+  no gold frame labels at D:\NLP project\data\labels\board_labels_HOvkvbPzSo8.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+CLIP zero-shot, region level (4 crops): accuracy 25.0%  macro-F1 0.250  (n=4, all)
+
+  class             prec  recall      f1     n
+  printed           1.00    0.33    0.50     3
+  handwriting       0.00    0.00    0.00     1
+  equation          0.00    0.00    0.00     0
+  diagram           0.00    0.00    0.00     0
+
+rows = truth, columns = predicted
+               printed handwriti  equation   diagram
+printed              1         0         0         2
+handwriting          0         0         1         0
+equation             0         0         0         0
+diagram              0         0         0         0
+
+  3 error(s):
+    #0 @6.0s         truth=printed      predicted=diagram     
+        region 0
+    #1 @342.0s       truth=handwriting  predicted=equation    
+        region 0
+    #1 @342.0s       truth=printed      predicted=diagram     
+        region 2
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text_HOvkvbPzSo8.json; skipped
+
+##############################################################################
+# NeNACi3Ezas
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+       0     0:10        1     1  printed       printed         
+       1     0:28        1     1  handwriting   handwriting     
+       2     0:48        3     2  diagram       diagram         
+       3     1:02        1     1  printed       printed         
+       4     1:24        2     1  handwriting   handwriting     
+       5     1:44        4     1  handwriting   handwriting     
+       6     2:16        2     2  handwriting   diagram           <- differs
+       7     2:32        2     2  printed       printed         
+       8     2:46        1     1  handwriting   handwriting     
+       9     3:34        1     1  handwriting   handwriting     
+      10     3:58        1     1  handwriting   handwriting     
+      11     4:28        1     1  handwriting   diagram           <- differs
+      12     4:48        2     1  printed       printed         
+      13     5:14        2     2  handwriting   equation          <- differs
+      14     5:24        1     1  handwriting   handwriting     
+      15     5:48        3     2  handwriting   handwriting     
+      16     6:14        1     1  printed       printed         
+      17     6:32        1     1  printed       printed         
+      18     6:58        1     1  printed       printed         
+      19     7:20        1     1  printed       printed         
+      20     7:52        5     1  equation      handwriting       <- differs
+      21     8:10        4     3  diagram       diagram         
+      22     8:44        1     1  equation      handwriting       <- differs
+      23     9:06        1     1  diagram       diagram         
+      24     9:50        2     2  handwriting   handwriting     
+      25    10:12        2     2  handwriting   handwriting     
+      26    10:36        2     1  diagram       equation          <- differs
+      27    10:58        1     1  printed       printed         
+      28    11:12        1     1  printed       printed         
+      29    11:46        2     1  diagram       diagram         
+      30    11:58        1     1  printed       handwriting       <- differs
+      31    12:40        3     1  handwriting   printed           <- differs
+      32    13:02        1     1  printed       printed         
+      33    13:26        1     1  equation      equation        
+      34    13:42        1     1  handwriting   handwriting     
+      35    13:58        3     2  handwriting   handwriting     
+      36    14:12        1     1  handwriting   handwriting     
+      37    14:28        1     1  printed       printed         
+      38    14:50        1     1  handwriting   handwriting     
+      39    15:04        2     2  handwriting   handwriting     
+      40    15:16        2     1  diagram       diagram         
+      41    15:28        5     3  printed       printed         
+      42    15:54        9     1  printed       handwriting       <- differs
+      43    16:16        1     1  diagram       diagram         
+      44    16:38        2     2  printed       printed         
+      45    16:54        1     1  equation      equation        
+      46    17:18        5     2  printed       printed         
+      47    17:42        1     1  equation      diagram           <- differs
+      48    17:58        1     1  printed       printed         
+      49    18:22        1     1  handwriting   handwriting     
+      50    18:36        1     1  diagram       diagram         
+      51    18:46        2     1  diagram       diagram         
+      52    19:14        1     1  printed       printed         
+      53    19:28        1     1  printed       printed         
+      54    19:50        2     1  equation      printed           <- differs
+      55    20:12        2     2  handwriting   handwriting     
+      56    20:30        3     1  diagram       handwriting       <- differs
+      57    20:58        1     1  printed       printed         
+      58    21:12        1     1  printed       printed         
+      59    21:22        1     1  printed       printed         
+      60    21:38        1     1  handwriting   handwriting     
+      61    21:48        1     1  printed       printed         
+      62    22:06        3     3  printed       equation          <- differs
+      63    22:24        1     1  handwriting   handwriting     
+      64    22:52        1     1  handwriting   handwriting     
+      65    23:16        2     1  equation      equation        
+      66    23:28        3     1  diagram       printed           <- differs
+      67    23:50        1     1  handwriting   handwriting     
+      68    24:08        1     1  printed       printed         
+      69    24:18        2     1  printed       printed         
+      70    24:34        1     1  equation      equation        
+      71    24:48        3     1  printed       printed         
+      72    25:02        1     1  handwriting   handwriting     
+      73    25:12        1     1  printed       printed         
+      74    25:30        3     3  equation      equation        
+      75    25:46        2     1  diagram       handwriting       <- differs
+      76    26:02        1     1  printed       printed         
+      77    26:20        1     1  printed       printed         
+      78    26:38        2     1  diagram       diagram         
+      79    26:54        4     2  handwriting   handwriting     
+      80    27:26        2     2  equation      equation        
+      81    27:52        3     3  printed       printed         
+      82    28:24        2     1  equation      equation        
+      83    28:40        1     1  printed       printed         
+      84    29:32        2     1  diagram       diagram         
+      85    29:56        1     1  printed       printed         
+      86    30:18        1     1  diagram       printed           <- differs
+      87    30:34        1     1  printed       printed         
+      88    31:16        1     1  diagram       diagram         
+      89    31:32        1     1  handwriting   handwriting     
+      90    32:24        1     1  equation      equation        
+      91    32:54        1     1  handwriting   handwriting     
+      92    33:24        1     1  printed       printed         
+      93    33:40        1     1  printed       printed         
+      94    34:12        2     1  equation      equation        
+      95    34:44        2     1  handwriting   handwriting     
+      96    35:00        1     1  printed       printed         
+      97    35:10        4     2  equation      equation        
+
+  174 region(s) over 98 board(s) (1.8 per board); frame and roll-up labels differ on 16
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed             38       82
+  handwriting         30       44
+  equation            14       17
+  diagram             16       31
+
+  classes exercised: 4/4 at frame level, 4/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels_NeNACi3Ezas.json; skipped
 
 REGION ROUTER vs GOLD
 =====================
@@ -73,7 +259,30 @@ REGION ROUTER vs GOLD
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-  no hand transcriptions at C:\Users\vedan\NLP project\data\labels\board_text_HOvkvbPzSo8.json; skipped
+  no hand transcriptions at D:\NLP project\data\labels\board_text_NeNACi3Ezas.json; skipped
+
+SAMPLE READINGS
+===============
+
+  board 0 @ 0:10  (1 regions)
+    r0  printed     conf 0.96  CHAPTER 3 / The Making of a / 十 / Global World / 十
+
+  board 1 @ 0:28  (1 regions)
+    r0  printed     conf 1.00  Is globalisation just a / recenteconomic / Spice Route / Reppes / system? / Animated UPSC and...
+
+  board 2 @ 0:48  (3 regions)
+    r0  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\NeNACi3Ezas\\regions\\board_002_r00.png', 'labels': ...
+    r1  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\NeNACi3Ezas\\regions\\board_002_r01.png', 'labels': ...
+    r2  printed     conf 0.98  Animated UPSC and / Competitive Exams Prep
+
+  board 3 @ 1:02  (1 regions)
+    r0  printed     conf 1.00  Pre-modern Roots / Globalisation Origins
+
+STAGE STATS
+===========
+  board_route   {"boards": 98, "regions": 174, "router": "mobilenet_v3", "frame_label_counts": {"printed": 38, "handwriting": 30, "diagram": 16, "equation": 14}, "region_label_counts": {"printed": 82, "handwriting": 44, "diagram": 31, "equation": 17}, "ambiguous_regions": 13, "mean_region_confidence": 0.6161, "agreement_frame_vs_rollup": 0.8367}
+  ocr           {"boards": 98, "regions": 174, "hedged": 54, "overridden": 32, "empty": 14, "mean_confidence": 0.89}
+  ocr_correct   {"boards": 98, "regions": 174, "tokens_corrected": 15, "regions_changed": 11, "boards_changed": 11, "keywords": 30}
 
 ##############################################################################
 # OgbBtDCNELA
@@ -82,477 +291,739 @@ OCR: CER/WER BEFORE vs AFTER CORRECTION
 BOARD LAYOUT
 ============
    board     time  regions  cols  frame label   region roll-up  
-       0     0:10        5     2  printed       printed         
-       1     0:24        4     2  printed       diagram           <- differs
-       2     0:42        7     3  printed       printed         
-       3     1:38        8     2  printed       printed         
+       0     0:10        5     2  handwriting   handwriting     
+       1     0:24        4     2  diagram       diagram         
+       2     0:42        7     3  diagram       printed           <- differs
+       3     1:38        8     2  diagram       diagram         
        4     1:52        7     2  printed       printed         
-       5     3:04        7     2  printed       printed         
-       6     3:26        4     1  diagram       diagram         
-       7     4:30        4     1  printed       printed         
-       8     5:08        5     1  diagram       diagram         
-       9     6:58        5     3  printed       printed         
-      10     7:12       10     2  printed       diagram           <- differs
-      11     8:44        1     1  diagram       diagram         
-      12     9:00        6     5  printed       printed         
-      13    10:50        6     2  diagram       diagram         
-      14    11:18        4     2  printed       diagram           <- differs
-      15    12:02        5     1  diagram       diagram         
-      16    14:56        4     2  printed       printed         
+       5     2:26        3     1  diagram       diagram         
+       6     3:04        8     2  diagram       handwriting       <- differs
+       7     3:26        4     1  diagram       diagram         
+       8     3:56        5     1  diagram       diagram         
+       9     4:30        7     1  diagram       diagram         
+      10     5:08        5     1  diagram       diagram         
+      11     6:00        8     1  diagram       diagram         
+      12     6:58        4     2  printed       printed         
+      13     7:12       10     2  diagram       handwriting       <- differs
+      14     7:56        6     1  diagram       diagram         
+      15     8:44        1     1  diagram       diagram         
+      16     9:00        6     5  printed       printed         
+      17     9:52        3     1  diagram       diagram         
+      18    10:50        5     2  diagram       equation          <- differs
+      19    11:18        4     2  diagram       diagram         
+      20    12:02        5     1  diagram       diagram         
+      21    12:58        9     1  diagram       diagram         
+      22    13:56        4     2  equation      handwriting       <- differs
+      23    14:56        2     2  handwriting   printed           <- differs
 
-  92 region(s) over 17 board(s) (5.4 per board); frame and roll-up labels differ on 3
+  130 region(s) over 24 board(s) (5.4 per board); frame and roll-up labels differ on 6
 
 WHAT THE ROUTER SEES
 ====================
   class           frames  regions
-  printed             12       43
-  handwriting          0        0
-  equation             0       26
-  diagram              5       23
+  printed              3       32
+  handwriting          2       46
+  equation             1       13
+  diagram             18       39
 
-  classes exercised: 2/4 at frame level, 3/4 at region level
+  classes exercised: 4/4 at frame level, 4/4 at region level
 
 FRAME ROUTER vs GOLD
 ====================
-whole-frame CLIP, all frames: accuracy 76.5%  macro-F1 0.742  (n=17, all frames)
+whole-frame CLIP, all frames: accuracy 47.1%  macro-F1 0.454  (n=17, all frames)
 
   class             prec  recall      f1     n
-  printed           0.75    0.90    0.82    10
+  printed           0.67    0.20    0.31    10
   handwriting       0.00    0.00    0.00     0
   equation          0.00    0.00    0.00     0
-  diagram           0.80    0.57    0.67     7
+  diagram           0.46    0.86    0.60     7
 
 rows = truth, columns = predicted
                printed handwriti  equation   diagram
-printed              9         0         0         1
+printed              2         1         0         7
 handwriting          0         0         0         0
 equation             0         0         0         0
-diagram              3         0         0         4
+diagram              1         0         0         6
 
-  4 error(s):
-    #1 @24s          truth=diagram      predicted=printed     
-        blurred close-up of a real object; no board content at all
+  9 error(s):
+    #0 @10s          truth=printed      predicted=handwriting 
+        intro slide, printed text, heavily occluded by presenter
+    #2 @42s          truth=printed      predicted=diagram      [mixed slide]
+        Types of Images: prose + ray diagram + photo
+    #3 @98s          truth=printed      predicted=diagram      [mixed slide]
+        plane mirror: prose + ray diagram
+    #5 @184s         truth=printed      predicted=diagram      [mixed slide]
+        mirror properties: prose + small axes diagram
+    #7 @270s         truth=printed      predicted=diagram      [mixed slide]
+        curved mirror: two figures + substantial prose + R/2
+    #9 @418s         truth=printed      predicted=diagram      [mixed slide]
+        Refraction: definition text over photographic panels
+    #10 @432s        truth=printed      predicted=diagram      [mixed slide]
+        two prose paragraphs + ray diagrams
     #11 @524s        truth=printed      predicted=diagram      [mixed slide]
         critical angle: definition paragraphs + diagram box
     #12 @540s        truth=diagram      predicted=printed     
         photographs of marbles/thermometer, little text
-    #14 @678s        truth=diagram      predicted=printed      [mixed slide]
-        concave lens figure + lens maker's formula
 
-whole-frame CLIP, content frames only: accuracy 80.0%  macro-F1 0.785  (n=15, content frames only)
+whole-frame CLIP, content frames only: accuracy 40.0%  macro-F1 0.369  (n=15, content frames only)
 
   class             prec  recall      f1     n
-  printed           0.80    0.89    0.84     9
+  printed           0.50    0.11    0.18     9
   handwriting       0.00    0.00    0.00     0
   equation          0.00    0.00    0.00     0
-  diagram           0.80    0.67    0.73     6
+  diagram           0.42    0.83    0.56     6
 
 rows = truth, columns = predicted
                printed handwriti  equation   diagram
-printed              8         0         0         1
+printed              1         1         0         7
 handwriting          0         0         0         0
 equation             0         0         0         0
-diagram              2         0         0         4
+diagram              1         0         0         5
 
-  3 error(s):
+  9 error(s):
+    #0 @10s          truth=printed      predicted=handwriting 
+        intro slide, printed text, heavily occluded by presenter
+    #2 @42s          truth=printed      predicted=diagram      [mixed slide]
+        Types of Images: prose + ray diagram + photo
+    #3 @98s          truth=printed      predicted=diagram      [mixed slide]
+        plane mirror: prose + ray diagram
+    #5 @184s         truth=printed      predicted=diagram      [mixed slide]
+        mirror properties: prose + small axes diagram
+    #7 @270s         truth=printed      predicted=diagram      [mixed slide]
+        curved mirror: two figures + substantial prose + R/2
+    #9 @418s         truth=printed      predicted=diagram      [mixed slide]
+        Refraction: definition text over photographic panels
+    #10 @432s        truth=printed      predicted=diagram      [mixed slide]
+        two prose paragraphs + ray diagrams
     #11 @524s        truth=printed      predicted=diagram      [mixed slide]
         critical angle: definition paragraphs + diagram box
     #12 @540s        truth=diagram      predicted=printed     
         photographs of marbles/thermometer, little text
-    #14 @678s        truth=diagram      predicted=printed      [mixed slide]
-        concave lens figure + lens maker's formula
 
 
 REGION ROUTER vs GOLD
 =====================
-CLIP zero-shot, region level (32 crops): accuracy 68.8%  macro-F1 0.591  (n=32, all)
+CLIP zero-shot, region level (94 crops): accuracy 81.9%  macro-F1 0.824  (n=94, all)
 
   class             prec  recall      f1     n
-  printed           0.71    0.71    0.71    17
-  handwriting       0.00    0.00    0.00     0
-  equation          0.17    1.00    0.29     1
-  diagram           1.00    0.64    0.78    14
+  printed           0.84    0.57    0.68    28
+  handwriting       0.71    0.89    0.79    28
+  equation          0.92    0.85    0.88    13
+  diagram           0.89    1.00    0.94    25
 
 rows = truth, columns = predicted
                printed handwriti  equation   diagram
-printed             12         0         5         0
-handwriting          0         0         0         0
-equation             0         0         1         0
-diagram              5         0         0         9
+printed             16         9         1         2
+handwriting          3        25         0         0
+equation             0         1        11         1
+diagram              0         0         0        25
 
-  10 error(s):
-    #0 @10.0s        truth=printed      predicted=equation    
-        region 0
-    #2 @42.0s        truth=diagram      predicted=printed     
-        region 3
-    #2 @42.0s        truth=printed      predicted=equation    
-        region 6
-    #4 @112.0s       truth=diagram      predicted=printed     
-        region 0
-    #4 @112.0s       truth=diagram      predicted=printed     
-        region 6
-    #8 @308.0s       truth=printed      predicted=equation    
+  17 error(s):
+    #0 @10.0s        truth=printed      predicted=handwriting 
         region 4
-    #10 @432.0s      truth=printed      predicted=equation    
+    #2 @42.0s        truth=printed      predicted=handwriting 
         region 5
-    #12 @540.0s      truth=diagram      predicted=printed     
+    #2 @42.0s        truth=printed      predicted=handwriting 
+        region 6
+    #3 @98.0s        truth=handwriting  predicted=printed     
+        region 0
+    #6 @184.0s       truth=handwriting  predicted=printed     
+        region 0
+    #6 @184.0s       truth=equation     predicted=handwriting 
         region 4
-    #13 @650.0s      truth=diagram      predicted=printed     
+    #7 @206.0s       truth=handwriting  predicted=printed     
+        region 0
+    #7 @206.0s       truth=printed      predicted=handwriting 
         region 2
-    #16 @896.0s      truth=printed      predicted=equation    
+    #10 @308.0s      truth=printed      predicted=equation    
         region 2
+    #13 @432.0s      truth=printed      predicted=handwriting 
+        region 0
+    #14 @476.0s      truth=printed      predicted=handwriting 
+        region 0
+    #14 @476.0s      truth=equation     predicted=diagram     
+        region 1
+    #16 @540.0s      truth=printed      predicted=diagram     
+        region 0
+    #16 @540.0s      truth=printed      predicted=diagram     
+        region 1
+    #18 @650.0s      truth=printed      predicted=handwriting 
+        region 0
+    #19 @678.0s      truth=printed      predicted=handwriting 
+        region 0
+    #22 @836.0s      truth=printed      predicted=handwriting 
+        region 0
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-correction, text regions only (isolates the reader): CER 19.1% -> 19.2% (worse), WER 33.6% -> 33.8%, n=13
+correction, text regions only (isolates the reader): CER 19.3% -> 19.4% (worse), WER 42.9% -> 42.8%, n=13
 
-  0 correction(s) applied: 0 board(s) helped, 2 harmed, 11 unchanged
-
-    board  CER before  CER after  WER before  WER after  fixes  verdict
-       #2       20.7%      20.7%       21.7%      21.7%      0  unchanged
-       #3       29.3%      29.3%       26.1%      26.1%      0  unchanged
-       #4       10.1%      10.1%       36.0%      36.0%      0  unchanged
-       #5       36.0%      36.0%       46.4%      46.4%      0  unchanged
-       #6        5.5%       5.5%       31.2%      31.2%      0  unchanged
-       #7        1.8%       2.6%        9.9%      12.7%      0  harmed
-       #8       16.8%      17.3%       31.2%      31.2%      0  harmed
-       #9        4.8%       4.8%       12.5%      12.5%      0  unchanged
-      #10       21.2%      21.2%       40.7%      40.7%      0  unchanged
-      #11       17.9%      17.9%       38.0%      38.0%      0  unchanged
-      #13       28.1%      28.1%       11.1%      11.1%      0  unchanged
-      #14       42.3%      42.3%      114.3%     114.3%      0  unchanged
-      #15       13.7%      13.7%       17.2%      17.2%      0  unchanged
-
-correction, every region (what reaches the notes): CER 216.0% -> 216.1% (worse), WER 73.0% -> 73.2%, n=13
-
-  0 correction(s) applied: 0 board(s) helped, 2 harmed, 11 unchanged
+  0 correction(s) applied: 1 board(s) helped, 2 harmed, 10 unchanged
 
     board  CER before  CER after  WER before  WER after  fixes  verdict
-       #2      153.3%     153.3%       52.2%      52.2%      0  unchanged
-       #3      132.3%     132.3%      187.0%     187.0%      0  unchanged
-       #4       10.1%      10.1%       36.0%      36.0%      0  unchanged
-       #5      389.9%     389.9%       46.4%      46.4%      0  unchanged
-       #6      419.8%     419.8%      275.0%     275.0%      0  unchanged
-       #7        9.5%      10.3%       14.1%      16.9%      0  harmed
-       #8       50.8%      52.0%       37.5%      37.5%      0  harmed
-       #9       47.0%      47.0%       25.0%      25.0%      0  unchanged
-      #10       32.3%      32.3%       42.4%      42.4%      0  unchanged
+       #2       29.6%      29.6%       47.8%      47.8%      0  unchanged
+       #3       22.6%      21.8%       43.5%      39.1%      0  helped
+       #4       12.2%      12.2%       40.0%      40.0%      0  unchanged
+       #5       14.0%      14.0%       21.4%      21.4%      0  unchanged
+       #6        7.7%       7.7%       37.5%      37.5%      0  unchanged
+       #7        3.9%       4.9%       22.5%      25.4%      0  harmed
+       #8       20.7%      21.8%       34.4%      34.4%      0  harmed
+       #9        0.0%       0.0%        0.0%       0.0%      0  unchanged
+      #10       18.9%      18.9%       55.9%      55.9%      0  unchanged
+      #11       18.4%      18.4%       40.8%      40.8%      0  unchanged
+      #13       38.6%      38.6%       44.4%      44.4%      0  unchanged
+      #14       53.6%      53.6%      128.6%     128.6%      0  unchanged
+      #15       10.7%      10.7%       41.4%      41.4%      0  unchanged
+
+correction, every region (what reaches the notes): CER 54.0% -> 54.1% (worse), WER 47.0% -> 46.9%, n=13
+
+  0 correction(s) applied: 1 board(s) helped, 2 harmed, 10 unchanged
+
+    board  CER before  CER after  WER before  WER after  fixes  verdict
+       #2       28.1%      28.1%       43.5%      43.5%      0  unchanged
+       #3       17.3%      16.5%       39.1%      34.8%      0  helped
+       #4       12.2%      12.2%       40.0%      40.0%      0  unchanged
+       #5       12.9%      12.9%       17.9%      17.9%      0  unchanged
+       #6       49.5%      49.5%       68.8%      68.8%      0  unchanged
+       #7       19.0%      20.0%       22.5%      25.4%      0  harmed
+       #8       21.8%      22.9%       37.5%      37.5%      0  harmed
+       #9        0.0%       0.0%        0.0%       0.0%      0  unchanged
+      #10       76.1%      76.1%       59.3%      59.3%      0  unchanged
       #11      100.0%     100.0%      100.0%     100.0%      0  unchanged
-      #13     1342.1%    1342.1%       44.4%      44.4%      0  unchanged
-      #14       56.7%      56.7%       64.3%      64.3%      0  unchanged
-      #15       63.7%      63.7%       24.1%      24.1%      0  unchanged
+      #13      287.7%     287.7%       66.7%      66.7%      0  unchanged
+      #14       61.9%      61.9%       71.4%      71.4%      0  unchanged
+      #15       15.5%      15.5%       44.8%      44.8%      0  unchanged
 
 
 SAMPLE READINGS
 ===============
 
   board 0 @ 0:10  (5 regions)
-    r0  equation    conf 0.70  \operatorname{IGS}
-    r1  equation    conf 0.70  \operatorname{EE}
+    r0  handwriting conf 0.81  ice
+    r1  handwriting conf 0.99  ee
     r2  printed     conf 1.00  et into / other
-    r3  printed     conf 1.00  ts.
+    r3  handwriting conf 0.95  its .
 
   board 1 @ 0:24  (4 regions)
-    r0  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\OgbBtDCNELA\\regions\\board_001_r00.pn...
-    r1  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\OgbBtDCNELA\\regions\\board_001_r01.pn...
-    r2  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\OgbBtDCNELA\\regions\\board_001_r02.pn...
-    r3  equation    conf 0.85  \textstyle\left\lceil{\frac{1}{\pm}}\right\rceil
+    r0  diagram     conf 0.50  {'image': 'D:\\NLP project\\data\\cache\\OgbBtDCNELA\\regions\\board_001_r00.png', 'labels': ...
+    r1  handwriting conf 0.29  out .
+    r2  diagram     conf 0.50  {'image': 'D:\\NLP project\\data\\cache\\OgbBtDCNELA\\regions\\board_001_r02.png', 'labels': ...
+    r3  printed     conf 0.52  口
 
   board 2 @ 0:42  (7 regions)
-    r0  printed     conf 1.00  Types of Images
-    r1  equation    conf 0.95  \scriptstyle{\frac{1-e^{-}-\pi m{\bmod{m a n}}(n-\pi n)}{\sin\theta m}}\,,
-    r2  printed     conf 0.98  A real image is formed / when rays converge at / a point.
+    r0  handwriting conf 0.79  2 Types of images
+    r1  printed     conf 0.00  
+    r2  handwriting conf 0.82  A real image is formed . / when rays converge at / a prominent .000
     r3  printed     conf 0.96  Image / Candle / Screen / Spherical mirror / 0
 
   board 3 @ 1:38  (8 regions)
     r0  printed     conf 0.99  Image formed by a plane mirror
-    r1  printed     conf 1.00  The image is same / size as the object.
-    r2  diagram     conf 1.00  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\OgbBtDCNELA\\regions\\board_003_r02.pn...
-    r3  printed     conf 1.00  Image distance / object distance
+    r1  handwriting conf 0.95  The image is some / size as the object .
+    r2  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\OgbBtDCNELA\\regions\\board_003_r02.png', 'labels': ...
+    r3  handwriting conf 0.87  Image distance . / object distance .
 
 STAGE STATS
 ===========
-  board_route   {"boards": 17, "regions": 92, "router": "clip_zero_shot", "frame_label_counts": {"printed": 12, "diagram": 5}, "region_label_counts": {"equation": 26, "printed": 43, "diagram": 23}, "ambiguous_regions": 0, "mean_region_confidence": 0.8018, "agreement_frame_vs_rollup": 0.8235}
-  ocr           {"boards": 17, "regions": 92, "hedged": 5, "overridden": 5, "empty": 0, "mean_confidence": 0.9034}
-  ocr_correct   {"boards": 17, "regions": 92, "tokens_corrected": 5, "regions_changed": 3, "boards_changed": 2, "keywords": 30}
+  board_route   {"boards": 24, "regions": 130, "router": "mobilenet_v3", "frame_label_counts": {"handwriting": 2, "diagram": 18, "printed": 3, "equation": 1}, "region_label_counts": {"handwriting": 46, "printed": 32, "diagram": 39, "equation": 13}, "ambiguous_regions": 1, "mean_region_confidence": 0.7321, "agreement_frame_vs_rollup": 0.75}
+  ocr           {"boards": 24, "regions": 130, "hedged": 29, "overridden": 8, "empty": 15, "mean_confidence": 0.8821}
+  ocr_correct   {"boards": 24, "regions": 130, "tokens_corrected": 5, "regions_changed": 3, "boards_changed": 3, "keywords": 30}
 
 ##############################################################################
-# fSBg_3qTmwI
+# Qsp83eML1KU
 ##############################################################################
 
 BOARD LAYOUT
 ============
    board     time  regions  cols  frame label   region roll-up  
-       0     0:02        1     1  handwriting   handwriting     
-       1     1:56        4     2  equation      equation        
-       2     2:44        7     2  equation      equation        
-       3     3:24        3     2  equation      equation        
-       4     4:08        3     2  equation      equation        
-       5     8:18        2     1  equation      equation        
-       6    11:52        2     1  equation      equation        
+       0     0:18        1     1  equation      equation        
+       1     0:44        1     1  printed       printed         
+       2     1:00        1     1  printed       printed         
+       3     1:54        1     1  equation      equation        
+       4     2:08        1     1  printed       printed         
+       5     2:46        1     1  printed       printed         
+       6     3:28        1     1  handwriting   handwriting     
+       7     4:24        2     2  printed       printed         
+       8     5:24        2     2  printed       printed         
+       9     5:50        1     1  printed       printed         
+      10     6:34        1     1  handwriting   handwriting     
+      11     7:20        1     1  printed       printed         
+      12     8:06        1     1  printed       printed         
+      13     8:52        2     2  printed       printed         
+      14     9:44        1     1  printed       printed         
+      15    10:30        2     2  printed       printed         
+      16    11:00        1     1  printed       printed         
+      17    11:36        1     1  handwriting   equation          <- differs
+      18    12:12        1     1  printed       printed         
+      19    12:54        1     1  handwriting   handwriting     
+      20    13:24        1     1  printed       printed         
+      21    14:00        1     1  printed       printed         
+      22    14:42        1     1  printed       printed         
+      23    15:24        1     1  handwriting   handwriting     
+      24    16:24        1     1  printed       printed         
+      25    17:12        1     1  printed       printed         
+      26    18:06        1     1  printed       printed         
+      27    18:30        1     1  printed       printed         
 
-  22 region(s) over 7 board(s) (3.1 per board); frame and roll-up labels differ on 0
+  32 region(s) over 28 board(s) (1.1 per board); frame and roll-up labels differ on 1
 
 WHAT THE ROUTER SEES
 ====================
   class           frames  regions
-  printed              0        3
-  handwriting          1        1
-  equation             6       13
-  diagram              0        5
+  printed             21       25
+  handwriting          5        4
+  equation             2        3
+  diagram              0        0
 
-  classes exercised: 2/4 at frame level, 4/4 at region level
+  classes exercised: 3/4 at frame level, 3/4 at region level
 
 FRAME ROUTER vs GOLD
 ====================
-  no gold frame labels at C:\Users\vedan\NLP project\data\labels\board_labels_fSBg_3qTmwI.json; skipped
+  no gold frame labels at D:\NLP project\data\labels\board_labels_Qsp83eML1KU.json; skipped
 
 REGION ROUTER vs GOLD
 =====================
-CLIP zero-shot, region level (6 crops): accuracy 83.3%  macro-F1 0.944  (n=6, all)
-
-  class             prec  recall      f1     n
-  printed           1.00    1.00    1.00     1
-  handwriting       0.00    0.00    0.00     0
-  equation          1.00    0.80    0.89     5
-  diagram           0.00    0.00    0.00     0
-
-rows = truth, columns = predicted
-               printed handwriti  equation   diagram
-printed              1         0         0         0
-handwriting          0         0         0         0
-equation             0         1         4         0
-diagram              0         0         0         0
-
-  1 error(s):
-    #0 @2.0s         truth=equation     predicted=handwriting 
-        region 0
+  no gold crops from this lecture; skipped
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-  no hand transcriptions at C:\Users\vedan\NLP project\data\labels\board_text_fSBg_3qTmwI.json; skipped
+  no hand transcriptions at D:\NLP project\data\labels\board_text_Qsp83eML1KU.json; skipped
 
 SAMPLE READINGS
 ===============
 
-  board 0 @ 0:02  (1 regions)
-    r0  handwriting conf 0.32  asspectmentment / " revenues were asked another nuclear nuclear channel . It is so / " desire...
+  board 0 @ 0:18  (1 regions)
+    r0  printed     conf 0.77  jun.
 
-  board 1 @ 1:56  (4 regions)
-    r0  equation    conf 0.14  \left.\begin{array}{l l l}{{\left[\begin{array}{l l}{\scriptstyle\equiv\pm\pm\pm\pm\pm\pm\pm\...
-    r1  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\fSBg_3qTmwI\\regions\\board_001_r01.pn...
-    r2  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\fSBg_3qTmwI\\regions\\board_001_r02.pn...
-    r3  equation    conf 0.37  \begin{array}{c}{{\left\langle\frac{\langle\hat{v}\cdot\left(\mid,\right)^{c_{1}}\cdots\mid\h...
+  board 1 @ 0:44  (1 regions)
+    r0  printed     conf 0.99  The Making of a Global World / GB / GRADEBOOSTER / 1. The Premodern World
 
-  board 2 @ 2:44  (7 regions)
-    r0  equation    conf 0.00  \begin{array}{c}{{\frac{\Gamma\alpha^{\mu\nu\alpha\mu\alpha\mu\nu\alpha\mu\nu\alpha\mu\nu\alp...
-    r1  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\fSBg_3qTmwI\\regions\\board_002_r01.pn...
-    r2  handwriting conf 0.24  preceding the Government passed to the position
-    r3  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\fSBg_3qTmwI\\regions\\board_002_r03.pn...
+  board 2 @ 1:00  (1 regions)
+    r0  printed     conf 1.00  The Making of a Global World / GB / GRADEBOOSTER / 1.The Premodern World
 
-  board 3 @ 3:24  (3 regions)
-    r0  equation    conf 0.09  \left.\begin{array}{c}{{\left.\left.\begin{array}{c}{{\scriptstyle\equiv\operatorname*{max}\r...
-    r1  handwriting conf 0.21  suppress of the Government-Independent
-    r2  equation    conf 0.30  \scriptstyle\begin{array}{c}{{\left|{\frac{s}{d x}}(s(s){\overset{\underset{\mathrm{F}}{}}{\b...
+  board 3 @ 1:54  (1 regions)
+    r0  printed     conf 0.99  1.The Premodern World / ARCTIC OCEAN / GB / GRADEBOOSTER / 1.1 Silk Routes Link the World / o...
 
 STAGE STATS
 ===========
-  board_route   {"boards": 7, "regions": 22, "router": "clip_zero_shot", "frame_label_counts": {"handwriting": 1, "equation": 6}, "region_label_counts": {"handwriting": 1, "equation": 13, "diagram": 5, "printed": 3}, "ambiguous_regions": 1, "mean_region_confidence": 0.7756, "agreement_frame_vs_rollup": 1.0}
-  ocr           {"boards": 7, "regions": 22, "hedged": 3, "overridden": 2, "empty": 0, "mean_confidence": 0.307}
-  ocr_correct   {"boards": 7, "regions": 22, "tokens_corrected": 1, "regions_changed": 1, "boards_changed": 1, "keywords": 30}
+  board_route   {"boards": 28, "regions": 32, "router": "mobilenet_v3", "frame_label_counts": {"equation": 2, "printed": 21, "handwriting": 5}, "region_label_counts": {"equation": 3, "printed": 25, "handwriting": 4}, "ambiguous_regions": 1, "mean_region_confidence": 0.7362, "agreement_frame_vs_rollup": 0.9643}
+  ocr           {"boards": 28, "regions": 32, "hedged": 5, "overridden": 4, "empty": 0, "mean_confidence": 0.9754}
+  ocr_correct   {"boards": 28, "regions": 32, "tokens_corrected": 26, "regions_changed": 18, "boards_changed": 17, "keywords": 30}
 
 ##############################################################################
-# riXcZT2ICjA
+# _4AKieflbQc
 ##############################################################################
 
 BOARD LAYOUT
 ============
    board     time  regions  cols  frame label   region roll-up  
-       0     4:50       13     2  diagram       equation          <- differs
-       1     9:50        2     2  equation      equation        
-       2    11:14        2     2  equation      diagram           <- differs
-       3    11:28        4     3  equation      diagram           <- differs
+       0     0:42        2     1  equation      handwriting       <- differs
+       1     1:14        5     4  printed       diagram           <- differs
+       2     2:02        4     2  diagram       equation          <- differs
+       3     2:52        4     1  diagram       equation          <- differs
+       4     3:44        5     1  diagram       diagram         
+       5     4:34        4     2  diagram       printed           <- differs
+       6     5:26        1     1  diagram       diagram         
+       7     5:46        2     1  diagram       diagram         
+       8     6:00        2     1  diagram       diagram         
+       9     6:12        3     1  diagram       diagram         
+      10     6:30        1     1  diagram       diagram         
+      11     6:42        3     1  diagram       printed           <- differs
+      12     7:26        2     2  diagram       diagram         
+      13     7:50        1     1  equation      equation        
+      14     8:06        1     1  printed       printed         
 
-  21 region(s) over 4 board(s) (5.2 per board); frame and roll-up labels differ on 3
+  40 region(s) over 15 board(s) (2.7 per board); frame and roll-up labels differ on 6
 
 WHAT THE ROUTER SEES
 ====================
   class           frames  regions
-  printed              0        1
+  printed              2       12
+  handwriting          0        7
+  equation             2        6
+  diagram             11       15
+
+  classes exercised: 3/4 at frame level, 4/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels__4AKieflbQc.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+  no gold crops from this lecture; skipped
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text__4AKieflbQc.json; skipped
+
+SAMPLE READINGS
+===============
+
+  board 0 @ 0:42  (2 regions)
+    r0  handwriting conf 0.62  su / gift / self
+    r1  handwriting conf 0.77  1 Globalisation
+
+  board 1 @ 1:14  (5 regions)
+    r0  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\_4AKieflbQc\\regions\\board_001_r00.png', 'labels': ...
+    r1  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\_4AKieflbQc\\regions\\board_001_r01.png', 'labels': ...
+    r2  printed     conf 0.98  society C-7.4 Traces the / Enumerate the / beginning and importance / concept of / of large-s...
+    r3  diagram     conf 0.99  {'image': 'D:\\NLP project\\data\\cache\\_4AKieflbQc\\regions\\board_001_r03.png', 'labels': ...
+
+  board 2 @ 2:02  (4 regions)
+    r0  printed     conf 1.00  OVERVIEW
+    r1  printed     conf 1.00  What is / Globalisation?
+    r2  printed     conf 0.98  GLOBALISATION AND THE INDIAN ECONOMY
+    r3  printed     conf 1.00  The process of rapid integration or interconnection / More & more goods & services, investmen...
+
+  board 3 @ 2:52  (4 regions)
+    r0  printed     conf 0.95  ULUDALISATTUN AND TIL INDIAN LGUNUMT
+    r1  printed     conf 1.00  The process of rapid integration or interconnection between countries. / More & more goods & ...
+    r2  equation    conf 0.64  \sqrt{\left\{\begin{array}{l l}{{\scriptstyle\mathrm{y/\sec\!t.}}}\\ {{\scriptstyle\mathrm{cl...
+    r3  handwriting conf 0.53  any
+
+STAGE STATS
+===========
+  board_route   {"boards": 15, "regions": 40, "router": "mobilenet_v3", "frame_label_counts": {"equation": 2, "printed": 2, "diagram": 11}, "region_label_counts": {"handwriting": 7, "diagram": 15, "printed": 12, "equation": 6}, "ambiguous_regions": 0, "mean_region_confidence": 0.6633, "agreement_frame_vs_rollup": 0.6}
+  ocr           {"boards": 15, "regions": 40, "hedged": 10, "overridden": 5, "empty": 1, "mean_confidence": 0.9405}
+  ocr_correct   {"boards": 15, "regions": 40, "tokens_corrected": 5, "regions_changed": 5, "boards_changed": 5, "keywords": 30}
+
+##############################################################################
+# live_simulation
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+
+  0 region(s) over 0 board(s) (0.0 per board); frame and roll-up labels differ on 0
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed              0        0
   handwriting          0        0
-  equation             3       13
-  diagram              1        7
+  equation             0        0
+  diagram              0        0
 
-  classes exercised: 2/4 at frame level, 3/4 at region level
+  classes exercised: 0/4 at frame level, 0/4 at region level
 
 FRAME ROUTER vs GOLD
 ====================
-  no gold frame labels at C:\Users\vedan\NLP project\data\labels\board_labels_riXcZT2ICjA.json; skipped
+  no gold frame labels at D:\NLP project\data\labels\board_labels_live_simulation.json; skipped
 
 REGION ROUTER vs GOLD
 =====================
-CLIP zero-shot, region level (7 crops): accuracy 85.7%  macro-F1 0.857  (n=7, all)
-
-  class             prec  recall      f1     n
-  printed           0.00    0.00    0.00     0
-  handwriting       0.00    0.00    0.00     0
-  equation          0.75    1.00    0.86     3
-  diagram           1.00    0.75    0.86     4
-
-rows = truth, columns = predicted
-               printed handwriti  equation   diagram
-printed              0         0         0         0
-handwriting          0         0         0         0
-equation             0         0         3         0
-diagram              0         0         1         3
-
-  1 error(s):
-    #0 @290.0s       truth=diagram      predicted=equation    
-        region 11
+  no gold crops from this lecture; skipped
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-  no hand transcriptions at C:\Users\vedan\NLP project\data\labels\board_text_riXcZT2ICjA.json; skipped
-
-SAMPLE READINGS
-===============
-
-  board 0 @ 4:50  (13 regions)
-    r0  equation    conf 0.70  \left|\mathbf{\hat{|}}\left|\mathbf{q}\right|^{\sim}\right|
-    r1  equation    conf 0.70  {\hat{V}}C^{*}
-    r2  equation    conf 0.85  \sum_{\sum}\;\left[{\begin{array}{l}{1}\\ {\right]}\end{array}}\right]
-    r3  equation    conf 0.00  \overline{{{\longrightarrow}}}\overline{{{\longrightarrow}}}
-
-  board 1 @ 9:50  (2 regions)
-    r0  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\riXcZT2ICjA\\regions\\board_001_r00.pn...
-    r1  equation    conf 0.85  \partial\!\!\!{\textup{}}^{}\ (2\Im\in\frac{\lambda}{4}
-
-  board 2 @ 11:14  (2 regions)
-    r0  diagram     conf 0.86  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\riXcZT2ICjA\\regions\\board_002_r00.pn...
-    r1  printed     conf 0.97  TEXAS INSTRUMENTS / TI-85 / 3. / 996001 / 1.9999999999991 / 4 / 2.1² / 4.41 / 2.0001² / 4.000...
-
-  board 3 @ 11:28  (4 regions)
-    r0  diagram     conf 0.98  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\riXcZT2ICjA\\regions\\board_003_r00.pn...
-    r1  diagram     conf 0.50  {'image': 'C:\\Users\\vedan\\NLP project\\data\\cache\\riXcZT2ICjA\\regions\\board_003_r01.pn...
-    r2  equation    conf 0.70  _{6}(\Sigma):\;3
-    r3  equation    conf 0.70  \underline{{\O{l}}}
-
-STAGE STATS
-===========
-  board_route   {"boards": 4, "regions": 21, "router": "clip_zero_shot", "frame_label_counts": {"diagram": 1, "equation": 3}, "region_label_counts": {"equation": 13, "diagram": 7, "printed": 1}, "ambiguous_regions": 0, "mean_region_confidence": 0.8679, "agreement_frame_vs_rollup": 0.25}
-  ocr           {"boards": 4, "regions": 21, "hedged": 0, "overridden": 0, "empty": 0, "mean_confidence": 0.8089}
-  ocr_correct   {"boards": 4, "regions": 21, "tokens_corrected": 0, "regions_changed": 0, "boards_changed": 0, "keywords": 30}
+  no hand transcriptions at D:\NLP project\data\labels\board_text_live_simulation.json; skipped
 
 BOARD ROUTER v1 vs v2
 =====================
-  45 held-out hand-labelled crop(s); 'skip' crops are excluded as unanswerable under four classes
+  242 held-out hand-labelled crop(s); 'skip' crops are excluded as unanswerable under four classes
 
-v1  CLIP zero-shot: accuracy 73.3%  macro-F1 0.739  (n=45, all)
+v1  CLIP zero-shot: accuracy 70.2%  macro-F1 0.572  (n=242, all)
 
   class             prec  recall      f1     n
-  printed           0.72    0.72    0.72    18
-  handwriting       0.00    0.00    0.00     0
-  equation          0.57    0.89    0.70     9
-  diagram           1.00    0.67    0.80    18
+  printed           0.59    0.71    0.64    51
+  handwriting       0.00    0.00    0.00    44
+  equation          0.69    0.97    0.81    79
+  diagram           0.84    0.84    0.84    68
 
 rows = truth, columns = predicted
                printed handwriti  equation   diagram
-printed             13         0         5         0
-handwriting          0         0         0         0
-equation             0         1         8         0
-diagram              5         0         1        12
+printed             36         0         6         9
+handwriting         20         0        23         1
+equation             0         1        77         1
+diagram              5         0         6        57
 
-  12 error(s):
-    item 0           truth=printed      predicted=equation    
-    item 4           truth=diagram      predicted=printed     
-    item 5           truth=printed      predicted=equation    
-    item 9           truth=diagram      predicted=printed     
-    item 12          truth=diagram      predicted=printed     
-    item 18          truth=printed      predicted=equation    
-    item 21          truth=printed      predicted=equation    
-    item 22          truth=diagram      predicted=printed     
-    item 24          truth=diagram      predicted=printed     
-    item 31          truth=printed      predicted=equation    
-    item 32          truth=equation     predicted=handwriting 
-    item 42          truth=diagram      predicted=equation    
-
-v2  MobileNetV3 (board_router_mobilenetv3): accuracy 46.7%  macro-F1 0.440  (n=45, all)
-
-  class             prec  recall      f1     n
-  printed           0.67    0.11    0.19    18
-  handwriting       0.00    0.00    0.00     0
-  equation          0.25    0.78    0.38     9
-  diagram           0.86    0.67    0.75    18
-
-rows = truth, columns = predicted
-               printed handwriti  equation   diagram
-printed              2         0        16         0
-handwriting          0         0         0         0
-equation             0         0         7         2
-diagram              1         0         5        12
-
-  24 error(s):
-    item 0           truth=printed      predicted=equation    
-    item 2           truth=printed      predicted=equation    
-    item 3           truth=printed      predicted=equation    
-    item 5           truth=printed      predicted=equation    
-    item 6           truth=printed      predicted=equation    
-    item 9           truth=diagram      predicted=printed     
-    item 10          truth=printed      predicted=equation    
-    item 11          truth=printed      predicted=equation    
-    item 14          truth=diagram      predicted=equation    
-    item 16          truth=printed      predicted=equation    
-    item 18          truth=printed      predicted=equation    
-    item 19          truth=diagram      predicted=equation    
-    item 20          truth=printed      predicted=equation    
-    item 21          truth=printed      predicted=equation    
-    item 23          truth=printed      predicted=equation    
-    item 24          truth=diagram      predicted=equation    
+  72 error(s):
+    item 8           truth=handwriting  predicted=equation    
+    item 10          truth=handwriting  predicted=equation    
+    item 12          truth=diagram      predicted=equation    
+    item 13          truth=handwriting  predicted=equation    
+    item 14          truth=handwriting  predicted=equation    
+    item 23          truth=handwriting  predicted=equation    
+    item 24          truth=handwriting  predicted=equation    
+    item 26          truth=printed      predicted=equation    
     item 27          truth=printed      predicted=equation    
-    item 30          truth=printed      predicted=equation    
-    item 31          truth=printed      predicted=equation    
-    item 34          truth=equation     predicted=diagram     
-    item 35          truth=printed      predicted=equation    
-    item 36          truth=equation     predicted=diagram     
-    item 42          truth=diagram      predicted=equation    
-    item 43          truth=diagram      predicted=equation    
+    item 28          truth=printed      predicted=equation    
+    item 30          truth=printed      predicted=diagram     
+    item 31          truth=handwriting  predicted=equation    
+    item 33          truth=printed      predicted=diagram     
+    item 34          truth=handwriting  predicted=equation    
+    item 35          truth=handwriting  predicted=equation    
+    item 37          truth=handwriting  predicted=printed     
+    item 39          truth=handwriting  predicted=printed     
+    item 40          truth=handwriting  predicted=printed     
+    item 43          truth=printed      predicted=equation    
+    item 44          truth=printed      predicted=equation    
+    item 45          truth=handwriting  predicted=printed     
+    item 46          truth=handwriting  predicted=printed     
+    item 48          truth=handwriting  predicted=printed     
+    item 50          truth=handwriting  predicted=printed     
+    item 51          truth=handwriting  predicted=printed     
+    item 53          truth=handwriting  predicted=printed     
+    item 54          truth=handwriting  predicted=printed     
+    item 56          truth=diagram      predicted=printed     
+    item 57          truth=diagram      predicted=printed     
+    item 58          truth=handwriting  predicted=printed     
+    item 60          truth=handwriting  predicted=printed     
+    item 62          truth=handwriting  predicted=printed     
+    item 66          truth=diagram      predicted=printed     
+    item 68          truth=printed      predicted=diagram     
+    item 69          truth=diagram      predicted=printed     
+    item 71          truth=handwriting  predicted=printed     
+    item 77          truth=handwriting  predicted=printed     
+    item 78          truth=handwriting  predicted=equation    
+    item 85          truth=diagram      predicted=printed     
+    item 86          truth=printed      predicted=diagram     
+    item 89          truth=handwriting  predicted=printed     
+    item 90          truth=handwriting  predicted=printed     
+    item 92          truth=equation     predicted=diagram     
+    item 93          truth=handwriting  predicted=equation    
+    item 95          truth=handwriting  predicted=equation    
+    item 103         truth=printed      predicted=equation    
+    item 108         truth=handwriting  predicted=printed     
+    item 112         truth=handwriting  predicted=equation    
+    item 113         truth=handwriting  predicted=printed     
+    item 117         truth=handwriting  predicted=printed     
+    item 119         truth=handwriting  predicted=equation    
+    item 121         truth=handwriting  predicted=equation    
+    item 128         truth=equation     predicted=handwriting 
+    item 131         truth=printed      predicted=diagram     
+    item 135         truth=printed      predicted=diagram     
+    item 139         truth=printed      predicted=diagram     
+    item 141         truth=handwriting  predicted=diagram     
+    item 153         truth=printed      predicted=diagram     
+    item 158         truth=printed      predicted=diagram     
+    item 171         truth=handwriting  predicted=equation    
+    item 175         truth=handwriting  predicted=equation    
+    item 181         truth=handwriting  predicted=equation    
+    item 182         truth=handwriting  predicted=equation    
+    item 186         truth=handwriting  predicted=equation    
+    item 191         truth=handwriting  predicted=equation    
+    item 196         truth=diagram      predicted=equation    
+    item 197         truth=diagram      predicted=equation    
+    item 200         truth=diagram      predicted=equation    
+    item 202         truth=handwriting  predicted=equation    
+    item 209         truth=handwriting  predicted=equation    
+    item 212         truth=diagram      predicted=equation    
+    item 233         truth=diagram      predicted=equation    
 
-v2  MobileNetV3 (board_router_frozen): accuracy 48.9%  macro-F1 0.417  (n=45, all)
+v2  MobileNetV3 (board_router_mobilenetv3): accuracy 86.4%  macro-F1 0.851  (n=242, all)
 
   class             prec  recall      f1     n
-  printed           0.53    0.44    0.48    18
-  handwriting       0.00    0.00    0.00     0
-  equation          0.12    0.11    0.12     9
-  diagram           0.59    0.72    0.65    18
+  printed           0.93    0.75    0.83    51
+  handwriting       0.69    0.82    0.75    44
+  equation          0.90    0.89    0.89    79
+  diagram           0.92    0.96    0.94    68
 
 rows = truth, columns = predicted
                printed handwriti  equation   diagram
-printed              8         0         5         5
-handwriting          0         0         0         0
-equation             4         0         1         4
-diagram              3         0         2        13
+printed             38         9         1         3
+handwriting          3        36         4         1
+equation             0         7        70         2
+diagram              0         0         3        65
 
-  23 error(s):
+  33 error(s):
+    item 2           truth=equation     predicted=handwriting 
+    item 5           truth=equation     predicted=handwriting 
+    item 6           truth=equation     predicted=handwriting 
+    item 12          truth=diagram      predicted=equation    
+    item 19          truth=equation     predicted=handwriting 
+    item 20          truth=equation     predicted=handwriting 
+    item 24          truth=handwriting  predicted=equation    
+    item 38          truth=printed      predicted=handwriting 
+    item 43          truth=printed      predicted=handwriting 
+    item 44          truth=printed      predicted=handwriting 
+    item 45          truth=handwriting  predicted=printed     
+    item 58          truth=handwriting  predicted=printed     
+    item 61          truth=equation     predicted=handwriting 
+    item 62          truth=handwriting  predicted=printed     
+    item 64          truth=printed      predicted=handwriting 
+    item 76          truth=printed      predicted=equation    
+    item 88          truth=printed      predicted=handwriting 
+    item 97          truth=printed      predicted=handwriting 
+    item 98          truth=equation     predicted=diagram     
+    item 102         truth=printed      predicted=diagram     
+    item 103         truth=printed      predicted=diagram     
+    item 107         truth=printed      predicted=handwriting 
+    item 111         truth=printed      predicted=handwriting 
+    item 125         truth=printed      predicted=handwriting 
+    item 128         truth=equation     predicted=diagram     
+    item 141         truth=handwriting  predicted=diagram     
+    item 146         truth=printed      predicted=diagram     
+    item 181         truth=handwriting  predicted=equation    
+    item 186         truth=handwriting  predicted=equation    
+    item 196         truth=diagram      predicted=equation    
+    item 197         truth=diagram      predicted=equation    
+    item 209         truth=handwriting  predicted=equation    
+    item 211         truth=equation     predicted=handwriting 
+
+v2  MobileNetV3 (board_router_frozen): accuracy 38.4%  macro-F1 0.297  (n=242, all)
+
+  class             prec  recall      f1     n
+  printed           0.20    0.22    0.21    51
+  handwriting       0.00    0.00    0.00    44
+  equation          0.35    0.39    0.37    79
+  diagram           0.51    0.75    0.61    68
+
+rows = truth, columns = predicted
+               printed handwriti  equation   diagram
+printed             11         0        20        20
+handwriting         19         0        20         5
+equation            24         0        31        24
+diagram              0         0        17        51
+
+  149 error(s):
     item 0           truth=printed      predicted=equation    
-    item 2           truth=printed      predicted=equation    
-    item 5           truth=printed      predicted=equation    
-    item 6           truth=printed      predicted=diagram     
-    item 9           truth=diagram      predicted=printed     
-    item 18          truth=printed      predicted=diagram     
-    item 19          truth=diagram      predicted=printed     
-    item 20          truth=printed      predicted=diagram     
-    item 21          truth=printed      predicted=equation    
-    item 23          truth=printed      predicted=diagram     
-    item 24          truth=diagram      predicted=printed     
-    item 26          truth=equation     predicted=printed     
-    item 30          truth=printed      predicted=equation    
-    item 32          truth=equation     predicted=diagram     
-    item 33          truth=equation     predicted=printed     
-    item 34          truth=equation     predicted=diagram     
-    item 35          truth=printed      predicted=diagram     
-    item 36          truth=equation     predicted=diagram     
-    item 37          truth=equation     predicted=diagram     
-    item 38          truth=equation     predicted=printed     
-    item 40          truth=equation     predicted=printed     
-    item 42          truth=diagram      predicted=equation    
-    item 43          truth=diagram      predicted=equation    
+    item 2           truth=equation     predicted=printed     
+    item 6           truth=equation     predicted=printed     
+    item 8           truth=handwriting  predicted=equation    
+    item 10          truth=handwriting  predicted=equation    
+    item 12          truth=diagram      predicted=equation    
+    item 13          truth=handwriting  predicted=equation    
+    item 14          truth=handwriting  predicted=equation    
+    item 20          truth=equation     predicted=printed     
+    item 23          truth=handwriting  predicted=equation    
+    item 24          truth=handwriting  predicted=equation    
+    item 28          truth=printed      predicted=equation    
+    item 29          truth=diagram      predicted=equation    
+    item 31          truth=handwriting  predicted=diagram     
+    item 32          truth=printed      predicted=diagram     
+    item 34          truth=handwriting  predicted=equation    
+    item 35          truth=handwriting  predicted=equation    
+    item 36          truth=printed      predicted=equation    
+    item 37          truth=handwriting  predicted=printed     
+    item 38          truth=printed      predicted=equation    
+    item 39          truth=handwriting  predicted=diagram     
+    item 40          truth=handwriting  predicted=printed     
+    item 41          truth=printed      predicted=diagram     
+    item 44          truth=printed      predicted=equation    
+    item 45          truth=handwriting  predicted=diagram     
+    item 46          truth=handwriting  predicted=printed     
+    item 48          truth=handwriting  predicted=printed     
+    item 50          truth=handwriting  predicted=printed     
+    item 51          truth=handwriting  predicted=printed     
+    item 52          truth=printed      predicted=equation    
+    item 53          truth=handwriting  predicted=printed     
+    item 54          truth=handwriting  predicted=printed     
+    item 55          truth=printed      predicted=diagram     
+    item 56          truth=diagram      predicted=equation    
+    item 57          truth=diagram      predicted=equation    
+    item 58          truth=handwriting  predicted=equation    
+    item 60          truth=handwriting  predicted=printed     
+    item 61          truth=equation     predicted=printed     
+    item 62          truth=handwriting  predicted=equation    
+    item 64          truth=printed      predicted=equation    
+    item 65          truth=printed      predicted=diagram     
+    item 66          truth=diagram      predicted=equation    
+    item 67          truth=diagram      predicted=equation    
+    item 68          truth=printed      predicted=equation    
+    item 71          truth=handwriting  predicted=printed     
+    item 72          truth=diagram      predicted=equation    
+    item 74          truth=printed      predicted=diagram     
+    item 77          truth=handwriting  predicted=printed     
+    item 78          truth=handwriting  predicted=diagram     
+    item 79          truth=printed      predicted=diagram     
+    item 85          truth=diagram      predicted=equation    
+    item 88          truth=printed      predicted=diagram     
+    item 89          truth=handwriting  predicted=printed     
+    item 90          truth=handwriting  predicted=printed     
+    item 93          truth=handwriting  predicted=equation    
+    item 95          truth=handwriting  predicted=printed     
+    item 97          truth=printed      predicted=diagram     
+    item 98          truth=equation     predicted=diagram     
+    item 100         truth=equation     predicted=diagram     
+    item 101         truth=diagram      predicted=equation    
+    item 102         truth=printed      predicted=equation    
+    item 103         truth=printed      predicted=equation    
+    item 104         truth=printed      predicted=diagram     
+    item 105         truth=printed      predicted=diagram     
+    item 106         truth=diagram      predicted=equation    
+    item 107         truth=printed      predicted=diagram     
+    item 108         truth=handwriting  predicted=printed     
+    item 111         truth=printed      predicted=equation    
+    item 112         truth=handwriting  predicted=equation    
+    item 113         truth=handwriting  predicted=printed     
+    item 115         truth=printed      predicted=diagram     
+    item 117         truth=handwriting  predicted=printed     
+    item 118         truth=printed      predicted=diagram     
+    item 119         truth=handwriting  predicted=printed     
+    item 121         truth=handwriting  predicted=printed     
+    item 122         truth=equation     predicted=diagram     
+    item 124         truth=equation     predicted=diagram     
+    item 125         truth=printed      predicted=diagram     
+    item 128         truth=equation     predicted=diagram     
+    item 129         truth=equation     predicted=diagram     
+    item 130         truth=printed      predicted=diagram     
+    item 131         truth=printed      predicted=diagram     
+    item 132         truth=equation     predicted=diagram     
+    item 133         truth=equation     predicted=printed     
+    item 134         truth=printed      predicted=equation    
+    item 135         truth=printed      predicted=diagram     
+    item 136         truth=equation     predicted=diagram     
+    item 137         truth=equation     predicted=printed     
+    item 138         truth=printed      predicted=equation    
+    item 139         truth=printed      predicted=diagram     
+    item 140         truth=equation     predicted=printed     
+    item 141         truth=handwriting  predicted=diagram     
+    item 142         truth=equation     predicted=printed     
+    item 143         truth=printed      predicted=equation    
+    item 144         truth=equation     predicted=diagram     
+    item 145         truth=equation     predicted=diagram     
+    item 146         truth=printed      predicted=diagram     
+    item 147         truth=equation     predicted=diagram     
+    item 148         truth=equation     predicted=diagram     
+    item 149         truth=printed      predicted=equation    
+    item 150         truth=equation     predicted=diagram     
+    item 151         truth=equation     predicted=printed     
+    item 152         truth=printed      predicted=equation    
+    item 153         truth=printed      predicted=diagram     
+    item 154         truth=equation     predicted=diagram     
+    item 155         truth=equation     predicted=diagram     
+    item 156         truth=equation     predicted=printed     
+    item 157         truth=equation     predicted=diagram     
+    item 158         truth=printed      predicted=equation    
+    item 159         truth=equation     predicted=printed     
+    item 160         truth=equation     predicted=printed     
+    item 161         truth=equation     predicted=diagram     
+    item 162         truth=equation     predicted=diagram     
+    item 163         truth=equation     predicted=printed     
+    item 164         truth=equation     predicted=diagram     
+    item 165         truth=equation     predicted=diagram     
+    item 166         truth=equation     predicted=diagram     
+    item 167         truth=equation     predicted=diagram     
+    item 168         truth=equation     predicted=printed     
+    item 169         truth=equation     predicted=diagram     
+    item 170         truth=equation     predicted=printed     
+    item 171         truth=handwriting  predicted=equation    
+    item 174         truth=equation     predicted=diagram     
+    item 175         truth=handwriting  predicted=equation    
+    item 180         truth=equation     predicted=printed     
+    item 181         truth=handwriting  predicted=equation    
+    item 182         truth=handwriting  predicted=equation    
+    item 183         truth=equation     predicted=printed     
+    item 186         truth=handwriting  predicted=equation    
+    item 187         truth=diagram      predicted=equation    
+    item 188         truth=equation     predicted=printed     
+    item 189         truth=diagram      predicted=equation    
+    item 191         truth=handwriting  predicted=equation    
+    item 192         truth=equation     predicted=printed     
+    item 196         truth=diagram      predicted=equation    
+    item 197         truth=diagram      predicted=equation    
+    item 199         truth=equation     predicted=printed     
+    item 200         truth=diagram      predicted=equation    
+    item 202         truth=handwriting  predicted=equation    
+    item 203         truth=equation     predicted=printed     
+    item 209         truth=handwriting  predicted=equation    
+    item 210         truth=equation     predicted=printed     
+    item 212         truth=diagram      predicted=equation    
+    item 215         truth=equation     predicted=printed     
+    item 229         truth=equation     predicted=printed     
+    item 230         truth=printed      predicted=equation    
+    item 231         truth=diagram      predicted=equation    
+    item 235         truth=printed      predicted=equation    
+    item 237         truth=printed      predicted=equation    

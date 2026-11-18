@@ -20,6 +20,7 @@ from lecturelens.evaluation.eval_summary import (
     load_reference,
     pair_up,
     report,
+    score_control,
     score_rouge,
 )
 
@@ -173,3 +174,81 @@ def test_the_report_names_the_rouge_caveat():
 
 def test_the_report_handles_having_nothing_to_say():
     assert "no scores" in report([])
+
+
+# ----------------------------------------------------------- the controls
+
+def test_a_control_scores_the_reference_against_another_lecture(tmp_path):
+    """The headline is unreadable without it.
+
+    Unrescaled BERTScore is cosine similarity between contextual embeddings,
+    and any two pieces of fluent English share a lot of that, so the floor is
+    high rather than zero. On the real data the reference scored 83.7%
+    against its own lecture's notes and 81.2% against a lecture about a
+    different subject - 2.5 points apart. ROUGE-1 separated the same pair by
+    16 points. Quoting the BERTScore alone would claim a result the
+    measurement does not support.
+    """
+    reference = {
+        "human_written": True,
+        "sections": {"silk routes": {
+            "text": "Silk and pottery travelled west while gold and silver "
+                    "flowed east along the silk routes.",
+            "sections": [0]}},
+    }
+    other = write(tmp_path / "other.json", {"sections": [
+        {"index": 0, "summary": "A pendulum's period depends on its length "
+                                "and the acceleration due to gravity."}]})
+    rows = score_control(reference, [other], skip_bertscore=True)
+
+    assert len(rows) == 1
+    assert rows[0]["control"] == tmp_path.name
+    assert rows[0]["pairs"] == 1
+    assert rows[0]["rouge"]["rouge1"] < 0.2
+
+
+def test_a_control_that_lines_up_with_nothing_is_left_out(tmp_path):
+    """A lecture whose sections the reference never names says nothing about
+    the floor, and a row of zeroes would read as a strong result."""
+    reference = {"human_written": True,
+                 "sections": {"intro": {"text": "Globalisation.",
+                                        "sections": [7]}}}
+    other = write(tmp_path / "other.json",
+                  {"sections": [{"index": 0, "summary": "Unrelated."}]})
+    assert score_control(reference, [other], skip_bertscore=True) == []
+
+
+def test_no_controls_asked_for_is_not_an_error():
+    reference = {"human_written": True,
+                 "sections": {"intro": {"text": "x", "sections": [0]}}}
+    assert score_control(reference, [], skip_bertscore=True) == []
+
+
+def test_the_report_prints_the_controls_and_says_to_read_them_first():
+    score = SummaryScore(
+        summariser="integrated", pairs=6,
+        rouge={name: 0.3 for name in ROUGE_TYPES},
+        bertscore={"f1": 0.837},
+        controls=[{"control": "OgbBtDCNELA", "pairs": 6,
+                   "rouge": {name: 0.12 for name in ROUGE_TYPES},
+                   "bertscore": {"f1": 0.787}}],
+    )
+    text = report([score])
+
+    assert "CONTROLS" in text
+    assert "OgbBtDCNELA" in text
+    assert "78.7%" in text
+    # The caveat has to be in the table's own output, because the table is
+    # what gets pasted into a report and the caveat is what stops 83.7%
+    # being read as a strong result.
+    assert "does not start at zero" in text
+
+
+def test_a_score_without_controls_still_reports(tmp_path):
+    """Controls cost a pass over the data, so they stay optional - but their
+    absence must not break the table."""
+    score = SummaryScore(summariser="x", pairs=1,
+                         rouge={name: 0.5 for name in ROUGE_TYPES})
+    text = report([score])
+    assert "CONTROLS" not in text
+    assert "x" in text

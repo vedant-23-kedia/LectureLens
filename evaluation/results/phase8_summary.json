@@ -1,0 +1,98 @@
+[
+  {
+    "summariser": "integrated (NeNACi3Ezas)",
+    "pairs": 6,
+    "rouge": {
+      "rouge1": 0.2838,
+      "rouge2": 0.0625,
+      "rougeL": 0.1486
+    },
+    "bertscore": {
+      "precision": 0.808,
+      "recall": 0.8673,
+      "f1": 0.8365
+    },
+    "per_pair": [
+      {
+        "part": "Intro \u2014 what globalisation is",
+        "rouge1": 0.3204,
+        "rouge2": 0.0588,
+        "rougeL": 0.1748
+      },
+      {
+        "part": "The pre-modern world",
+        "rouge1": 0.1718,
+        "rouge2": 0.037,
+        "rougeL": 0.0798
+      },
+      {
+        "part": "1. Silk routes link the world",
+        "rouge1": 0.366,
+        "rouge2": 0.0429,
+        "rougeL": 0.1617
+      },
+      {
+        "part": "2. Food travels: spaghetti and potato",
+        "rouge1": 0.3373,
+        "rouge2": 0.0848,
+        "rougeL": 0.1928
+      },
+      {
+        "part": "3. Conquest, disease and trade",
+        "rouge1": 0.4,
+        "rouge2": 0.1341,
+        "rougeL": 0.2056
+      },
+      {
+        "part": "4. Further expansion of the global world",
+        "rouge1": 0.1071,
+        "rouge2": 0.0172,
+        "rougeL": 0.0771
+      }
+    ],
+    "controls": [
+      {
+        "control": "_4AKieflbQc",
+        "pairs": 6,
+        "rouge": {
+          "rouge1": 0.1764,
+          "rouge2": 0.0156,
+          "rougeL": 0.1115
+        },
+        "bertscore": {
+          "precision": 0.7966,
+          "recall": 0.8289,
+          "f1": 0.8123
+        }
+      },
+      {
+        "control": "live_simulation",
+        "pairs": 3,
+        "rouge": {
+          "rouge1": 0.131,
+          "rouge2": 0.016,
+          "rougeL": 0.0859
+        },
+        "bertscore": {
+          "precision": 0.7766,
+          "recall": 0.8087,
+          "f1": 0.7923
+        }
+      },
+      {
+        "control": "OgbBtDCNELA",
+        "pairs": 6,
+        "rouge": {
+          "rouge1": 0.1235,
+          "rouge2": 0.005,
+          "rougeL": 0.0852
+        },
+        "bertscore": {
+          "precision": 0.7643,
+          "recall": 0.8121,
+          "f1": 0.7872
+        }
+      }
+    ]
+  }
+]

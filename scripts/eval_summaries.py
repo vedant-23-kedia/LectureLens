@@ -36,6 +36,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--skip-bertscore", action="store_true")
     parser.add_argument("--out", default=str(OUT))
+    parser.add_argument("--max-controls", type=int, default=3,
+                        help="how many other lectures to score the "
+                             "same reference against; -1 for all, "
+                             "0 for none")
     args = parser.parse_args(argv)
 
     config = load_config()
@@ -57,9 +61,19 @@ def main(argv: list[str] | None = None) -> int:
             continue
         summariser = json.loads(notes.read_text(encoding="utf-8")).get(
             "stats", {}).get("requested_summariser", "unknown")
+        # The same reference, scored against other lectures' notes. Without
+        # it the headline is unreadable: unrescaled BERTScore does not start
+        # at zero, and two unrelated pieces of fluent English already reach
+        # the high seventies. One control is a different subject, one is the
+        # same subject taught elsewhere, and the real score has to beat both.
+        controls = [c / "notes.json" for c in sorted(cache.iterdir())
+                    if c.name != video_id and (c / "notes.json").exists()]
+        if args.max_controls >= 0:
+            controls = controls[:args.max_controls]
         score = evaluate_summary(
             reference, notes, summariser=f"{summariser} ({video_id})",
             device=args.device, skip_bertscore=args.skip_bertscore,
+            control_notes=controls,
         )
         scores.append(score)
         lines.append(f"{video_id}: {score.pairs} pair(s), summariser "

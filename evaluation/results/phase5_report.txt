@@ -1,5 +1,91 @@
 
 ##############################################################################
+# NeNACi3Ezas
+##############################################################################
+
+ALIGNMENT COVERAGE
+==================
+  sections                    35
+  boards                      98
+  sections_with_board         35
+  section_coverage            1.0
+  boards_attached             98
+  board_coverage              1.0
+  mean_boards_per_section     5.23
+  multi_section_boards        74
+  tolerance_seconds           15
+
+FUSED SECTIONS
+==============
+   sec     time  sent  board  links  hints  off  dominant board labels
+     0     0:00    20     12      0      0    2  printed:10, diagram:2
+     1     1:30    12     11      1      0    0  printed:10, diagram:1
+     2     2:32    10      4      0      0    0  printed:4
+     3     3:15     7      2      1      0    0  printed:2
+     4     3:47     9      4      0      0    0  printed:3, diagram:1
+     5     4:36     6      8      0      0    0  printed:7, handwriting:1
+     6     5:21    31     20      0      0    0  printed:12, diagram:5, handwriting:3
+     7     8:12    15      8      0      0    0  diagram:6, printed:1, handwriting:1
+     8     9:29    13      6      0      0    1  handwriting:3, diagram:2, printed:1
+     9    10:14     8      8      0      0    0  printed:4, diagram:2, handwriting:2
+    10    11:07    17      8      0      0    0  printed:6, diagram:2
+    11    12:27    10      5      0      0    0  printed:4, diagram:1
+    12    13:12     8      6      0      0    0  printed:4, handwriting:2
+    13    13:50     7      7      0      1    0  printed:5, handwriting:2
+    14    14:36     7     11      0      0    0  printed:9, diagram:1, equation:1
+    15    15:15    26     27      0      0    0  printed:18, diagram:6, handwriting:2
+    16    17:00     8      8      0      1    0  printed:5, diagram:2, handwriting:1
+    17    17:37     8      6      0      0    0  diagram:3, printed:3
+    18    18:37     9      5      0      0    0  printed:3, diagram:2
+    19    19:16    21     10      2      0    0  printed:7, diagram:2, handwriting:1
+    20    20:35    12      8      0      0    0  printed:6, diagram:1, handwriting:1
+    21    21:32     9      7      0      0    0  printed:6, handwriting:1
+    22    22:13     7      7      0      0    0  printed:7
+    23    22:54     7      7      0      0    0  printed:6, diagram:1
+    24    23:37     9     11      0      0    0  printed:10, diagram:1
+    25    24:23    13     15      0      0    0  printed:14, diagram:1
+    26    25:59    16     10      0      0    0  printed:8, diagram:1, handwriting:1
+    27    26:58    16     11      0      0    0  printed:8, diagram:2, handwriting:1
+    28    27:57    16      9      0      0    0  printed:6, diagram:3
+    29    29:25    15      5      0      0    0  printed:4, diagram:1
+    30    30:26    12      4      0      0    0  printed:3, diagram:1
+    31    31:21     8      2      0      0    0  printed:2
+    32    32:00     8      2      0      0    0  printed:2
+    33    32:38    12      3      0      0    0  printed:3
+    34    33:29    20     11      0      0    0  printed:9, handwriting:1, diagram:1
+
+CONFIDENCE-WEIGHTED MERGE
+=========================
+  288 board item(s): {'board': 263, 'needs_transcript': 25}
+  173 corroborated by speech (60%)
+
+CROSS-MODAL REFERENCE RESOLUTION
+================================
+  4/5 mention(s) linked (1 typed). The rate is not the metric - see below.
+  no adjudication at reference_links_NeNACi3Ezas.json; precision unmeasured
+
+ONE SECTION IN FULL
+===================
+
+  section 1  1:30-2:31
+
+  spoken:
+    [explanation] If you look carefully, a ship is clearly carved on this stone.
+    [derivation ] This is a solid proof that the ancient oceanic trade on the Indian coast was
+    [derivation ] The ancient silk routes.
+    [derivation ] If you talk about the biggest and most famous physical trade web of the pre 
+
+  board:
+    b4r0 [printed    ] conf 0.98 board             '3000 BCE / 7th Cent / 13th Cent / Coastal trade lin / distance'
+    b4r1 [printed    ] conf 0.99 board             'Animated UPSC and / Competitive Exams Prep'
+    b5r0 [printed    ] conf 0.91 board             '10century m / lusei / 生 / Con / ni'
+    b5r1 [printed    ] conf 0.65 board             'e'
+    b5r2 [printed    ] conf 0.00 needs_transcript  ''
+
+  cross-modal links:
+    2:16 'look at this' -> board 7 region 1 [printed] score 0.6991
+
+##############################################################################
 # OgbBtDCNELA
 ##############################################################################
 
@@ -18,31 +104,35 @@ ALIGNMENT COVERAGE
 FUSED SECTIONS
 ==============
    sec     time  sent  board  links  hints  off  dominant board labels
-     0     0:00    10     24      4      2    1  printed:9, equation:8, diagram:6
-     1     1:05    10     18      1      2    0  printed:10, handwriting:3, equation:3
-     2     1:48     9     22      1      0    0  printed:13, handwriting:3, equation:3
-     3     3:12     8     16      1      0    0  printed:7, diagram:5, handwriting:3
-     4     4:14     6     20      0      1    0  printed:7, equation:7, diagram:3
-     5     5:10     8     17      0      0    0  equation:8, printed:5, diagram:3
-     6     6:40    19     27      0      1    0  printed:9, equation:7, diagram:6
-     7     8:50     3      9      0      0    0  handwriting:3, equation:3, printed:2
-     8     9:30    11     12      0      0    0  equation:5, printed:4, diagram:3
-     9    11:04     8     18      0      0    0  equation:8, printed:6, diagram:3
-    10    12:22     7     13      2      0    0  equation:8, printed:3, diagram:1
-    11    13:24    14      6      0      1    2  equation:3, printed:2, handwriting:1
+     0     0:00    10     24      4      1    2  handwriting:11, printed:7, diagram:6
+     1     1:05    10     18      1      2    0  handwriting:8, printed:5, diagram:5
+     2     1:48     9     22      1      0    0  handwriting:9, diagram:7, printed:6
+     3     3:12     8     16      1      0    0  diagram:8, printed:5, handwriting:2
+     4     4:14     6     20      0      1    0  diagram:6, printed:6, equation:5
+     5     5:10     8     17      0      0    0  printed:8, equation:4, diagram:3
+     6     6:40    19     27      0      1    0  diagram:11, printed:8, handwriting:7
+     7     8:50     3      9      1      0    0  diagram:4, printed:4, handwriting:1
+     8     9:30    11     12      1      0    0  handwriting:4, printed:4, diagram:3
+     9    11:04     8     18      0      0    0  handwriting:7, printed:4, diagram:4
+    10    12:22     7     13      2      0    0  handwriting:5, printed:3, equation:3
+    11    13:24    14      6      0      0    3  printed:3, handwriting:2, diagram:1
 
 CONFIDENCE-WEIGHTED MERGE
 =========================
-  202 board item(s): {'board': 185, 'needs_transcript': 17}
-  62 corroborated by speech (31%)
+  202 board item(s): {'board': 174, 'needs_transcript': 28}
+  60 corroborated by speech (30%)
 
 CROSS-MODAL REFERENCE RESOLUTION
 ================================
-  8/11 mention(s) linked (5 typed). The rate is not the metric - see below.
+  9/11 mention(s) linked (5 typed). The rate is not the metric - see below.
 
-CROSS-MODAL REFERENCES: precision 100% (7/7 links right), recall 100%, abstained correctly on 3/3
+CROSS-MODAL REFERENCES: precision 88% (7/8 links right), recall 100%, abstained correctly on 2/3
 
-  10 adjudicated mention(s): 7 linked, 3 had no captured referent
+  10 adjudicated mention(s): 8 linked, 3 had no captured referent
+
+  wrong links:
+      570s 'this formula' -> board 17  (linked when nothing was captured)
+          the magnification formula v.mu1/u.mu2; not captured
 
 ONE SECTION IN FULL
 ===================
@@ -51,80 +141,179 @@ ONE SECTION IN FULL
 
   spoken:
     [off_topic  ] Hello everyone.  [off-topic]
-    [exam_hint  ] This is here, your physics master teacher at vedantu, and today we are going
+    [off_topic  ] This is here, your physics master teacher at vedantu, and today we are going  [off-topic]
     [exam_hint  ] So just before your examination, or while you are preparing for this chapter
     [derivation ] So let's get started, and the first important thing that I want to talk abou
 
   board:
-    b0r0 [equation   ] conf 0.70 board             '\\operatorname{IGS}'
-    b0r1 [equation   ] conf 0.70 board             '\\operatorname{EE}'
+    b0r0 [handwriting] conf 0.81 board             'ice'
+    b0r1 [handwriting] conf 0.99 board             'ee'
     b0r2 [printed    ] conf 1.00 board             'et into / other'
-    b0r3 [printed    ] conf 1.00 board             'ts.'
+    b0r3 [handwriting] conf 0.95 board             'its .'
     b0r4 [printed    ] conf 0.99 board             'Vedar / LIVE ONLINE TUT'
 
   cross-modal links:
-    0:28 'over here' -> board 2 region 3 [printed] score 0.6313
+    0:28 'over here' -> board 2 region 3 [printed] score 0.61
     0:36 'over here' -> board 2 region 3 [printed] score 0.6396
-    0:45 'over here' -> board 2 region 3 [printed] score 0.5982
+    0:45 'over here' -> board 2 region 3 [printed] score 0.5828
     0:56 'over here' -> board 3 region 2 [diagram] score 0.5764
 
 ##############################################################################
-# riXcZT2ICjA
+# Qsp83eML1KU
 ##############################################################################
 
 ALIGNMENT COVERAGE
 ==================
-  sections                    10
-  boards                      14
-  sections_with_board         10
+  sections                    11
+  boards                      28
+  sections_with_board         11
   section_coverage            1.0
-  boards_attached             14
+  boards_attached             28
   board_coverage              1.0
-  mean_boards_per_section     2.6
-  multi_section_boards        10
+  mean_boards_per_section     4.18
+  multi_section_boards        16
   tolerance_seconds           15
 
 FUSED SECTIONS
 ==============
    sec     time  sent  board  links  hints  off  dominant board labels
-     0     0:00    19     11      0      0    1  equation:11
-     1     1:52     9     20      1      0    0  equation:15, diagram:4, handwriting:1
-     2     2:35    12     25      1      0    0  equation:17, diagram:6, handwriting:2
-     3     3:26    14     28      1      0    0  equation:20, diagram:5, handwriting:2
-     4     5:17    13     10      1      0    0  diagram:6, equation:4
-     5     6:35    14      6      0      0    0  diagram:5, equation:1
-     6     7:50     9      6      1      0    0  diagram:3, equation:2, handwriting:1
-     7     8:21    10      7      0      0    0  equation:3, diagram:2, handwriting:1
-     8     9:21    15      8      0      0    0  printed:5, diagram:2, equation:1
-     9    10:47     8      6      0      0    0  diagram:2, equation:2, printed:1
+     0     0:06    24      7      0      0    0  printed:7
+     1     3:19    11      5      0      0    0  printed:5
+     2     4:51    12      5      0      0    0  printed:5
+     3     6:37    20      6      0      0    0  printed:6
+     4     9:30     4      3      0      0    0  printed:3
+     5    10:17    10      5      0      0    0  printed:5
+     6    11:34     8      4      0      0    0  printed:4
+     7    12:52     8      4      0      0    0  printed:4
+     8    14:13     6      2      0      0    0  printed:2
+     9    15:13     5      2      0      0    0  printed:2
+    10    16:02    20      4      0      0    3  printed:4
 
 CONFIDENCE-WEIGHTED MERGE
 =========================
-  127 board item(s): {'board': 126, 'needs_transcript': 1}
-  3 corroborated by speech (2%)
+  47 board item(s): {'board': 47}
+  45 corroborated by speech (96%)
 
 CROSS-MODAL REFERENCE RESOLUTION
 ================================
-  5/14 mention(s) linked (2 typed). The rate is not the metric - see below.
-  no adjudication at reference_links_riXcZT2ICjA.json; precision unmeasured
+  0/0 mention(s) linked (0 typed). The rate is not the metric - see below.
+  no adjudication at reference_links_Qsp83eML1KU.json; precision unmeasured
 
 ONE SECTION IN FULL
 ===================
 
-  section 1  1:52-2:35
+  section 0  0:06-3:19
 
   spoken:
-    [explanation] So let me graph it.
-    [derivation ] So that, is my y is equal to f of x axis, y is equal to f of x axis, and the
-    [example    ] And then let's say this is the point x is equal to 1.
-    [explanation] This over here would be x is equal to negative 1.
+    [derivation ] The making of a global world, the premodern world.
+    [explanation] Many people think globalization is a modern economic system, but it actually
+    [derivation ] People have been trading, migrating and sharing cultures for thousands of ye
+    [derivation ] Throughout history, people traveled long distances for work, knowledge, spir
 
   board:
-    b1r0 [equation   ] conf 0.70 board             '\\mathbb{Q}{\\dot{\\mathbb{N}}}^{\\hat{1}}'
-    b1r1 [equation   ] conf 0.80 board             '\\chi_{-}-1'
-    b1r2 [equation   ] conf 0.95 board             '={\\sim}\\;\\;\\;\\hat{\\chi}\\subset\\Im\\ \\ _{..}\\ \\times\\neq\\ \\trian'
-    b1r3 [equation   ] conf 0.70 board             '\\hat{\\mathbf{v}}({\\boldsymbol{x}})'
-    b1r4 [equation   ] conf 0.95 board             '\\chi-\\cdot'
+    b0r0 [printed    ] conf 0.77 board             'jun.'
+    b1r0 [printed    ] conf 0.99 board             'The Making of a Global World / GB / GRADEBOOSTER / 1. The Prem'
+    b2r0 [printed    ] conf 1.00 board             'The Making of a Global World / GB / GRADEBOOSTER / 1.The Premo'
+    b3r0 [printed    ] conf 0.99 board             '1.The Premodern World / ARCTIC OCEAN / GB / GRADEBOOSTER / 1.1'
+    b4r0 [printed    ] conf 0.99 board             '1.The Premodern World / ÀRCTIC OCEAN / GB / GRADEBOOSTER / 1.1'
 
-  cross-modal links:
-    2:22 'over here' -> board 2 region 7 [equation] score 0.4884
+##############################################################################
+# _4AKieflbQc
+##############################################################################
+
+ALIGNMENT COVERAGE
+==================
+  sections                    8
+  boards                      15
+  sections_with_board         8
+  section_coverage            1.0
+  boards_attached             15
+  board_coverage              1.0
+  mean_boards_per_section     3.5
+  multi_section_boards        11
+  tolerance_seconds           15
+
+FUSED SECTIONS
+==============
+   sec     time  sent  board  links  hints  off  dominant board labels
+     0     0:00    13      7      0      3    3  diagram:4, handwriting:2, printed:1
+     1     1:08    10      9      0      1    0  printed:5, diagram:4
+     2     1:49    22     13      0      0    1  printed:10, equation:1, handwriting:1
+     3     3:06     8      9      0      0    0  printed:5, diagram:2, handwriting:2
+     4     4:13     9      5      0      2    0  handwriting:2, diagram:2, printed:1
+     5     4:51    15      5      0      0    0  diagram:4, printed:1
+     6     5:44     8     11      0      0    0  diagram:6, printed:4, handwriting:1
+     7     6:29     9      8      0      0    2  printed:4, diagram:3, handwriting:1
+
+CONFIDENCE-WEIGHTED MERGE
+=========================
+  67 board item(s): {'board': 65, 'needs_transcript': 2}
+  31 corroborated by speech (46%)
+
+CROSS-MODAL REFERENCE RESOLUTION
+================================
+  0/1 mention(s) linked (0 typed). The rate is not the metric - see below.
+  no adjudication at reference_links__4AKieflbQc.json; precision unmeasured
+
+ONE SECTION IN FULL
+===================
+
+  section 0  0:00-1:07
+
+  spoken:
+    [off_topic  ] Hello everybody, this is digraj Singh Rajput, welcome to our channel.  [off-topic]
+    [off_topic  ] Welcome to this session of sure shot series, where we have today chapter of   [off-topic]
+    [explanation] This chapter is a lovely chapter, a great chapter and I will tell you that I
+    [explanation] Because it is sure that what should come from this chapter.
+
+  board:
+    b0r0 [handwriting] conf 0.62 board             'su / gift / self'
+    b0r1 [handwriting] conf 0.77 board             '1 Globalisation'
+    b1r0 [diagram    ] conf 1.00 board             "{'image': 'D:\\\\NLP project\\\\data\\\\cache\\\\_4AKieflbQc\\\\regions\\"
+    b1r1 [diagram    ] conf 1.00 board             "{'image': 'D:\\\\NLP project\\\\data\\\\cache\\\\_4AKieflbQc\\\\regions\\"
+    b1r2 [printed    ] conf 0.98 board             'society C-7.4 Traces the / Enumerate the / beginning and impor'
+
+##############################################################################
+# live_simulation
+##############################################################################
+
+ALIGNMENT COVERAGE
+==================
+  sections                    2
+  boards                      0
+  sections_with_board         0
+  section_coverage            0.0
+  boards_attached             0
+  board_coverage              0.0
+  mean_boards_per_section     0.0
+  multi_section_boards        0
+  tolerance_seconds           15
+
+FUSED SECTIONS
+==============
+   sec     time  sent  board  links  hints  off  dominant board labels
+     0     0:00    19      0      0      4    1  
+     1     1:59    11      0      0      0    0  
+
+CONFIDENCE-WEIGHTED MERGE
+=========================
+  0 board item(s): {}
+  0 corroborated by speech (0%)
+
+CROSS-MODAL REFERENCE RESOLUTION
+================================
+  0/8 mention(s) linked (3 typed). The rate is not the metric - see below.
+  no adjudication at reference_links_live_simulation.json; precision unmeasured
+
+ONE SECTION IN FULL
+===================
+
+  section 0  0:00-1:59
+
+  spoken:
+    [off_topic  ] Hello everyone, this is Shreyas here, your physics master teacher at Vedantu  [off-topic]
+    [exam_hint  ] And today we are going to revise the entire chapter of Reoptics, which is ve
+    [exam_hint  ] So just before your examination or while you are preparing for this chapter 
+    [derivation ] So let's get started.
+
+  board:
