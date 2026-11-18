@@ -1,0 +1,290 @@
+[
+  {
+    "video_id": "NeNACi3Ezas",
+    "min_gap_seconds": 10,
+    "boards": 98,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "animated"
+  },
+  {
+    "video_id": "NeNACi3Ezas",
+    "min_gap_seconds": 12,
+    "boards": 91,
+    "words_off_the_boards": 28,
+    "words_lost_to_the_pipeline": 10,
+    "examples": [
+      "breaks",
+      "competi",
+      "competiti",
+      "neere",
+      "october",
+      "ompetitive",
+      "pape",
+      "poxe",
+      "subscribe",
+      "young"
+    ],
+    "lecture": "animated"
+  },
+  {
+    "video_id": "NeNACi3Ezas",
+    "min_gap_seconds": 15,
+    "boards": 81,
+    "words_off_the_boards": 54,
+    "words_lost_to_the_pipeline": 21,
+    "examples": [
+      "approached",
+      "becomes",
+      "breaks",
+      "commercee",
+      "competiti",
+      "echor",
+      "frac",
+      "gamma",
+      "join",
+      "lidsc",
+      "mpetitiv",
+      "nated"
+    ],
+    "lecture": "animated"
+  },
+  {
+    "video_id": "NeNACi3Ezas",
+    "min_gap_seconds": 18,
+    "boards": 70,
+    "words_off_the_boards": 61,
+    "words_lost_to_the_pipeline": 22,
+    "examples": [
+      "approached",
+      "breaks",
+      "ceco",
+      "commercee",
+      "competiti",
+      "echor",
+      "frac",
+      "gamma",
+      "lidsc",
+      "mpetitiv",
+      "nated",
+      "neere"
+    ],
+    "lecture": "animated"
+  },
+  {
+    "video_id": "NeNACi3Ezas",
+    "min_gap_seconds": 20,
+    "boards": 63,
+    "words_off_the_boards": 83,
+    "words_lost_to_the_pipeline": 29,
+    "examples": [
+      "approached",
+      "breaks",
+      "ceco",
+      "commercee",
+      "competiti",
+      "echor",
+      "factory",
+      "frac",
+      "gamma",
+      "gatt",
+      "lidsc",
+      "marshall"
+    ],
+    "lecture": "animated"
+  },
+  {
+    "video_id": "NeNACi3Ezas",
+    "min_gap_seconds": 25,
+    "boards": 47,
+    "words_off_the_boards": 159,
+    "words_lost_to_the_pipeline": 47,
+    "examples": [
+      "approached",
+      "balancing",
+      "becomes",
+      "breaks",
+      "building",
+      "ceco",
+      "center",
+      "citd",
+      "colonisers",
+      "colonized",
+      "competi",
+      "constructed"
+    ],
+    "lecture": "animated"
+  },
+  {
+    "video_id": "fSBg_3qTmwI",
+    "min_gap_seconds": 10,
+    "boards": 15,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "whiteboard"
+  },
+  {
+    "video_id": "fSBg_3qTmwI",
+    "min_gap_seconds": 12,
+    "boards": 15,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "whiteboard"
+  },
+  {
+    "video_id": "fSBg_3qTmwI",
+    "min_gap_seconds": 15,
+    "boards": 15,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "whiteboard"
+  },
+  {
+    "video_id": "fSBg_3qTmwI",
+    "min_gap_seconds": 20,
+    "boards": 15,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "whiteboard"
+  },
+  {
+    "video_id": "OgbBtDCNELA",
+    "min_gap_seconds": 10,
+    "boards": 24,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "slides (physics)"
+  },
+  {
+    "video_id": "OgbBtDCNELA",
+    "min_gap_seconds": 15,
+    "boards": 21,
+    "words_off_the_boards": 19,
+    "words_lost_to_the_pipeline": 10,
+    "examples": [
+      "epsilon",
+      "isize",
+      "lambda",
+      "live",
+      "nabla",
+      "online",
+      "prime",
+      "sqrt",
+      "thermormal",
+      "travels"
+    ],
+    "lecture": "slides (physics)"
+  },
+  {
+    "video_id": "OgbBtDCNELA",
+    "min_gap_seconds": 20,
+    "boards": 19,
+    "words_off_the_boards": 26,
+    "words_lost_to_the_pipeline": 13,
+    "examples": [
+      "candle",
+      "epsilon",
+      "isize",
+      "lambda",
+      "live",
+      "nabla",
+      "online",
+      "prime",
+      "prominent",
+      "realimage",
+      "sqrt",
+      "thermormal"
+    ],
+    "lecture": "slides (physics)"
+  },
+  {
+    "video_id": "Qsp83eML1KU",
+    "min_gap_seconds": 10,
+    "boards": 28,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "slides (history)"
+  },
+  {
+    "video_id": "Qsp83eML1KU",
+    "min_gap_seconds": 15,
+    "boards": 27,
+    "words_off_the_boards": 3,
+    "words_lost_to_the_pipeline": 1,
+    "examples": [
+      "silveraruer"
+    ],
+    "lecture": "slides (history)"
+  },
+  {
+    "video_id": "Qsp83eML1KU",
+    "min_gap_seconds": 20,
+    "boards": 26,
+    "words_off_the_boards": 3,
+    "words_lost_to_the_pipeline": 1,
+    "examples": [
+      "silveraruer"
+    ],
+    "lecture": "slides (history)"
+  },
+  {
+    "video_id": "_4AKieflbQc",
+    "min_gap_seconds": 10,
+    "boards": 15,
+    "words_off_the_boards": 0,
+    "words_lost_to_the_pipeline": 0,
+    "examples": [],
+    "lecture": "slides (economics)"
+  },
+  {
+    "video_id": "_4AKieflbQc",
+    "min_gap_seconds": 15,
+    "boards": 13,
+    "words_off_the_boards": 52,
+    "words_lost_to_the_pipeline": 36,
+    "examples": [
+      "across",
+      "advances",
+      "affordable",
+      "allow",
+      "allowed",
+      "businesses",
+      "cheaper",
+      "conduct",
+      "containers",
+      "deliver",
+      "delivery",
+      "ease"
+    ],
+    "lecture": "slides (economics)"
+  },
+  {
+    "video_id": "_4AKieflbQc",
+    "min_gap_seconds": 20,
+    "boards": 11,
+    "words_off_the_boards": 57,
+    "words_lost_to_the_pipeline": 38,
+    "examples": [
+      "across",
+      "advances",
+      "affordable",
+      "allow",
+      "allowed",
+      "board",
+      "businesses",
+      "cheaper",
+      "conduct",
+      "containers",
+      "deliver",
+      "delivery"
+    ],
+    "lecture": "slides (economics)"
+  }
+]

@@ -35,6 +35,9 @@ from pathlib import Path
 
 import numpy as np
 
+from lecturelens.vision.video_type import classify as classify_video
+from lecturelens.vision.video_type import settings_for
+
 log = logging.getLogger(__name__)
 
 # SSIM is computed on a small grayscale image: board changes are large-scale
@@ -451,6 +454,17 @@ def extract_keyframes(
             threshold = 1.0 - (ssim_threshold if ssim_threshold is not None else 0.85)
             mode = f"fixed(ssim={ssim_threshold})"
 
+        # What kind of video this is, judged from its own change scores. This
+        # was meant to adapt the gaps per type; measurement showed that every
+        # board dropped costs content a student needs, so `SETTINGS` overrides
+        # nothing and this is a label recorded with the keyframes. The call is
+        # kept rather than inlined because the override path is the thing a
+        # future measurement would re-open, and it should re-open here.
+        video_type = classify_video(scores, duration, threshold)
+        overrides = settings_for(video_type)
+        min_gap_seconds = overrides.get("min_gap_seconds", min_gap_seconds)
+        max_gap_seconds = overrides.get("max_gap_seconds", max_gap_seconds)
+
         peaks = _local_maxima(scores, threshold)
         # Strongest first, so that when two changes fall inside one min_gap the
         # better-evidenced one is the one kept.
@@ -535,6 +549,12 @@ def extract_keyframes(
         "threshold_mode": mode,
         "median_count": median_count,
         "roi": list(roi) if roi else None,
+        # What the picture's behaviour says this lecture is, and the
+        # gaps that followed from it. Recorded so a surprising board
+        # count can be explained rather than guessed at.
+        "video_type": video_type.to_dict(),
+        "min_gap_seconds": min_gap_seconds,
+        "max_gap_seconds": max_gap_seconds,
     }
     log.info(
         "%d keyframes from %d samples: threshold %.4f (%s), %d peaks, "
