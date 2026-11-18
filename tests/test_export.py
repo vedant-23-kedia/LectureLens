@@ -155,3 +155,93 @@ def test_image_paths_become_absolute_urls(tmp_path):
 def test_a_missing_image_is_left_alone(tmp_path):
     html = markdown_to_html("![board](absent.png)", "Test", base=tmp_path)
     assert "absent.png" in html
+
+
+# --------------------------------------------- what the review of a real
+# --------------------------------------------- lecture's notes turned up
+
+def test_unreadable_formulas_do_not_reach_the_page():
+    """pix2tex returns LaTeX for any crop, so a diagram comes back as a
+    formula with unbalanced braces. Rendered, those printed "Missing
+    \begin{array}" in the PDF where an equation should have been."""
+    section = notes(equations=[
+        {"content": r"1{\cfrac{\cfrac{1}{-}}1.{\cfrac{1}{1}}"},
+        {"content": r"\begin{array}{l}{{\mathrm{~[QCD]fiflCQtior]\cdot~}}\end"},
+        {"content": r"f=\frac{R}{2}"},
+    ])
+    out = section_markdown(section, "vid", False)
+
+    assert r"f=\frac{R}{2}" in out
+    assert "cfrac" not in out
+    assert "QCD" not in out
+
+
+def test_the_same_figure_is_not_printed_in_two_sections():
+    """Boards outnumber sections about five to one and most boards belong to
+    two sections, so ten of twenty-three figures appeared twice in one
+    lecture's notes."""
+    figure = {"path": "regions/board_001_r02.png", "area_fraction": 0.5,
+              "content": {"labels": ["Ray diagram"]}}
+    shown: set[str] = set()
+    first = section_markdown(notes(index=0, diagrams=[figure]), "vid", False,
+                             None, shown)
+    second = section_markdown(notes(index=1, diagrams=[figure]), "vid", False,
+                              None, shown)
+
+    assert "board_001_r02.png" in first
+    assert "board_001_r02.png" not in second
+
+
+def test_without_the_shared_record_a_figure_may_repeat():
+    """The de-duplication is the caller's to opt into, so a section rendered
+    on its own still shows its own figures."""
+    figure = {"path": "regions/board_001_r02.png", "area_fraction": 0.5,
+              "content": {"labels": ["Ray diagram"]}}
+    one = section_markdown(notes(diagrams=[figure]), "vid", False)
+    two = section_markdown(notes(diagrams=[figure]), "vid", False)
+    assert "board_001_r02.png" in one and "board_001_r02.png" in two
+
+
+def test_repeated_mentions_of_one_phrase_become_one_line():
+    """Four consecutive lines of `_"over here" ... refers to the printed
+    above._` read as a machine fault rather than a cross-reference, and
+    "the printed above" is not something a person would write."""
+    from lecturelens.export.markdown_export import reference_notes
+
+    links = [
+        {"mention": {"text": "over here", "start": 28}, "region_label": "printed"},
+        {"mention": {"text": "over here", "start": 36}, "region_label": "printed"},
+        {"mention": {"text": "over here", "start": 45}, "region_label": "printed"},
+    ]
+    lines = reference_notes(links)
+
+    assert len(lines) == 1
+    assert "0:28" in lines[0] and "0:36" in lines[0] and "0:45" in lines[0]
+    assert "slide above" in lines[0]
+    assert "the printed above" not in lines[0]
+
+
+def test_a_single_mention_reads_as_the_singular():
+    from lecturelens.export.markdown_export import reference_notes
+
+    lines = reference_notes([
+        {"mention": {"text": "this curve", "start": 56}, "region_label": "diagram"}])
+    assert lines == ['_"this curve" (0:56) refers to the diagram above._']
+
+
+def test_mentions_pointing_at_different_things_stay_apart():
+    from lecturelens.export.markdown_export import reference_notes
+
+    lines = reference_notes([
+        {"mention": {"text": "over here", "start": 10}, "region_label": "printed"},
+        {"mention": {"text": "over here", "start": 20}, "region_label": "diagram"},
+    ])
+    assert len(lines) == 2
+
+
+def test_only_a_couple_of_reference_lines_survive_a_section():
+    from lecturelens.export.markdown_export import reference_notes
+
+    links = [{"mention": {"text": f"phrase {i}", "start": i},
+              "region_label": "printed"} for i in range(10)]
+    assert len(reference_notes(links)) <= 2

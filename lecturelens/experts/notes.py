@@ -33,6 +33,10 @@ import re
 from dataclasses import dataclass, asdict, field
 
 from lecturelens.experts.base import Expert, ExpertOutput
+from lecturelens.latex_quality import (
+    readable_formulas,
+    unattested_relations,
+)
 
 log = logging.getLogger(__name__)
 
@@ -437,6 +441,7 @@ class NotesExpert(Expert):
     def board_pieces(self, section: dict) -> tuple[list[dict], list[dict], list[dict]]:
         """Split board items into readable text, equations and figures."""
         text, equations, diagrams = [], [], []
+        dropped_equations: list[str] = []
         for item in section.get("board_items", []):
             if item.get("confidence", 0) < self.min_board_confidence \
                     and item.get("trust") == "needs_transcript":
@@ -446,7 +451,19 @@ class NotesExpert(Expert):
             label = item.get("label")
             content = item.get("content")
             if label == "equation" and isinstance(content, str) and content.strip():
-                equations.append(item)
+                # Through the formula gate before anything sees it. pix2tex
+                # returns LaTeX for whatever crop it is handed, so a diagram
+                # or a smudge arrives here as a formula with unbalanced
+                # braces - and an unreadable formula in the prompt is worse
+                # than no formula at all. A board headed "Lens Formula &
+                # Magnification" whose formulas were all noise is what made
+                # the summariser invent 1/f = 1/v + 1/u, the mirror formula,
+                # for a lens. See lecturelens.latex_quality.
+                kept = readable_formulas([item])
+                if kept:
+                    equations.append(kept[0])
+                else:
+                    dropped_equations.append(content)
             elif label == "diagram":
                 diagrams.append(item)
             elif label in _TEXT_LABELS and isinstance(content, str) and content.strip():
@@ -457,6 +474,9 @@ class NotesExpert(Expert):
                 cleaned = self.strip_boilerplate(strip_attribution(content))
                 if cleaned and self.is_readable(cleaned):
                     text.append({**item, "content": cleaned})
+        if dropped_equations:
+            log.info("section: dropped %d unreadable formula(s) from the "
+                     "board", len(dropped_equations))
         return text, equations, diagrams
 
     def strip_boilerplate(self, content: str) -> str:
@@ -583,6 +603,26 @@ class NotesExpert(Expert):
                 # revision notes gets memorised.
                 "ungrounded_numbers": ungrounded_numbers(
                     summary, f"{spoken} {board_blob}"),
+                # Formulas in the summary that neither the speech nor the
+                # board states. Recorded as a diagnostic and nothing more:
+                # measured on the physics lecture this was written for, it
+                # flags 7 sections of 12, and most of those flags are wrong -
+                # the lecturer does state the formula, in words that do not
+                # canonicalise to the same string ("mu 1" against \mu_{1},
+                # "sin i" against \sin i). Matching symbolic mathematics
+                # against spontaneous speech is harder than it looks, and a
+                # low-precision flag presented as a defect list would get
+                # ignored and take the real flags with it.
+                #
+                # What actually fixed the fabricated formula was upstream:
+                # keeping unreadable OCR out of the prompt, so the model is
+                # not handed a heading with nothing under it. See
+                # lecturelens.latex_quality and
+                # scripts/check_formula_groundedness.py.
+                "unattested_formulas_unreliable": unattested_relations(
+                    summary, f"{spoken} {board_blob} "
+                    + " ".join(str(e.get('content') or '')
+                               for e in equations)),
             },
         )
         return ExpertOutput(

@@ -25,6 +25,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from lecturelens.latex_quality import readable_formulas
 from lecturelens.schema import format_timestamp
 from lecturelens.vision.figures import (
     figure_caption,
@@ -76,9 +77,62 @@ def diagram_caption(labels: list[str] | None, max_labels: int = 6,
     return caption or "Board diagram"
 
 
+#: What a routed region is called, in words a reader would use. The labels are
+#: the router's class names, and "refers to the printed above" was what came
+#: out of putting one straight into a sentence.
+_REGION_WORDS = {
+    "printed": "slide above",
+    "handwriting": "handwritten note above",
+    "equation": "formula above",
+    "diagram": "diagram above",
+}
+
+
+def reference_notes(links: list[dict], max_lines: int = 2) -> list[str]:
+    """Lines resolving what the lecturer pointed at, without the repetition.
+
+    Resolving "over here" to the thing on screen is one of the more useful
+    things this project does, and printing it once per mention destroyed it:
+    four consecutive lines of `_"over here" at 0:28 refers to the printed
+    above._` read as a machine fault, not as a cross-reference.
+
+    So mentions of the same phrase pointing at the same kind of region become
+    one line carrying every timestamp, and at most a couple of lines are kept
+    per section. The full set stays in the cached notes for anything that
+    wants it.
+    """
+    grouped: dict[tuple[str, str], list[float]] = {}
+    for link in links or []:
+        mention = link.get("mention", {}) or {}
+        phrase = str(mention.get("text", "")).strip()
+        if not phrase:
+            continue
+        label = str(link.get("region_label") or "board item")
+        key = (phrase.lower(), label)
+        grouped.setdefault(key, []).append(float(mention.get("start", 0) or 0))
+
+    lines = []
+    for (phrase, label), starts in list(grouped.items())[:max_lines]:
+        stamps = ", ".join(format_timestamp(s) for s in sorted(starts)[:4])
+        words = _REGION_WORDS.get(label, f"{label} above")
+        plural = "s" if len(starts) > 1 else ""
+        lines.append(f'_"{phrase}" ({stamps}) refer{"" if plural else "s"} '
+                     f'to the {words}._')
+    return lines
+
+
 def section_markdown(notes: dict, video_id: str | None, include_transcript: bool,
-                     base_dir: Path | None = None) -> str:
-    """One section."""
+                     base_dir: Path | None = None,
+                     already_shown: set[str] | None = None) -> str:
+    """One section.
+
+    `already_shown` is the set of figure paths the document has already used.
+    Boards outnumber sections five to one on a slide deck and most boards
+    belong to two sections, so without it the same crop is printed twice -
+    ten of twenty-three figures were duplicated in one physics lecture. It is
+    mutated as figures are emitted, which makes the order of sections part of
+    the result: the first section to use a figure is the one that keeps it.
+    """
     stamp = format_timestamp(notes["start"])
     heading = notes.get("title") or f"Section {notes['index'] + 1}"
     if video_id:
@@ -121,7 +175,12 @@ def section_markdown(notes: dict, video_id: str | None, include_transcript: bool
             mark = " _(uncertain reading)_" if item.get("uncertain") else ""
             lines += [f"> {body}{mark}", ""]
 
-    for item in equations:
+    # Through the quality gate first. pix2tex returns LaTeX for any crop it is
+    # handed, so a diagram or a smudge comes back as a formula with unbalanced
+    # braces, and rendering it printed "Missing \begin{array}" on the page
+    # where an equation should have been. What survives may have been trimmed
+    # of noise the recogniser appended; see lecturelens.latex_quality.
+    for item in readable_formulas(equations):
         latex = _clean_latex(str(item["content"]))
         if latex:
             lines += ["$$", latex, "$$", ""]
@@ -133,10 +192,17 @@ def section_markdown(notes: dict, video_id: str | None, include_transcript: bool
         path = image_path(item)
         if not path:
             continue
+        if already_shown is not None:
+            if path in already_shown:
+                continue
+            already_shown.add(path)
         labels = (item.get("content") or {}).get("labels") if isinstance(
             item.get("content"), dict) else None
         caption = figure_caption(labels, notes.get("title") or "")
         shown = relative_image_path(path, base_dir)
+        # The caption once, as the alt text and the visible line both. It was
+        # printed twice before - once as alt text, once as italics underneath -
+        # which doubled every OCR-derived caption on the page.
         lines += [f"![{caption}]({shown})", f"*{caption}*", ""]
 
     if notes.get("exam_hints"):
@@ -144,14 +210,9 @@ def section_markdown(notes: dict, video_id: str | None, include_transcript: bool
         # Verbatim, deliberately: a hint rewritten is a hint lost.
         lines += [f"- {h}" for h in notes["exam_hints"]] + [""]
 
-    for link in notes.get("references") or []:
-        mention = link.get("mention", {})
-        lines += [
-            f"_\"{mention.get('text', '')}\" at "
-            f"{format_timestamp(mention.get('start', 0))} refers to the "
-            f"{link.get('region_label', 'board item')} above._",
-            "",
-        ]
+    reference_lines = reference_notes(notes.get("references") or [])
+    for line in reference_lines:
+        lines += [line, ""]
 
     if include_transcript and notes.get("explained"):
         lines += ["<details><summary>Full transcript of this section</summary>", ""]
@@ -197,8 +258,12 @@ def build_markdown(
         out += [""]
 
     out += ["---", ""]
+    # One document-wide record of which figures have been printed, so a board
+    # shared by two sections does not put the same crop on the page twice.
+    already_shown: set[str] = set()
     for notes in sections:
-        out.append(section_markdown(notes, video_id, include_transcript, base_dir))
+        out.append(section_markdown(notes, video_id, include_transcript,
+                                    base_dir, already_shown))
         out.append("---")
         out.append("")
     return "\n".join(out).rstrip() + "\n"

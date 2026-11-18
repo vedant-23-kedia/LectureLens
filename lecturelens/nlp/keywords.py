@@ -59,7 +59,8 @@ def extract_keywords(
             use_mmr=True,       # diversify: 15 variants of one phrase is useless
             diversity=0.5,
         )
-        return [(phrase, float(score)) for phrase, score in pairs]
+        return real_phrases(
+            [(phrase, float(score)) for phrase, score in pairs], text)
     except Exception as exc:
         log.warning("KeyBERT unavailable (%s); falling back to frequency", exc)
         counts = Counter(
@@ -68,6 +69,40 @@ def extract_keywords(
         )
         total = sum(counts.values()) or 1
         return [(word, count / total) for word, count in counts.most_common(top_n)]
+
+
+def is_contiguous_phrase(phrase: str, text: str) -> bool:
+    """Does this multi-word phrase actually occur in the text?
+
+    KeyBERT builds its candidates with a CountVectorizer that removes English
+    stopwords *before* forming n-grams, so "refracting surfaces and mu is the
+    relative refractive index" yields the bigram `surfaces mu`. The phrase was
+    never said, never written and means nothing; it is an artefact of the
+    stopword step. One physics lecture published `surfaces mu`, `case
+    mirrors`, `example observing` and `concepts formulas` as its key terms.
+
+    Requiring a multi-word term to appear contiguously removes exactly those
+    and keeps the real ones - `relative refractive`, `principal axis`,
+    `virtual image` - because a genuine term is a phrase people say whole.
+    Single words are exempt: they cannot be straddling anything.
+    """
+    words = phrase.split()
+    if len(words) < 2:
+        return True
+    joined = r"[\s\-]+".join(re.escape(word) for word in words)
+    return re.search(r"\b" + joined + r"\b", text, re.IGNORECASE) is not None
+
+
+def real_phrases(pairs, text: str) -> list[tuple[str, float]]:
+    """Drop the candidates that the stopword step invented."""
+    kept, dropped = [], []
+    for phrase, score in pairs:
+        (kept if is_contiguous_phrase(phrase, text) else dropped).append(
+            (phrase, score))
+    if dropped:
+        log.debug("dropped %d phantom key term(s): %s", len(dropped),
+                  ", ".join(p for p, _ in dropped[:6]))
+    return kept
 
 
 def vocabulary_from_text(text: str, min_length: int = 4) -> set[str]:

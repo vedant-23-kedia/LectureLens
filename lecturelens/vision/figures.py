@@ -24,6 +24,7 @@ Comparison is by the same downscaled grey SSIM the keyframe detector uses, so
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -119,6 +120,7 @@ def figure_caption(labels: list[str] | None, section_title: str = "",
     cleaned = [
         str(label).strip() for label in (labels or [])
         if str(label).strip() and not is_attribution(str(label))
+        and is_caption_worthy(str(label))
     ]
     if cleaned:
         caption = ", ".join(cleaned[:max_labels])
@@ -128,6 +130,39 @@ def figure_caption(labels: list[str] | None, section_title: str = "",
 
     title = (section_title or "").strip()
     return f"Figure from the board — {title}" if title else "Figure from the board"
+
+
+#: A label has to be a word before it can be part of a caption. These are the
+#: shapes that were not, taken from one physics lecture's output: a stray
+#: delimiter, a fragment of a broken brace, a bare figure letter. Published as
+#: captions they produced `*>*` and `*F1}, (a), (b)*` under real diagrams.
+_CAPTION_JUNK = re.compile(r"""
+    ^[^0-9A-Za-z]*$          # nothing but punctuation
+  | [{}\\$]                  # a leftover of LaTeX, or a broken brace
+  | ^\(?[a-z]\)?$            # (a), (b) - a figure letter, not a caption
+""", re.VERBOSE)
+
+
+def is_caption_worthy(label: str) -> bool:
+    """Would this label tell a reader anything about the figure?
+
+    A caption's job is to let someone scanning the page know which figure they
+    are looking at. OCR inside a diagram returns axis letters, stray glyphs
+    and brace fragments alongside the real labels, and joining everything gave
+    captions like `>` and `F1}, (a), (b)` - worse than no caption, because
+    they look like content and carry none.
+
+    Deliberately permissive about single real words: `Object`, `Mirror` and
+    `Focus` are short, uninformative alone, and genuinely what is written on
+    the diagram, so they stay. The test is whether the label is a word, not
+    whether it is a good one.
+    """
+    text = (label or "").strip()
+    if len(text) < 2:
+        return False
+    if _CAPTION_JUNK.search(text):
+        return False
+    return bool(re.search(r"[A-Za-z]{2,}", text))
 
 
 def relative_image_path(path: str, base: Path | None) -> str:

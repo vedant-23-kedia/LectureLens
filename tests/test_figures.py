@@ -159,3 +159,44 @@ def test_identical_crops_score_one(tmp_path):
     path = write_crop(tmp_path, "a.png", 180, mark=50)
     grey = _load_grey(str(path))
     assert looks_same(grey, grey) == pytest.approx(1.0)
+
+
+# ----------------------------------------------------------- the captions
+
+def test_a_stray_glyph_is_not_a_caption():
+    """Published under real diagrams as `*>*` and `*F1}, (a), (b)*` - worse
+    than no caption, because they look like content and carry none."""
+    from lecturelens.vision.figures import is_caption_worthy
+
+    assert not is_caption_worthy(">")
+    assert not is_caption_worthy("F1}")
+    assert not is_caption_worthy("(a)")
+    assert not is_caption_worthy("---")
+    assert not is_caption_worthy("")
+
+
+def test_a_real_word_is_a_caption_even_a_dull_one():
+    """`Object` and `Mirror` are short and uninformative, and they are
+    genuinely what is written on the diagram. The test is whether the label
+    is a word, not whether it is a good one."""
+    from lecturelens.vision.figures import is_caption_worthy
+
+    assert is_caption_worthy("Object")
+    assert is_caption_worthy("Mirror 1")
+    assert is_caption_worthy("Focal length")
+
+
+def test_junk_labels_are_filtered_out_of_a_mixed_caption():
+    from lecturelens.vision.figures import figure_caption
+
+    caption = figure_caption(["F1}", "Object", ">", "Mirror", "(b)"])
+    assert "Object" in caption and "Mirror" in caption
+    assert "F1}" not in caption and ">" not in caption
+
+
+def test_a_figure_with_only_junk_labels_falls_back():
+    """Better to say where the figure came from than to print a brace."""
+    from lecturelens.vision.figures import figure_caption
+
+    caption = figure_caption([">", "(a)", "}"], "Spherical mirrors")
+    assert caption == "Figure from the board — Spherical mirrors"
