@@ -1,0 +1,110 @@
+[
+  {
+    "video_id": "_4AKieflbQc",
+    "sections": 8,
+    "summariser": "integrated",
+    "broken_formulas": 0,
+    "repeated_figures": 0,
+    "junk_captions": 0,
+    "phantom_key_terms": 0,
+    "key_terms": 15,
+    "meta_references": 0,
+    "repeated_reference_lines": 0,
+    "ungrounded_numbers": 0,
+    "unreadable_board_lines": 0,
+    "faults": 0,
+    "detail": {
+      "broken_formulas": [],
+      "repeated_figures": [],
+      "junk_captions": [],
+      "phantom_key_terms": [],
+      "meta_references": [],
+      "repeated_reference_lines": [],
+      "ungrounded_numbers": []
+    }
+  },
+  {
+    "video_id": "live_simulation",
+    "sections": 2,
+    "summariser": "textrank",
+    "broken_formulas": 0,
+    "repeated_figures": 0,
+    "junk_captions": 0,
+    "phantom_key_terms": 9,
+    "key_terms": 12,
+    "meta_references": 4,
+    "repeated_reference_lines": 0,
+    "ungrounded_numbers": 0,
+    "unreadable_board_lines": 0,
+    "faults": 13,
+    "detail": {
+      "broken_formulas": [],
+      "repeated_figures": [],
+      "junk_captions": [],
+      "phantom_key_terms": [
+        "drawn reflecting",
+        "lenses mirrors",
+        "example observing",
+        "chapter reoptics",
+        "appear diverge",
+        "angle mirrors",
+        "reflection image",
+        "image twice"
+      ],
+      "meta_references": [
+        "this video",
+        "over here"
+      ],
+      "repeated_reference_lines": [],
+      "ungrounded_numbers": []
+    }
+  },
+  {
+    "video_id": "OgbBtDCNELA",
+    "sections": 12,
+    "summariser": "integrated",
+    "broken_formulas": 0,
+    "repeated_figures": 0,
+    "junk_captions": 0,
+    "phantom_key_terms": 0,
+    "key_terms": 25,
+    "meta_references": 0,
+    "repeated_reference_lines": 0,
+    "ungrounded_numbers": 0,
+    "unreadable_board_lines": 0,
+    "faults": 0,
+    "detail": {
+      "broken_formulas": [],
+      "repeated_figures": [],
+      "junk_captions": [],
+      "phantom_key_terms": [],
+      "meta_references": [],
+      "repeated_reference_lines": [],
+      "ungrounded_numbers": []
+    }
+  },
+  {
+    "video_id": "Qsp83eML1KU",
+    "sections": 11,
+    "summariser": "integrated",
+    "broken_formulas": 0,
+    "repeated_figures": 0,
+    "junk_captions": 0,
+    "phantom_key_terms": 0,
+    "key_terms": 35,
+    "meta_references": 0,
+    "repeated_reference_lines": 0,
+    "ungrounded_numbers": 0,
+    "unreadable_board_lines": 0,
+    "faults": 0,
+    "detail": {
+      "broken_formulas": [],
+      "repeated_figures": [],
+      "junk_captions": [],
+      "phantom_key_terms": [],
+      "meta_references": [],
+      "repeated_reference_lines": [],
+      "ungrounded_numbers": []
+    }
+  }
+]

@@ -314,6 +314,30 @@ INTEGRATED_SYSTEM = (
     "is OCR, so each corrects the other.\n"
     "- Use only what you are given. Do not add facts, examples or formulas "
     "from your own knowledge, however well you know the topic.\n"
+    # The rule below is the one the review of the Ray Optics notes bought. A
+    # board headed "Lens Formula & Magnification" whose formulas had all OCR'd
+    # to noise left a heading with nothing under it, and the model supplied
+    # the mirror formula for a lens: a sign error a student would revise from.
+    # Gating the noise out of the prompt stopped it; saying so explicitly is
+    # the belt to that braces, because the same gap appears whenever OCR fails
+    # on a slide whose heading survived.
+    "- A heading whose content is missing from the records means that content "
+    "was not recovered. Say what the lecture does say about it and stop. Do "
+    "not fill the gap: a board reading 'Lens Formula' with no readable "
+    "formula under it is not an instruction to write the formula you "
+    "remember.\n"
+    "- Never state a formula, a number or a date that is not in what you were "
+    "given. Where symbols were not recovered, describing the relation in "
+    "words is right; inventing the symbols is not.\n"
+    # A lecture on the scramble for Africa said "the late 80s and 90s" and
+    # the notes came back with "the late-1980s and 1990s" - a century wrong,
+    # beside Stanley's 1871 expedition and the fall of Spain. Speech names
+    # decades without their century constantly, and completing one is a guess
+    # that reads as a fact.
+    "- Keep a partial date partial. If the lecture says 'the late 80s', write "
+    "'the late 80s'. Do not supply the century: writing 1980s where the "
+    "lecture meant 1880s puts a wrong fact into notes someone will "
+    "memorise.\n"
     "- Leave out greetings, subscribe requests and anything about the channel.\n"
     "- Keep mathematics inline in LaTeX, as $...$.\n"
     "- Write 80 to 200 words unless there is genuinely less to say."
@@ -678,5 +702,32 @@ def ungrounded_numbers(summary: str, source: str) -> list[str]:
         if any(normalise_number(p) in have
                for p in re.split(r"[\u2013\u2014-]", match) if p):
             continue
+        if is_structural_number(value):
+            continue
         missing.append(match)
     return missing
+
+
+#: Single digits and the first few integers are almost never a claim. They are
+#: list markers ("the three rules are..."), rule numbers, the 0 in a sign
+#: convention, the 1 and 2 in a LaTeX subscript. Flagging them filled the
+#: report with `1, 2, 3` and `3, 0, 0` from two lectures and buried the one
+#: finding that mattered: a summariser turning the spoken "late 80s and 90s"
+#: into 1980 and 1990 - a century wrong, in a lecture about the scramble for
+#: Africa.
+STRUCTURAL_MAX = 12
+
+
+def is_structural_number(value: str) -> bool:
+    """Is this a number that counts or labels, rather than one that claims?
+
+    Deliberately a low ceiling. Twelve keeps list positions and rule numbers
+    out while leaving every year, percentage and quantity in - and missing a
+    fabricated quantity that happens to be small is worth paying for a report
+    somebody actually reads.
+    """
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    return number.is_integer() and 0 <= number <= STRUCTURAL_MAX

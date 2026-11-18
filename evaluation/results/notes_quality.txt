@@ -1,0 +1,25 @@
+NOTES QUALITY - AGAINST A HUMAN REVIEW
+======================================
+
+Each column is a fault a human review of the Ray Optics notes found by reading
+them. Zero is the target. These are the faults that were found and can be
+counted - not a definition of good notes, and not a score.
+
+lecture          secs          by   broken  repeate     junk  phantom     meta  repeate  ungroun  faults
+_4AKieflbQc         8  integrated        0        0        0        0        0        0        0       0
+live_simulation     2    textrank        0        0        0        9        4        0        0      13
+OgbBtDCNELA        12  integrated        0        0        0        0        0        0        0       0
+Qsp83eML1KU        11  integrated        0        0        0        0        0        0        0       0
+
+columns:
+  broken    formulas that will not render
+  repeate   figures printed twice
+  junk      captions of OCR scraps
+  phantom   key terms never said
+  meta      mentions of the recording
+  repeate   excess cross-reference lines
+  ungroun   numbers not in the lecture
+
+what is left, by lecture:
+  live_simulation: key terms never said - drawn reflecting, lenses mirrors, example observing
+  live_simulation: mentions of the recording - this video, over here

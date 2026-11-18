@@ -81,6 +81,11 @@ def steps(lectures: list[str]) -> list[Step]:
             slow=True,
         ),
         Step(
+            "notes_quality", "Notes quality - against a human review",
+            [PY, "scripts/eval_notes_quality.py"],
+            note="counts the faults a review of the Ray Optics notes found",
+        ),
+        Step(
             "phase8_summary", "Phase 8 - summary quality (ROUGE, BERTScore)",
             [PY, "scripts/eval_summaries.py"],
             needs=list(labels.glob("reference_notes_*.json"))[:1]
