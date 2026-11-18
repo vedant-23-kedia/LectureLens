@@ -33,6 +33,7 @@ import re
 from dataclasses import dataclass, asdict, field
 
 from lecturelens.experts.base import Expert, ExpertOutput
+from lecturelens.repair import restore_partial_dates
 from lecturelens.latex_quality import (
     readable_formulas,
     unattested_relations,
@@ -593,6 +594,14 @@ class NotesExpert(Expert):
             equations=[str(e.get("content") or "") for e in equations],
             hints=hints,
         )
+        # A century the model supplied, put back the way the lecture said it.
+        # The prompt asks for this and the model does not always comply: told
+        # explicitly to keep "the late 80s" partial, it wrote "the late 1980s"
+        # again on the lecture the rule was written for. Repairs towards the
+        # source only - it restores the lecture's own ambiguity rather than
+        # deciding which century was meant. See lecturelens.repair.
+        summary, restored_dates = restore_partial_dates(
+            summary, f"{spoken} {board_blob}")
         notes = SectionNotes(
             index=section["index"],
             start=float(section["start"]),
@@ -625,6 +634,10 @@ class NotesExpert(Expert):
                 # An abstractive summariser may choose its own words,
                 # but not its own dates: a fabricated figure in
                 # revision notes gets memorised.
+                # Years whose century the model invented and this put
+                # back. Recorded because a repair that leaves no trace is a
+                # repair nobody can audit.
+                "restored_dates": restored_dates,
                 "ungrounded_numbers": ungrounded_numbers(
                     summary, f"{spoken} {board_blob}"),
                 # Formulas in the summary that neither the speech nor the

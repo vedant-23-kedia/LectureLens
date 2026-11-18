@@ -8,6 +8,7 @@ counted - not a definition of good notes, and not a score.
 lecture          secs          by   broken  repeate     junk  phantom     meta  repeate  ungroun  faults
 _4AKieflbQc         8  integrated        0        0        0        0        0        0        0       0
 live_simulation     2    textrank        0        0        0        9        4        0        0      13
+NeNACi3Ezas        35  integrated        0        0        0        0        0        0        0       0
 OgbBtDCNELA        12  integrated        0        0        0        0        0        0        0       0
 Qsp83eML1KU        11  integrated        0        0        0        0        0        0        0       0
 
