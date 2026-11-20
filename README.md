@@ -500,7 +500,8 @@ One command turns a lecture into four artefacts:
 
 ```bash
 python -m lecturelens.pipeline "https://youtu.be/..." --output notes/
-# notes.md  notes.pdf  quiz.json  concept_map.html
+# notes.md  notes.pdf  notes_full.md  notes_full.pdf
+# quiz.json  concept_map.html
 ```
 
 The notes expert consumes the *fused* section rather than raw text, which is
@@ -510,10 +511,23 @@ lost), board items carry their trust level, and equations reach the PDF as
 equations - rendered through headless Chromium and MathJax rather than
 WeasyPrint, which needs the GTK runtime and cannot typeset LaTeX.
 
+**Two documents, not one.** `notes_full.md` is the record of the lecture: one
+section per keyframe-derived segment, a timestamp on each, the transcript
+folded underneath. That is faithful, and it is not what anyone revises from -
+the animated history lecture came to 11,577 words across 37 headings. So
+`notes.md` is the study document: the same material regrouped into topics,
+one timestamp per topic, no transcripts, one glossary at the end. It runs
+62-75% shorter across the four reference lectures. Nothing enters it that was
+not already in the full record, which is what every claim in it can be traced
+back to - `lecturelens/experts/study.py` says why that separation is the
+thing holding the reorganisation honest. `scripts/rebuild_notes.py` rebuilds
+both from cached notes without re-running the pipeline.
+
 | Artefact | On the reference lecture |
 | --- | --- |
-| `notes.md` | 12 sections, 64 equations, 36 diagrams, 3 exam hints |
-| `notes.pdf` | 5.2MB, diagrams embedded, equations typeset |
+| `notes.md` | 4 topics, 1,700 words, 8 figures |
+| `notes_full.md` | 12 sections, 64 equations, 36 diagrams, 3 exam hints |
+| `notes.pdf` | 2.0MB, diagrams embedded, equations typeset |
 | `quiz.json` | 16 MCQs - 9 understand, 4 apply, 3 remember |
 | `concept_map.html` | 32 concepts, 21 relations |
 

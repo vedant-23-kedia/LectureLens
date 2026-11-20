@@ -70,7 +70,18 @@ hat bar vec dot ddot tilde widehat widetilde overline underline
 stackrel overset underset substack
 longrightarrow rightarrow leftarrow Rightarrow Leftarrow to mapsto
 not nots colon semicolon label ell Re Im forall exists
+perp parallel angle triangle square diamond perp
+leftrightarrow Leftrightarrow uparrow downarrow implies iff
+subset supset subseteq supseteq in notin cup cap emptyset
+max min sup inf det gcd deg bmod pmod
+operatorname mbox textbf textit textsf texttt rm bf it
+nonumber notag phantom hphantom vphantom mathop limsup liminf
 """.split())
+# The last three lines were added after the study document was built. The
+# list was assembled from what pix2tex emits, and a model writing prose
+# reaches for a wider vocabulary: `\perp` and `\parallel` in the transverse
+# and lateral magnification formulas were reported as commands that do not
+# exist, in formulas that render perfectly.
 
 _COMMAND = re.compile(r"\\([A-Za-z]+)")
 _MATHRM = re.compile(r"\\(?:mathrm|text|textrm|mathit|mathbf)\s*\{([^{}]*)\}")

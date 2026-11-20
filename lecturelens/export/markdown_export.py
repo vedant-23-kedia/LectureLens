@@ -123,7 +123,8 @@ def reference_notes(links: list[dict], max_lines: int = 2) -> list[str]:
 
 def section_markdown(notes: dict, video_id: str | None, include_transcript: bool,
                      base_dir: Path | None = None,
-                     already_shown: set[str] | None = None) -> str:
+                     already_shown: set[str] | None = None,
+                     figure_source=None) -> str:
     """One section.
 
     `already_shown` is the set of figure paths the document has already used.
@@ -199,7 +200,11 @@ def section_markdown(notes: dict, video_id: str | None, include_transcript: bool
         labels = (item.get("content") or {}).get("labels") if isinstance(
             item.get("content"), dict) else None
         caption = figure_caption(labels, notes.get("title") or "")
-        shown = relative_image_path(path, base_dir)
+        # A real video frame where the region is unobstructed, rather than
+        # the OCR-preprocessed crop, which has the lecturer flattened out of
+        # it and the patch edge blurred. See lecturelens.vision.source_crop.
+        display = figure_source.display_path(path) if figure_source else path
+        shown = relative_image_path(display, base_dir)
         # The caption once, as the alt text and the visible line both. It was
         # printed twice before - once as alt text, once as italics underneath -
         # which doubled every OCR-derived caption on the page.
@@ -228,6 +233,7 @@ def build_markdown(
     metadata: dict | None = None,
     include_transcript: bool = True,
     base_dir: Path | None = None,
+    cache_dir: Path | None = None,
 ) -> str:
     """The whole document, chapters first."""
     metadata = metadata or {}
@@ -261,12 +267,21 @@ def build_markdown(
     # One document-wide record of which figures have been printed, so a board
     # shared by two sections does not put the same crop on the page twice.
     already_shown: set[str] = set()
+    figure_source = None
+    if cache_dir is not None:
+        from lecturelens.vision.source_crop import FigureSource
+        figure_source = FigureSource(cache_dir)
     for notes in sections:
         out.append(section_markdown(notes, video_id, include_transcript,
-                                    base_dir, already_shown))
+                                    base_dir, already_shown, figure_source))
         out.append("---")
         out.append("")
-    return "\n".join(out).rstrip() + "\n"
+
+    # The same tidy-up the PDF renderer applies, done once here so that the
+    # Markdown and the PDF agree. See lecturelens.mathtext.
+    from lecturelens.mathtext import tidy_math
+
+    return tidy_math("\n".join(out))[0].rstrip() + "\n"
 
 
 def write_markdown(markdown: str, path: str | Path) -> Path:

@@ -38,6 +38,57 @@ SAME_FIGURE = 0.88
 MAX_PER_SECTION = 3
 
 
+#: A figure smaller than this in either direction is a fragment, not a
+#: picture. Measured against what was actually published: crops of 103x27 and
+#: 36x106 pixels reached the page, where they print as a smear a centimetre
+#: wide and tell the reader nothing.
+MIN_SIDE = 90
+
+#: Width over height, or its reciprocal. A real diagram is not a ribbon.
+#: `21x216` and `18x211` were published; both are slivers of a slide edge.
+MAX_ASPECT = 7.0
+
+#: Canny edge density below which a crop carries no visible content. Two
+#: published figures scored under 0.004 and are, to the eye, blank - the
+#: remains of a region where the lecturer was erased and the patch filled.
+MIN_EDGE_DENSITY = 0.006
+
+
+def carries_content(path: str) -> bool:
+    """Is there a picture here at all?
+
+    Three ways a crop reaches the page carrying nothing: it is too small to
+    read, it is a sliver of an edge rather than a figure, or it is the
+    flattened patch left where a person was removed. The first two are
+    geometry and the third is measured as edge density, because a flattened
+    patch is smooth and anything drawn is not.
+
+    An unreadable image counts as content so that a missing file or an
+    unsupported format never silently empties the notes - the gate is here to
+    drop blanks, not to be another way for figures to disappear.
+    """
+    import cv2
+
+    image = cv2.imread(str(path))
+    if image is None:
+        return True
+
+    height, width = image.shape[:2]
+    if min(height, width) < MIN_SIDE:
+        log.debug("figure %s: %dx%d is below the minimum side", path, width, height)
+        return False
+    if max(width / max(height, 1), height / max(width, 1)) > MAX_ASPECT:
+        log.debug("figure %s: %dx%d is a sliver", path, width, height)
+        return False
+
+    grey = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    density = float(cv2.Canny(grey, 50, 150).mean()) / 255.0
+    if density < MIN_EDGE_DENSITY:
+        log.debug("figure %s: edge density %.4f, nothing visible", path, density)
+        return False
+    return True
+
+
 def _load_grey(path: str):
     import cv2
 
@@ -76,6 +127,11 @@ def area(item: dict) -> float:
 def select_figures(diagrams: list[dict], max_per_section: int = MAX_PER_SECTION,
                    same: float = SAME_FIGURE) -> list[dict]:
     """The figures worth showing, in the order they appeared."""
+    # Blanks and slivers go first, before deduplication: two blank crops are
+    # near-identical, so letting them through to the SSIM pass would merge
+    # them into one blank crop and publish it.
+    diagrams = [item for item in diagrams
+                if carries_content(image_path(item) or "")]
     if len(diagrams) <= 1:
         return list(diagrams)
 

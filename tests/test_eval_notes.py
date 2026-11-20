@@ -225,3 +225,31 @@ def test_the_report_names_what_is_left():
 
 def test_the_report_handles_having_nothing_to_score():
     assert "no notes" in report([]).lower()
+
+
+def test_a_formula_with_words_in_it_is_not_counted_as_broken():
+    r"""The column says "will not render", so the test is renderability, not
+    trustworthiness. `is_readable_formula` rejects any word inside `\text{}`
+    that is not a known quantity name - right for pix2tex output, wrong for
+    a formula a model wrote in prose. It counted this one as broken, and it
+    renders."""
+    from lecturelens.evaluation.eval_notes import count_broken_formulas
+    markdown = ("$$\n"
+                r"m = -\frac{v}{u} = \frac{\text{height of image}}"
+                r"{\text{height of object}}"
+                "\n$$\n")
+    assert count_broken_formulas(markdown) == (0, [])
+
+
+def test_unbalanced_braces_are_still_counted():
+    r"""The original fault: pix2tex output that printed "Missing
+    \begin{array}" where an equation should have been."""
+    from lecturelens.evaluation.eval_notes import count_broken_formulas
+    count, _ = count_broken_formulas("$$\n" + r"\frac{1}{f" + "\n$$\n")
+    assert count == 1
+
+
+def test_an_invented_command_is_still_counted():
+    from lecturelens.evaluation.eval_notes import count_broken_formulas
+    count, _ = count_broken_formulas("$$\n" + r"\roulos{x}" + "\n$$\n")
+    assert count == 1

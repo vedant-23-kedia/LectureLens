@@ -214,3 +214,18 @@ def test_inline_and_display_mathematics_are_both_checked():
     display = r"we have \[a=b+c\] here"
     assert unattested_relations(inline, "") == unattested_relations(display, "")
     assert unattested_relations(inline, "") != []
+
+
+def test_standard_commands_a_writer_uses_are_known():
+    r"""The list was assembled from what pix2tex emits. A model writing
+    prose reaches wider: `\perp` and `\parallel`, in the transverse and
+    lateral magnification formulas, were reported as commands that do not
+    exist - in formulas that render perfectly."""
+    from lecturelens.latex_quality import unknown_commands
+    assert unknown_commands(r"m_{\perp}= \frac{h_i}{h_o}= \frac{v}{u}") == []
+    assert unknown_commands(r"m_{\parallel}= \frac{v^{2}}{u^{2}}") == []
+
+
+def test_an_invented_command_is_still_unknown():
+    from lecturelens.latex_quality import unknown_commands
+    assert unknown_commands(r"\roulos{x}") == ["roulos"]

@@ -24,11 +24,24 @@ from lecturelens.vision.figures import (
 
 
 def write_crop(tmp_path, name, fill, mark=None):
+    """A crop big enough and marked enough to be a figure.
+
+    The size is not arbitrary. `select_figures` now drops crops that carry
+    nothing - too small to read, a sliver of an edge, or a flat patch left
+    where a person was erased - so a fixture built at 80x120 is rejected
+    before deduplication is reached, and these tests are about
+    deduplication. The proportions match the shape of a real board crop.
+    """
     import cv2
 
-    image = np.full((80, 120, 3), fill, np.uint8)
+    image = np.full((240, 360, 3), fill, np.uint8)
+    # A few strokes, not one block: the content gate measures edge density,
+    # and a single filled rectangle on a flat field scores about as low as
+    # the blank patches the gate exists to catch.
+    for offset in range(0, 360, 24):
+        cv2.line(image, (offset, 0), (offset, 240), (90, 90, 90), 1)
     if mark is not None:
-        cv2.rectangle(image, (10, 10), (mark, 60), (0, 0, 0), -1)
+        cv2.rectangle(image, (30, 30), (mark * 3, 180), (0, 0, 0), -1)
     path = tmp_path / name
     cv2.imwrite(str(path), image)
     return path

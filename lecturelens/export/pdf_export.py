@@ -76,13 +76,29 @@ def markdown_to_html(markdown_text: str, title: str, base: Path | None = None) -
     """Markdown -> a standalone HTML page with MathJax wired up."""
     import markdown as md
 
+    from lecturelens.mathtext import protect_math, restore_math, tidy_math
+
     if base is not None:
         markdown_text = _absolute_images(markdown_text, base)
+
+    # Order matters. Tidy first, so `$50$` becomes the word 50 and is never
+    # protected as mathematics; then lift what remains out of the converter's
+    # reach. Letting python-markdown see TeX is what put `<br />` inside the
+    # `$$` blocks and left equations as source on the page.
+    markdown_text, counts = tidy_math(markdown_text)
+    if any(counts.values()):
+        log.info("maths: %d span(s) unwrapped as text, %d tidied, %d display",
+                 counts["unwrapped"], counts["tidied"], counts["display"])
+    markdown_text, spans = protect_math(markdown_text)
 
     body = md.markdown(
         markdown_text,
         extensions=["extra", "sane_lists", "toc", "nl2br"],
     )
+    body = restore_math(body, spans)
+    # Moving a display equation onto its own block can leave the paragraph it
+    # was lifted out of with nothing in it, which prints as a blank line.
+    body = re.sub(r"<p>\s*</p>\s*", "", body)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -91,8 +107,19 @@ def markdown_to_html(markdown_text: str, title: str, base: Path | None = None) -
 <script>
 window.__mathjaxDone = false;
 window.MathJax = {{
-  tex: {{ inlineMath: [['\\\\(', '\\\\)']], displayMath: [['$$', '$$']] }},
-  options: {{ skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }},
+  tex: {{
+    // `$...$` is listed because it is what the summariser actually writes.
+    // Without it, every inline formula in the prose printed as raw TeX - the
+    // single largest source of "broken math" in the reviewed PDFs.
+    inlineMath: [['\\\\(', '\\\\)'], ['$', '$']],
+    displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']],
+    processEscapes: true,
+    processEnvironments: true
+  }},
+  options: {{
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'no-math'
+  }},
   startup: {{
     pageReady: () => MathJax.startup.defaultPageReady()
       .then(() => {{ window.__mathjaxDone = true; }})

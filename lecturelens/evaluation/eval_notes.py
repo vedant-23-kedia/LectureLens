@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from lecturelens.experts.notes import ungrounded_numbers
-from lecturelens.latex_quality import is_readable_formula
+from lecturelens.latex_quality import braces_balanced, unknown_commands
 from lecturelens.nlp.keywords import is_contiguous_phrase
 from lecturelens.vision.figures import is_caption_worthy
 
@@ -130,10 +130,26 @@ def count_broken_formulas(markdown: str) -> tuple[int, list[str]]:
     These are what printed "Missing \begin{array}" in the PDF where an
     equation should have been: pix2tex output with unbalanced braces, set as
     mathematics because it arrived in the equations list.
+
+    The test is renderability alone - balanced braces and real commands -
+    and deliberately not `is_readable_formula`, which this used at first.
+    That gate asks a different question: whether OCR output can be trusted.
+    It rejects any word inside `\text{}` that is not a known quantity name,
+    which is right for pix2tex and wrong here, because the study document's
+    formulas are written in prose by a model that spells. It counted
+    `m = -\frac{v}{u} = \frac{\text{height of image}}{\text{height of
+    object}}` as a formula that will not render, and that formula renders.
+
+    Trustworthiness is still gated, at the point where OCR output is
+    admitted - see `lecturelens.experts.notes.board_pieces`.
     """
-    broken = [body.strip() for body in
-              (m.group("body") for m in _DISPLAY_MATH.finditer(markdown))
-              if body.strip() and not is_readable_formula(body.strip())]
+    broken = []
+    for match in _DISPLAY_MATH.finditer(markdown):
+        body = match.group("body").strip()
+        if not body:
+            continue
+        if not braces_balanced(body) or unknown_commands(body):
+            broken.append(body)
     return len(broken), broken[:5]
 
 
