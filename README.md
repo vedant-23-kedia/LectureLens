@@ -1,12 +1,41 @@
 # LectureLens
 
 A multi-expert, multimodal NLP system that turns a lecture video into structured
-study notes, timestamped chapters, a quiz and a concept map — using both what the
-lecturer **says** and what they **write on the board**.
+study notes and timestamped chapters — using both what the lecturer **says**
+and what they **write on the board**.
 
 Most lecture summarisers listen only to the audio, and lose every equation,
 diagram and worked derivation. LectureLens reads the board as a second modality
 and fuses the two.
+
+## Results at a glance
+
+Every number below is reproduced by `python scripts/reproduce_all.py`, which
+writes the full tables to `evaluation/results/`.
+
+| What was measured | Result | Against |
+| --- | --- | --- |
+| Board router (242 crops, 5-fold CV) | **72.3%** accuracy | CLIP zero-shot 70.3%, and far steadier: ±1.5 across folds against ±5.0 |
+| Discourse router (409 sentences, 5-fold CV) | **56.5%** macro F1 | TF-IDF+LogReg 39.9%, fine-tuned DistilBERT 22.1% |
+| OCR, routed stack | **19.3%** CER | A 2B vision-LLM: 50.3% mean, 17.3% median |
+| Does the board earn its place? | **+3.5** ROUGE-1 (BART) | The same summariser denied the board |
+| Notes quality, 7 fault classes | **0 faults** on all four lectures | A human review that found six |
+| Study document length | **61-80% shorter** | The full timestamped record |
+
+Three of those deserve a second look rather than a nod:
+
+- **DistilBERT loses badly** to a rule-and-TF-IDF hybrid, because five
+  examples of `exam_hint` is not a training set. Scale is not always the
+  answer and this says so.
+- **The vision-LLM wins on the median and loses on the mean.** On a typical
+  board the two are level; the specialist stack's advantage is that it has
+  no catastrophic readings and the general model has three kinds.
+- **An extractive baseline beats the LLM** on every ROUGE column. Partly an
+  artefact of how ROUGE works, and exactly why the baseline is kept.
+
+The honest gaps - 13 transcribed board frames against the brief's ~30, and
+one lecture of reference notes against 10-15 - are set out in **What Phase 8
+does not cover** near the end, along with what they do and do not support.
 
 ## How it works
 
@@ -23,8 +52,7 @@ Lecture video
   Fusion: timestamp alignment, cross-modal reference resolution,
           confidence-weighted merging
                             |
-  Notes expert | Quiz expert | Concept-map expert  ->  notes.md, notes.pdf,
-                                                        quiz.json, concept_map.html
+  Notes expert  ->  notes.md, notes.pdf, notes_full.md, notes_full.pdf
 ```
 
 The two **routers** are the heart of the system: they are gating networks we
@@ -501,7 +529,6 @@ One command turns a lecture into four artefacts:
 ```bash
 python -m lecturelens.pipeline "https://youtu.be/..." --output notes/
 # notes.md  notes.pdf  notes_full.md  notes_full.pdf
-# quiz.json  concept_map.html
 ```
 
 The notes expert consumes the *fused* section rather than raw text, which is
@@ -528,8 +555,7 @@ both from cached notes without re-running the pipeline.
 | `notes.md` | 4 topics, 1,700 words, 8 figures |
 | `notes_full.md` | 12 sections, 64 equations, 36 diagrams, 3 exam hints |
 | `notes.pdf` | 2.0MB, diagrams embedded, equations typeset |
-| `quiz.json` | 16 MCQs - 9 understand, 4 apply, 3 remember |
-| `concept_map.html` | 32 concepts, 21 relations |
+| `notes_full.pdf` | the same record, with every timestamp and transcript |
 
 ### Reading the output found what measuring had not
 
@@ -555,38 +581,39 @@ over:
 - **a diagram caption listed seventeen OCR fragments**, repeating the slide it
   captioned.
 
-### Quiz design
+### What was cut, and why it is written down
 
-Bloom's level follows the discourse label rather than a guess at difficulty: a
-`definition` asks you to *remember*, an `explanation` to *understand*, a
-`derivation` to *apply*. That inheritance needed a guard - the router labels
-some plain statements `derivation`, which filed recall questions under apply -
-so an apply question must carry an actual relationship.
+The pipeline used to produce a quiz and a concept map as well, and both were
+removed during development rather than left half-working. Neither is in the
+code now, so neither is claimed above.
 
-Distractors are the part that usually fails invisibly. Random wrong answers
-make every question trivial; near-synonyms make them unfair. They are drawn by
-embedding similarity inside a band (`quiz.distractor_similarity_range`), and a
-question that cannot fill the band is **dropped rather than padded**, because a
-question with a giveaway option teaches nothing while still counting towards
-the quiz's apparent size. The answer is also blanked out of the sentence the
-question quotes - without that, "which concept is explained here: *the next
-kind of image is a virtual image*" answers itself.
+**The quiz** generated multiple-choice questions whose Bloom's level followed
+the discourse label - a `definition` asked you to remember, a `derivation` to
+apply - with distractors drawn by embedding similarity inside a band, and any
+question that could not fill the band dropped rather than padded. It worked.
+It was cut because it was the weakest part of the output and the one nobody
+reading the notes wanted, and keeping it would have meant maintaining a
+second quality bar across every change to the notes. The brief asks for a
+human rating of quiz items, and that requirement is knowingly unmet as a
+result; see the Phase 8 section.
 
-### Concept map
+**The concept map** drew relations from spaCy's dependency parse, keeping
+only edges with a lecture key term at one end. Without that filter the graph
+filled with "angle -> make -> ray". Recall was bounded by the parser -
+`en_core_web_sm` tags "converges" as a noun in "a convex lens converges
+parallel rays", so that sentence contributed nothing - and silence was the
+right failure there, since inventing an edge from a bad parse puts a false
+claim on the map. It was cut for the same reason as the quiz: it was a second
+artefact competing for attention with the one that matters.
 
-Relations come from spaCy's dependency parse, then survive only if one end is
-a key term of this lecture. Without that filter the graph fills with "angle →
-make → ray" and says nothing the title did not. Recall is bounded by the
-parser - `en_core_web_sm` tags "converges" as a noun in "a convex lens
-converges parallel rays", so that sentence contributes nothing - and silence is
-the right failure there: inventing an edge from a bad parse puts a false claim
-on the map.
+Both are recoverable from the git history if they are ever wanted back.
 
 ### Known limitations
 
 - **Key terms are noisy.** KeyBERT returns n-grams like "normal laws" and
-  "left person", which reach the concept map as nodes and the quiz as
-  distractors.
+  "left person". They are filtered before publication now - a phrase has to
+  appear contiguously in the lecture to survive - which halved the list and
+  is counted by the notes quality checker as `phantom key terms`.
 - **The LLM summariser needs a key.** `notes.summarizer: llm` calls Groq
   through [lecturelens/llm_client.py](lecturelens/llm_client.py) and is given
   *both* the transcript section and the board content, as separate labelled
@@ -597,9 +624,10 @@ on the map.
   because that one mislabelling would quietly corrupt the Phase 8 comparison.
   Groq's free tier is enough: a lecture is about a dozen requests against a
   limit of roughly 30 a minute.
-- **Summary quality is unmeasured.** ROUGE and BERTScore need human reference
-  notes, and notes written by the same system that is being scored are not
-  evidence. That belongs in Phase 8, against references a person writes.
+- **Summary quality is measured, on one lecture.** ROUGE and BERTScore need
+  human reference notes, and notes written by the same system being scored
+  are not evidence. One lecture has them; the brief asks for 10-15. See the
+  Phase 8 sections for what that does and does not support.
 
 ## What Phase 7 adds
 
@@ -608,9 +636,8 @@ streamlit run app/streamlit_app.py
 ```
 
 Paste a YouTube URL or upload a file, watch each stage as it runs, then read
-the result in five tabs: **Notes**, **Board**, **Quiz**, **Concept map**,
-**Chapters**. The quiz is answerable in the browser and marks itself; the
-chapters link back into the video at the right second.
+the result in three tabs: **Notes**, **Board**, **Chapters**. The chapters
+link back into the video at the right second.
 
 The app offers any lecture already in `data/cache/` before it offers to process
 a new one, which is the difference between a demo that opens and a demo that
@@ -646,7 +673,7 @@ every few seconds, which for an online class is the board. Every minute it
 transcribes that chunk on its own and shifts the times into lecture time; every
 five minutes it writes `ingest.json`, `transcribe.json` and `keyframes.json` in
 the same shape the offline stages produce and re-runs the stages from `clean`
-onward. Nothing downstream knows it is live — the notes, quiz and concept map
+onward. Nothing downstream knows it is live — the notes
 come out of the same components, and the app opens the result like any other
 lecture, because it is just another cache directory.
 
@@ -885,7 +912,7 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 3** — region segmentation, board router, OCR experts, OCR correction
 - [x] **Phase 4** — transcript router (discourse classification)
 - [x] **Phase 5** — fusion layer
-- [x] **Phase 6** — notes, quiz, concept map, export
+- [x] **Phase 6** — notes and export (quiz and concept map cut; see below)
 - [x] **Phase 7** — Streamlit app and live mode
 - [ ] **Phase 8** — evaluation suite
 

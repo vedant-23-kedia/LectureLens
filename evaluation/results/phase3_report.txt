@@ -1,5 +1,290 @@
 
 ##############################################################################
+# DHG61XPuWyk
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+       0     0:42        1     1  printed       printed         
+       1     1:12        1     1  diagram       diagram         
+       2     5:10        3     2  diagram       diagram         
+       3     9:52        3     2  equation      diagram           <- differs
+       4    10:30        2     2  equation      diagram           <- differs
+       5    10:52        3     2  equation      diagram           <- differs
+       6    11:54        4     3  equation      diagram           <- differs
+       7    12:32        2     2  diagram       diagram         
+       8    13:14        4     3  diagram       diagram         
+       9    14:14        8     3  diagram       diagram         
+
+  31 region(s) over 10 board(s) (3.1 per board); frame and roll-up labels differ on 4
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed              1        1
+  handwriting          0        0
+  equation             4       16
+  diagram              5       14
+
+  classes exercised: 3/4 at frame level, 3/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels_DHG61XPuWyk.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+CLIP zero-shot, region level (30 crops): accuracy 66.7%  macro-F1 0.466  (n=30, all)
+
+  class             prec  recall      f1     n
+  printed           1.00    0.25    0.40     4
+  handwriting       0.00    0.00    0.00     6
+  equation          0.33    1.00    0.50     5
+  diagram           1.00    0.93    0.97    15
+
+rows = truth, columns = predicted
+               printed handwriti  equation   diagram
+printed              1         0         3         0
+handwriting          0         0         6         0
+equation             0         0         5         0
+diagram              0         0         1        14
+
+  10 error(s):
+    #4 @630.0s       truth=handwriting  predicted=equation    
+        region 0
+    #5 @652.0s       truth=handwriting  predicted=equation    
+        region 0
+    #5 @652.0s       truth=diagram      predicted=equation    
+        region 2
+    #6 @714.0s       truth=handwriting  predicted=equation    
+        region 0
+    #6 @714.0s       truth=handwriting  predicted=equation    
+        region 1
+    #9 @854.0s       truth=handwriting  predicted=equation    
+        region 0
+    #9 @854.0s       truth=handwriting  predicted=equation    
+        region 1
+    #9 @854.0s       truth=printed      predicted=equation    
+        region 3
+    #9 @854.0s       truth=printed      predicted=equation    
+        region 4
+    #9 @854.0s       truth=printed      predicted=equation    
+        region 5
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text_DHG61XPuWyk.json; skipped
+
+##############################################################################
+# HOvkvbPzSo8
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+       0     0:06        1     1  printed       diagram           <- differs
+       1     5:42        3     2  equation      equation        
+
+  4 region(s) over 2 board(s) (2.0 per board); frame and roll-up labels differ on 1
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed              1        1
+  handwriting          0        0
+  equation             1        1
+  diagram              0        2
+
+  classes exercised: 2/4 at frame level, 3/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels_HOvkvbPzSo8.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+CLIP zero-shot, region level (4 crops): accuracy 25.0%  macro-F1 0.250  (n=4, all)
+
+  class             prec  recall      f1     n
+  printed           1.00    0.33    0.50     3
+  handwriting       0.00    0.00    0.00     1
+  equation          0.00    0.00    0.00     0
+  diagram           0.00    0.00    0.00     0
+
+rows = truth, columns = predicted
+               printed handwriti  equation   diagram
+printed              1         0         0         2
+handwriting          0         0         1         0
+equation             0         0         0         0
+diagram              0         0         0         0
+
+  3 error(s):
+    #0 @6.0s         truth=printed      predicted=diagram     
+        region 0
+    #1 @342.0s       truth=handwriting  predicted=equation    
+        region 0
+    #1 @342.0s       truth=printed      predicted=diagram     
+        region 2
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text_HOvkvbPzSo8.json; skipped
+
+##############################################################################
+# NeNACi3Ezas
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+       0     0:10        1     1  printed       printed         
+       1     0:28        1     1  handwriting   handwriting     
+       2     0:48        3     2  diagram       diagram         
+       3     1:02        1     1  printed       printed         
+       4     1:24        2     1  handwriting   handwriting     
+       5     1:44        4     1  handwriting   handwriting     
+       6     2:16        2     2  handwriting   diagram           <- differs
+       7     2:32        2     2  printed       printed         
+       8     2:46        1     1  handwriting   handwriting     
+       9     3:34        1     1  handwriting   handwriting     
+      10     3:58        1     1  handwriting   handwriting     
+      11     4:28        1     1  handwriting   diagram           <- differs
+      12     4:48        2     1  printed       printed         
+      13     5:14        2     2  handwriting   equation          <- differs
+      14     5:24        1     1  handwriting   handwriting     
+      15     5:48        3     2  handwriting   handwriting     
+      16     6:14        1     1  printed       printed         
+      17     6:32        1     1  printed       printed         
+      18     6:58        1     1  printed       printed         
+      19     7:20        1     1  printed       printed         
+      20     7:52        5     1  equation      handwriting       <- differs
+      21     8:10        4     3  diagram       diagram         
+      22     8:44        1     1  equation      handwriting       <- differs
+      23     9:06        1     1  diagram       diagram         
+      24     9:50        2     2  handwriting   handwriting     
+      25    10:12        2     2  handwriting   handwriting     
+      26    10:36        2     1  diagram       equation          <- differs
+      27    10:58        1     1  printed       printed         
+      28    11:12        1     1  printed       printed         
+      29    11:46        2     1  diagram       diagram         
+      30    11:58        1     1  printed       handwriting       <- differs
+      31    12:40        3     1  handwriting   printed           <- differs
+      32    13:02        1     1  printed       printed         
+      33    13:26        1     1  equation      equation        
+      34    13:42        1     1  handwriting   handwriting     
+      35    13:58        3     2  handwriting   handwriting     
+      36    14:12        1     1  handwriting   handwriting     
+      37    14:28        1     1  printed       printed         
+      38    14:50        1     1  handwriting   handwriting     
+      39    15:04        2     2  handwriting   handwriting     
+      40    15:16        2     1  diagram       diagram         
+      41    15:28        5     3  printed       printed         
+      42    15:54        9     1  printed       handwriting       <- differs
+      43    16:16        1     1  diagram       diagram         
+      44    16:38        2     2  printed       printed         
+      45    16:54        1     1  equation      equation        
+      46    17:18        5     2  printed       printed         
+      47    17:42        1     1  equation      diagram           <- differs
+      48    17:58        1     1  printed       printed         
+      49    18:22        1     1  handwriting   handwriting     
+      50    18:36        1     1  diagram       diagram         
+      51    18:46        2     1  diagram       diagram         
+      52    19:14        1     1  printed       printed         
+      53    19:28        1     1  printed       printed         
+      54    19:50        2     1  equation      printed           <- differs
+      55    20:12        2     2  handwriting   handwriting     
+      56    20:30        3     1  diagram       handwriting       <- differs
+      57    20:58        1     1  printed       printed         
+      58    21:12        1     1  printed       printed         
+      59    21:22        1     1  printed       printed         
+      60    21:38        1     1  handwriting   handwriting     
+      61    21:48        1     1  printed       printed         
+      62    22:06        3     3  printed       equation          <- differs
+      63    22:24        1     1  handwriting   handwriting     
+      64    22:52        1     1  handwriting   handwriting     
+      65    23:16        2     1  equation      equation        
+      66    23:28        3     1  diagram       printed           <- differs
+      67    23:50        1     1  handwriting   handwriting     
+      68    24:08        1     1  printed       printed         
+      69    24:18        2     1  printed       printed         
+      70    24:34        1     1  equation      equation        
+      71    24:48        3     1  printed       printed         
+      72    25:02        1     1  handwriting   handwriting     
+      73    25:12        1     1  printed       printed         
+      74    25:30        3     3  equation      equation        
+      75    25:46        2     1  diagram       handwriting       <- differs
+      76    26:02        1     1  printed       printed         
+      77    26:20        1     1  printed       printed         
+      78    26:38        2     1  diagram       diagram         
+      79    26:54        4     2  handwriting   handwriting     
+      80    27:26        2     2  equation      equation        
+      81    27:52        3     3  printed       printed         
+      82    28:24        2     1  equation      equation        
+      83    28:40        1     1  printed       printed         
+      84    29:32        2     1  diagram       diagram         
+      85    29:56        1     1  printed       printed         
+      86    30:18        1     1  diagram       printed           <- differs
+      87    30:34        1     1  printed       printed         
+      88    31:16        1     1  diagram       diagram         
+      89    31:32        1     1  handwriting   handwriting     
+      90    32:24        1     1  equation      equation        
+      91    32:54        1     1  handwriting   handwriting     
+      92    33:24        1     1  printed       printed         
+      93    33:40        1     1  printed       printed         
+      94    34:12        2     1  equation      equation        
+      95    34:44        2     1  handwriting   handwriting     
+      96    35:00        1     1  printed       printed         
+      97    35:10        4     2  equation      equation        
+
+  174 region(s) over 98 board(s) (1.8 per board); frame and roll-up labels differ on 16
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed             38       82
+  handwriting         30       44
+  equation            14       17
+  diagram             16       31
+
+  classes exercised: 4/4 at frame level, 4/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels_NeNACi3Ezas.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+  no gold crops from this lecture; skipped
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text_NeNACi3Ezas.json; skipped
+
+SAMPLE READINGS
+===============
+
+  board 0 @ 0:10  (1 regions)
+    r0  printed     conf 0.96  CHAPTER 3 / The Making of a / 十 / Global World / 十
+
+  board 1 @ 0:28  (1 regions)
+    r0  printed     conf 1.00  Is globalisation just a / recenteconomic / Spice Route / Reppes / system? / Animated UPSC and...
+
+  board 2 @ 0:48  (3 regions)
+    r0  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\NeNACi3Ezas\\regions\\board_002_r00.png', 'labels': ...
+    r1  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\NeNACi3Ezas\\regions\\board_002_r01.png', 'labels': ...
+    r2  printed     conf 0.98  Animated UPSC and / Competitive Exams Prep
+
+  board 3 @ 1:02  (1 regions)
+    r0  printed     conf 1.00  Pre-modern Roots / Globalisation Origins
+
+STAGE STATS
+===========
+  board_route   {"boards": 98, "regions": 174, "router": "mobilenet_v3", "frame_label_counts": {"printed": 38, "handwriting": 30, "diagram": 16, "equation": 14}, "region_label_counts": {"printed": 82, "handwriting": 44, "diagram": 31, "equation": 17}, "ambiguous_regions": 13, "mean_region_confidence": 0.6161, "agreement_frame_vs_rollup": 0.8367}
+  ocr           {"boards": 98, "regions": 174, "hedged": 54, "overridden": 32, "empty": 14, "mean_confidence": 0.89}
+  ocr_correct   {"boards": 98, "regions": 174, "tokens_corrected": 9, "regions_changed": 7, "boards_changed": 7, "keywords": 11}
+
+##############################################################################
 # OgbBtDCNELA
 ##############################################################################
 
@@ -252,6 +537,197 @@ STAGE STATS
   board_route   {"boards": 24, "regions": 130, "router": "mobilenet_v3", "frame_label_counts": {"handwriting": 2, "diagram": 18, "printed": 3, "equation": 1}, "region_label_counts": {"handwriting": 46, "printed": 32, "diagram": 39, "equation": 13}, "ambiguous_regions": 1, "mean_region_confidence": 0.7321, "agreement_frame_vs_rollup": 0.75}
   ocr           {"boards": 24, "regions": 130, "hedged": 29, "overridden": 8, "empty": 15, "mean_confidence": 0.8821}
   ocr_correct   {"boards": 24, "regions": 130, "tokens_corrected": 3, "regions_changed": 2, "boards_changed": 2, "keywords": 13}
+
+##############################################################################
+# Qsp83eML1KU
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+       0     0:18        1     1  equation      equation        
+       1     0:44        1     1  printed       printed         
+       2     1:00        1     1  printed       printed         
+       3     1:54        1     1  equation      equation        
+       4     2:08        1     1  printed       printed         
+       5     2:46        1     1  printed       printed         
+       6     3:28        1     1  handwriting   handwriting     
+       7     4:24        2     2  printed       printed         
+       8     5:24        2     2  printed       printed         
+       9     5:50        1     1  printed       printed         
+      10     6:34        1     1  handwriting   handwriting     
+      11     7:20        1     1  printed       printed         
+      12     8:06        1     1  printed       printed         
+      13     8:52        2     2  printed       printed         
+      14     9:44        1     1  printed       printed         
+      15    10:30        2     2  printed       printed         
+      16    11:00        1     1  printed       printed         
+      17    11:36        1     1  handwriting   equation          <- differs
+      18    12:12        1     1  printed       printed         
+      19    12:54        1     1  handwriting   handwriting     
+      20    13:24        1     1  printed       printed         
+      21    14:00        1     1  printed       printed         
+      22    14:42        1     1  printed       printed         
+      23    15:24        1     1  handwriting   handwriting     
+      24    16:24        1     1  printed       printed         
+      25    17:12        1     1  printed       printed         
+      26    18:06        1     1  printed       printed         
+      27    18:30        1     1  printed       printed         
+
+  32 region(s) over 28 board(s) (1.1 per board); frame and roll-up labels differ on 1
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed             21       25
+  handwriting          5        4
+  equation             2        3
+  diagram              0        0
+
+  classes exercised: 3/4 at frame level, 3/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels_Qsp83eML1KU.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+  no gold crops from this lecture; skipped
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text_Qsp83eML1KU.json; skipped
+
+SAMPLE READINGS
+===============
+
+  board 0 @ 0:18  (1 regions)
+    r0  printed     conf 0.77  jun.
+
+  board 1 @ 0:44  (1 regions)
+    r0  printed     conf 0.99  The Making of a Global World / GB / GRADEBOOSTER / 1. The Pre-modern World
+
+  board 2 @ 1:00  (1 regions)
+    r0  printed     conf 1.00  The Making of a Global World / GB / GRADEBOOSTER / 1.The Pre-modern World
+
+  board 3 @ 1:54  (1 regions)
+    r0  printed     conf 0.99  1.The Pre-modern World / ARCTIC OCEAN / GB / GRADEBOOSTER / 1.1 Silk Routes Link the World / ...
+
+STAGE STATS
+===========
+  board_route   {"boards": 28, "regions": 32, "router": "mobilenet_v3", "frame_label_counts": {"equation": 2, "printed": 21, "handwriting": 5}, "region_label_counts": {"equation": 3, "printed": 25, "handwriting": 4}, "ambiguous_regions": 1, "mean_region_confidence": 0.7362, "agreement_frame_vs_rollup": 0.9643}
+  ocr           {"boards": 28, "regions": 32, "hedged": 5, "overridden": 4, "empty": 0, "mean_confidence": 0.9754}
+  ocr_correct   {"boards": 28, "regions": 32, "tokens_corrected": 9, "regions_changed": 6, "boards_changed": 6, "keywords": 15}
+
+##############################################################################
+# _4AKieflbQc
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+       0     0:42        2     1  equation      handwriting       <- differs
+       1     1:14        5     4  printed       diagram           <- differs
+       2     2:02        4     2  diagram       equation          <- differs
+       3     2:52        4     1  diagram       equation          <- differs
+       4     3:44        5     1  diagram       diagram         
+       5     4:34        4     2  diagram       printed           <- differs
+       6     5:26        1     1  diagram       diagram         
+       7     5:46        2     1  diagram       diagram         
+       8     6:00        2     1  diagram       diagram         
+       9     6:12        3     1  diagram       diagram         
+      10     6:30        1     1  diagram       diagram         
+      11     6:42        3     1  diagram       printed           <- differs
+      12     7:26        2     2  diagram       diagram         
+      13     7:50        1     1  equation      equation        
+      14     8:06        1     1  printed       printed         
+
+  40 region(s) over 15 board(s) (2.7 per board); frame and roll-up labels differ on 6
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed              2       12
+  handwriting          0        7
+  equation             2        6
+  diagram             11       15
+
+  classes exercised: 3/4 at frame level, 4/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels__4AKieflbQc.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+  no gold crops from this lecture; skipped
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text__4AKieflbQc.json; skipped
+
+SAMPLE READINGS
+===============
+
+  board 0 @ 0:42  (2 regions)
+    r0  handwriting conf 0.62  su / gift / self
+    r1  handwriting conf 0.77  1 Globalisation
+
+  board 1 @ 1:14  (5 regions)
+    r0  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\_4AKieflbQc\\regions\\board_001_r00.png', 'labels': ...
+    r1  diagram     conf 1.00  {'image': 'D:\\NLP project\\data\\cache\\_4AKieflbQc\\regions\\board_001_r01.png', 'labels': ...
+    r2  printed     conf 0.98  society C-7.4 Traces the / Enumerate the / beginning and importance / concept of / of large-s...
+    r3  diagram     conf 0.99  {'image': 'D:\\NLP project\\data\\cache\\_4AKieflbQc\\regions\\board_001_r03.png', 'labels': ...
+
+  board 2 @ 2:02  (4 regions)
+    r0  printed     conf 1.00  OVERVIEW
+    r1  printed     conf 1.00  What is / Globalisation?
+    r2  printed     conf 0.98  GLOBALISATION AND THE INDIAN ECONOMY
+    r3  printed     conf 1.00  The process of rapid integration or interconnection / More & more goods & services, investmen...
+
+  board 3 @ 2:52  (4 regions)
+    r0  printed     conf 0.95  ULUDALISATTUN AND TIL INDIAN LGUNUMT
+    r1  printed     conf 1.00  The process of rapid integration or interconnection between countries. / More & more goods & ...
+    r2  equation    conf 0.64  \sqrt{\left\{\begin{array}{l l}{{\scriptstyle\mathrm{y/\sec\!t.}}}\\ {{\scriptstyle\mathrm{cl...
+    r3  handwriting conf 0.53  any
+
+STAGE STATS
+===========
+  board_route   {"boards": 15, "regions": 40, "router": "mobilenet_v3", "frame_label_counts": {"equation": 2, "printed": 2, "diagram": 11}, "region_label_counts": {"handwriting": 7, "diagram": 15, "printed": 12, "equation": 6}, "ambiguous_regions": 0, "mean_region_confidence": 0.6633, "agreement_frame_vs_rollup": 0.6}
+  ocr           {"boards": 15, "regions": 40, "hedged": 10, "overridden": 5, "empty": 1, "mean_confidence": 0.9405}
+  ocr_correct   {"boards": 15, "regions": 40, "tokens_corrected": 1, "regions_changed": 1, "boards_changed": 1, "keywords": 7}
+
+##############################################################################
+# live_simulation
+##############################################################################
+
+BOARD LAYOUT
+============
+   board     time  regions  cols  frame label   region roll-up  
+
+  0 region(s) over 0 board(s) (0.0 per board); frame and roll-up labels differ on 0
+
+WHAT THE ROUTER SEES
+====================
+  class           frames  regions
+  printed              0        0
+  handwriting          0        0
+  equation             0        0
+  diagram              0        0
+
+  classes exercised: 0/4 at frame level, 0/4 at region level
+
+FRAME ROUTER vs GOLD
+====================
+  no gold frame labels at D:\NLP project\data\labels\board_labels_live_simulation.json; skipped
+
+REGION ROUTER vs GOLD
+=====================
+  no gold crops from this lecture; skipped
+
+OCR: CER/WER BEFORE vs AFTER CORRECTION
+=======================================
+  no hand transcriptions at D:\NLP project\data\labels\board_text_live_simulation.json; skipped
 
 BOARD ROUTER v1 vs v2
 =====================
