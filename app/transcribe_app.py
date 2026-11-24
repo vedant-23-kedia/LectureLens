@@ -80,6 +80,22 @@ def main() -> None:
     st.set_page_config(page_title="Board transcription", layout="wide")
     st.title("Board transcription")
 
+    # Spelled out, with an example, because the first run of this came back
+    # with six boards of commentary - "its perfect", "word is cut off" -
+    # rather than six boards of transcription. The page had asked to "type
+    # what you can read", which reads as an invitation to report on the
+    # picture as easily as to copy it out.
+    st.info(
+        "**Copy out the words printed on the board.** Not a comment about "
+        "them, not whether they look right - the actual words, so the "
+        "computer's reading can be compared against yours letter by letter."
+        "
+
+"
+        "If the board says *GLOBALISATION AND THE INDIAN ECONOMY · What "
+        "is Globalisation?*, that is what goes in the box. Keep the board's "
+        "own spelling, typos and all.")
+
     available = sheets()
     if not available:
         st.info(
@@ -128,9 +144,12 @@ def main() -> None:
     else:
         st.warning("image missing")
     st.text_area(
-        "Type what you can read **in the picture above**. If a word is cut "
-        "off or hidden, type it cut off.",
-        value=entry.get("text", ""), key=f"text_{index}", height=160)
+        "**Copy out the words you can see in the picture above.** Where a "
+        "word is cut off or hidden, copy it cut off.",
+        value=entry.get("text", ""), key=f"text_{index}", height=160,
+        placeholder="GLOBALISATION AND THE INDIAN ECONOMY  What is "
+                    "Globalisation?  The process of rapid integration or "
+                    "interconnection...")
 
     st.divider()
     st.subheader("2. What the slide really says")
@@ -147,9 +166,11 @@ def main() -> None:
         flush(path, store, entry)
         st.rerun()
     st.text_area(
-        "Type what the slide actually says, with cut-off words whole. "
-        "Usually identical to the box above - use the button if so.",
-        value=entry.get("slide_text", ""), key=f"slide_{index}", height=160)
+        "**Copy out the same words, but complete** - any word the picture "
+        "above cut in half, write out in full. Usually identical to the box "
+        "above, in which case use the button.",
+        value=entry.get("slide_text", ""), key=f"slide_{index}", height=160,
+        placeholder="The same words again, with nothing cut off.")
 
     st.checkbox(
         "Part of this board is too hidden to read - I left it out",

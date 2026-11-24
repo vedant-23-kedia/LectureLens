@@ -234,3 +234,110 @@ def _candidate_times_unbounded():
     from lecturelens.vision.source_crop import _candidate_times
     return _candidate_times(board(timestamp=100.0, state_start=98.0),
                             span=8.0, count=9, duration=600.0)
+
+
+# ------------------------------------ a figure that is not a figure at all
+
+def test_the_person_threshold_sits_in_the_measured_gap():
+    """Measured over all 50 published figures, the two populations do not
+    overlap: 48 real figures run 0.000 to 0.172, and the two photographs of
+    the lecturer sit at 0.437 and 0.444. The first attempt used 0.45 and
+    caught neither."""
+    from lecturelens.vision.source_crop import MAX_PERSON_SHARE
+    assert 0.18 < MAX_PERSON_SHARE < 0.43
+
+
+def test_content_similarity_ignores_where_a_person_was(tmp_path):
+    """The frames worth having are precisely the ones that differ where
+    somebody was standing, so comparing them directly would reject them."""
+    import numpy as np
+
+    from lecturelens.vision.source_crop import _content_similarity
+
+    board = np.full((120, 200, 3), 230, np.uint8)
+    board[40:80, 20:180] = 30                  # the writing
+    occluded = board.copy()
+    occluded[:, 150:] = 0                      # somebody standing on the right
+
+    mask = np.zeros((120, 200), bool)
+    mask[:, 150:] = True
+
+    assert _content_similarity(board, occluded, mask) > 0.9
+    assert _content_similarity(board, occluded, None) < 0.9
+
+
+def test_a_different_slide_is_not_a_cleaner_frame():
+    """A board state can outlast the slide inside it. One economics board
+    returned a frame from before the slide animated in - an empty
+    blackboard where the bundle promised the slide."""
+    import numpy as np
+
+    from lecturelens.vision.source_crop import (
+        MIN_CONTENT_SIMILARITY,
+        _content_similarity,
+    )
+
+    slide = np.full((120, 200, 3), 230, np.uint8)
+    slide[30:90, 20:180] = 20
+    blank = np.full((120, 200, 3), 15, np.uint8)
+    assert _content_similarity(slide, blank, None) < MIN_CONTENT_SIMILARITY
+
+
+def test_a_fully_masked_comparison_is_not_a_mismatch():
+    """A region that is almost all person is for the person gate to decide,
+    not this one."""
+    import numpy as np
+
+    from lecturelens.vision.source_crop import _content_similarity
+
+    a = np.full((60, 60, 3), 200, np.uint8)
+    b = np.zeros((60, 60, 3), np.uint8)
+    assert _content_similarity(a, b, np.ones((60, 60), bool)) == 1.0
+
+
+# ------------------------------------------- is this even the same board?
+
+def test_ink_density_sees_text_that_ssim_cannot():
+    """A projected slide on a dark board covers few pixels, so its presence
+    barely moves a structural comparison - every candidate on one economics
+    board scored 0.77-0.82 against the keyframe, blank board and slide
+    alike. Edges see the text, because the text is what the edges are."""
+    import cv2
+    import numpy as np
+
+    from lecturelens.vision.source_crop import _content_similarity, _ink_density
+
+    blank = np.full((400, 700, 3), 20, np.uint8)
+    slide = blank.copy()
+    for y in range(80, 200, 18):
+        cv2.putText(slide, "The process of rapid integration", (60, y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (240, 240, 240), 1)
+
+    assert _content_similarity(slide, blank, None) > 0.5   # SSIM shrugs
+    assert _ink_density(slide) > _ink_density(blank) * 3   # ink does not
+
+
+def test_the_ink_band_matches_the_measured_frames():
+    """Measured on the economics board: the frame showing the same slide
+    scores 0.86 of the keyframe, the blank board afterwards 0.35 to 0.47,
+    and a different slide 2.71."""
+    from lecturelens.vision.source_crop import INK_BAND
+    low, high = INK_BAND
+    assert low <= 0.86 <= high          # the same slide is kept
+    assert 0.47 < low                   # the blank board is dropped
+    assert high < 2.71                  # a different slide is dropped
+
+
+def test_more_ink_than_the_keyframe_is_welcome():
+    """A frame where the lecturer has stepped aside reveals text the
+    keyframe had hidden, which is the whole point of the search."""
+    from lecturelens.vision.source_crop import INK_BAND
+    assert INK_BAND[1] > 1.0
+
+
+def test_an_empty_crop_has_no_ink():
+    import numpy as np
+
+    from lecturelens.vision.source_crop import _ink_density
+    assert _ink_density(None) == 0.0
+    assert _ink_density(np.zeros((0, 0, 3), np.uint8)) == 0.0

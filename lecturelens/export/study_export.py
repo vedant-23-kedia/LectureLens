@@ -216,6 +216,10 @@ def topic_markdown(topic, number: int, video_id: str | None,
         # unobstructed, not the OCR-preprocessed crop with the lecturer
         # blurred out of it. See lecturelens.vision.source_crop.
         display = _source(cache_dir).display_path(path) if cache_dir else path
+        if display is None:
+            # A crop of the lecturer, not of the board.
+            already_shown.add(path)
+            continue
         already_shown.add(path)
         labels = (item.get("content") or {}).get("labels") if isinstance(
             item.get("content"), dict) else None

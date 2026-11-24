@@ -199,6 +199,29 @@ def main() -> int:
         if not entries:
             continue
         out = LABELS / f"board_text_{video_id}.todo.json"
+        # Anything already typed survives a regeneration. Rewriting the
+        # skeleton to pick up a fix to the *images* must not throw away an
+        # hour of somebody's reading, and the first version of this would
+        # have done exactly that.
+        if out.exists():
+            try:
+                previous = json.loads(out.read_text(encoding="utf-8"))
+                kept = {int(e["index"]): e
+                        for e in previous.get("transcriptions", [])}
+            except (ValueError, OSError, KeyError, TypeError):
+                kept = {}
+            carried = 0
+            for entry in entries:
+                before = kept.get(entry["index"])
+                if not before:
+                    continue
+                for field in ("text", "slide_text", "partial", "note"):
+                    if before.get(field):
+                        entry[field] = before[field]
+                        carried += 1
+            if carried:
+                log.info("  kept %d answer(s) already typed", carried)
+
         out.write_text(json.dumps({
             "_comment": SKELETON_COMMENT,
             "video_id": video_id,

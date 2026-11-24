@@ -109,11 +109,21 @@ def _candidate_times(board: dict, span: float, count: int,
     """
     centre = float(board.get("timestamp") or 0.0)
     start = float(board.get("state_start", centre) or centre)
-    low = max(start, centre - span, 0.0)
-    high = centre + span
     end = board.get("state_end")
+
     if end is not None:
-        high = min(high, float(end))
+        # The whole state, not a window around the keyframe. A keyframe sits
+        # at the *end* of its state, and a preprocessed board is a median
+        # across the whole of it, so the two need not show the same thing:
+        # on one economics board the state runs 74s to 122s, the slide is up
+        # for the first forty seconds of it, and the keyframe at 122s caught
+        # the blackboard after the slide had gone. Sampling eight seconds
+        # either side of the keyframe searched only the part of the state
+        # that does not contain the board being published.
+        low, high = max(0.0, start), float(end)
+    else:
+        low, high = max(start, centre - span, 0.0), centre + span
+
     if duration:
         high = min(high, duration - 0.1)
     if high <= low:
@@ -122,21 +132,206 @@ def _candidate_times(board: dict, span: float, count: int,
     return [low + step * i for i in range(count)]
 
 
-def _person_coverage(frame, window, model_path: str | None) -> float | None:
-    """How much of `window` the segmenter says a person is standing in.
+def _person_in(frame, window, model_path: str | None):
+    """-> (share of `window` a person covers, that person's mask in it).
 
-    -> None when no model is installed, which is the signal to fall back.
+    Both, because the share decides which frame to keep and the mask decides
+    which pixels may be compared between frames. `(None, None)` when no
+    segmentation model is installed, which is the signal to fall back.
     """
     if not model_path:
-        return None
+        return None, None
     from lecturelens.vision.board_preprocess import person_mask
 
     mask = person_mask(frame, model_path=model_path)
     if mask is None:
-        return None
+        return None, None
     x0, y0, x1, y1 = window
     patch = mask[y0:y1, x0:x1]
-    return float(patch.mean()) if patch.size else 0.0
+    if not patch.size:
+        return 0.0, None
+    return float(patch.mean()), patch
+
+
+def _person_coverage(frame, window, model_path: str | None) -> float | None:
+    """How much of `window` the segmenter says a person is standing in."""
+    return _person_in(frame, window, model_path)[0]
+
+
+def _same_board_as_keyframe(board: dict, box, crops, masks,
+                            model_path: str | None) -> list[int] | None:
+    """Indices of the crops showing what this board's keyframe shows.
+
+    The keyframe is the moment the rest of the pipeline settled on as this
+    board, so it is the authority on what the board contains - and the
+    search now spans the whole board state, which is long enough to include
+    other things. On one economics board the state runs 74s to 122s, the
+    slide goes up near the end of it, and most of the state is the blank
+    board the lecturer wrote numbers on afterwards. Choosing by what most
+    frames show published the blank board; choosing by what the keyframe
+    shows publishes the slide.
+
+    -> None when there is no keyframe to compare against, which is the
+    signal to fall back to the frames' own agreement.
+    """
+    import cv2
+
+    keyframe = cv2.imread(str(board.get("source_keyframe") or ""))
+    if keyframe is None:
+        return None
+    x0, y0, x1, y1 = box
+    height, width = keyframe.shape[:2]
+    window = (max(0, x0), max(0, y0), min(width, x1), min(height, y1))
+    reference = keyframe[window[1]:window[3], window[0]:window[2]]
+    if reference.size == 0 or reference.shape != crops[0].shape:
+        return None
+    _, reference_mask = _person_in(keyframe, window, model_path)
+    baseline = _ink_density(reference, reference_mask)
+    if baseline <= 0:
+        return None
+
+    kept = []
+    for i, crop in enumerate(crops):
+        ignore = None
+        if reference_mask is not None and masks[i] is not None:
+            ignore = reference_mask | masks[i]
+        elif reference_mask is not None:
+            ignore = reference_mask
+        ratio = _ink_density(crop, ignore) / baseline
+        if INK_BAND[0] <= ratio <= INK_BAND[1]:
+            kept.append(i)
+    return kept or None
+
+
+def _majority_content(crops, masks) -> list[int]:
+    """Indices of the crops that agree with most of the others.
+
+    Whatever most frames show is what the board shows. A board state can
+    outlast the slide inside it, and the minority that caught a different
+    slide would otherwise be eligible to be published as this board.
+
+    Comparison ignores the pixels either frame has a person in, because the
+    frames worth having are precisely the ones that differ where somebody
+    was standing - comparing them whole would reject them for being clean.
+    """
+    import numpy as np
+
+    count = len(crops)
+    if count < 3:
+        return list(range(count))
+
+    similarity = np.ones((count, count), dtype=float)
+    for i in range(count):
+        for j in range(i + 1, count):
+            ignore = None
+            if masks[i] is not None and masks[j] is not None:
+                ignore = masks[i] | masks[j]
+            value = _content_similarity(crops[i], crops[j], ignore)
+            similarity[i, j] = similarity[j, i] = value
+
+    # Median agreement with the others, so one outlier cannot drag a frame
+    # out of the majority it belongs to.
+    agreement = [float(np.median(np.delete(similarity[i], i)))
+                 for i in range(count)]
+    kept = [i for i, a in enumerate(agreement) if a >= MIN_CONTENT_SIMILARITY]
+    # Never return nothing: with no majority at all, every frame is as good
+    # a guess as the next and the person gate decides.
+    return kept or list(range(count))
+
+
+#: How much of a chosen crop a person may cover before it is not a figure.
+#: One published "diagram" in the physics notes was a close-up of the
+#: lecturer's arm: the region segmenter had found an edge, the content gate
+#: saw plenty of edge density, and nothing in the chain asked whether the
+#: thing in the picture was a person.
+#:
+#: Measured over all 50 published figures, and the two populations do not
+#: overlap at all: 48 real figures run from 0.000 to 0.172, and the two
+#: photographs of the lecturer sit at 0.437 and 0.444. Anything from 0.18 to
+#: 0.43 separates them, so this is the middle of the gap rather than an edge
+#: of it. The first attempt used 0.45 and caught neither.
+MAX_PERSON_SHARE = 0.30
+
+#: How much a candidate frame may differ from the *other candidates*,
+#: outside the people in them, before it is a different slide.
+#:
+#: The search exists to find a moment when the lecturer has stepped aside,
+#: and a board state can outlast the slide inside it: on one economics board
+#: the search returned a frame from before the slide animated in, showing an
+#: empty blackboard where the transcription bundle promised the slide.
+#:
+#: The candidates are compared against each other rather than against the
+#: board's own keyframe, which was the first attempt and does not work. A
+#: preprocessed board is built from a median across its whole state, so on
+#: that same economics board the keyframe - the last moment of the state -
+#: shows the blackboard while the board image shows the slide that was up
+#: for the minute before it. Measured against that keyframe, the *correct*
+#: frames are the ones that look wrong. The frames themselves are the better
+#: authority: whatever most of them show is what the board shows.
+MIN_CONTENT_SIMILARITY = 0.55
+
+
+#: How much ink a candidate may have, relative to the keyframe, and still
+#: be the same board. Measured on the economics board whose state runs 74s
+#: to 122s: the keyframe scores 0.0252, the one other frame showing the same
+#: slide scores 0.86 of that, the seven frames of blank board afterwards
+#: score 0.35 to 0.47, and a frame of an entirely different slide scores
+#: 2.71. The upper bound is loose because a frame where the lecturer has
+#: stepped aside reveals text the keyframe had hidden, and more ink than the
+#: keyframe is exactly what this search is looking for.
+INK_BAND = (0.60, 2.00)
+
+
+def _ink_density(crop, ignore=None) -> float:
+    """Share of the crop that is an edge - text, lines, anything drawn.
+
+    SSIM cannot do this job and was tried first. A projected slide on a dark
+    board covers a small fraction of the pixels, so its presence or absence
+    barely moves a structural comparison: on that economics board every
+    candidate scored between 0.77 and 0.82 against the keyframe, blank board
+    and slide alike. Edges see the text because the text is what the edges
+    are.
+    """
+    import cv2
+
+    if crop is None or crop.size == 0:
+        return 0.0
+    grey = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(grey, 60, 160) > 0
+    if ignore is not None and ignore.shape == edges.shape:
+        edges = edges & ~ignore
+    return float(edges.mean())
+
+
+def _content_similarity(first, second, ignore=None) -> float:
+    """SSIM between two crops, over the pixels `ignore` does not cover.
+
+    Masked rather than plain, because the whole point of the search is that
+    the crops differ where a person was standing. Comparing them directly
+    would reject exactly the frames worth having.
+    """
+    import cv2
+    import numpy as np
+    from skimage.metrics import structural_similarity
+
+    if first is None or second is None or first.shape != second.shape:
+        return 0.0
+    grey_a = cv2.cvtColor(first, cv2.COLOR_BGR2GRAY)
+    grey_b = cv2.cvtColor(second, cv2.COLOR_BGR2GRAY)
+    if ignore is not None and ignore.shape == grey_a.shape and ignore.any():
+        if ignore.mean() > 0.9:
+            # Nothing left to compare; treat as unknown rather than as a
+            # mismatch, so a region that is almost all person is decided by
+            # the person gate instead of this one.
+            return 1.0
+        fill_a = float(np.median(grey_a[~ignore]))
+        fill_b = float(np.median(grey_b[~ignore]))
+        grey_a = grey_a.copy(); grey_a[ignore] = fill_a
+        grey_b = grey_b.copy(); grey_b[ignore] = fill_b
+    size = (160, 160)
+    grey_a = cv2.resize(grey_a, size, interpolation=cv2.INTER_AREA)
+    grey_b = cv2.resize(grey_b, size, interpolation=cv2.INTER_AREA)
+    return float(structural_similarity(grey_a, grey_b))
 
 
 def _median_choice(crops) -> int:
@@ -158,25 +353,33 @@ def _median_choice(crops) -> int:
 
 def clean_crop(video_path: str | Path, board: dict, box,
                span: float = SEARCH_SPAN, count: int = SEARCH_FRAMES,
-               model_path: str | None = None):
+               model_path: str | None = None, with_stats: bool = False):
     """The least-occluded real frame of this region, as a BGR array.
 
     -> None when the video cannot be read or the box is degenerate, in which
-    case the caller keeps whatever it already had.
+    case the caller keeps whatever it already had. With `with_stats`, returns
+    `(crop, person_share)` instead, so a caller can refuse a "figure" that
+    turns out to be a photograph of the lecturer.
+
+    Candidates that have drifted onto different slide content are discarded
+    before the choice is made; see `MIN_CONTENT_SIMILARITY`.
     """
     import cv2
 
+    def answer(crop, share):
+        return (crop, share) if with_stats else crop
+
     x0, y0, x1, y1 = region_box_in_source(box, board)
     if x1 - x0 < 2 or y1 - y0 < 2:
-        return None
+        return answer(None, 0.0)
 
     capture = cv2.VideoCapture(str(video_path))
     if not capture.isOpened():
         log.debug("source_crop: cannot open %s", video_path)
-        return None
+        return answer(None, 0.0)
 
     centre = float(board.get("timestamp") or 0.0)
-    crops, scores = [], []
+    crops, scores, masks = [], [], []
     try:
         fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
         total = capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0
@@ -192,22 +395,35 @@ def clean_crop(video_path: str | Path, board: dict, box,
             crop = frame[window[1]:window[3], window[0]:window[2]]
             if not crop.size or crop.shape[0] < 2 or crop.shape[1] < 2:
                 continue
+            share, mask = _person_in(frame, window, model_path)
+            masks.append(mask)
             crops.append(crop)
             # Ties broken towards the board's own timestamp, so an
             # unobstructed region keeps the frame the rest of the pipeline
             # already agreed was representative of this board.
-            scores.append((_person_coverage(frame, window, model_path),
-                           abs(when - centre)))
+            scores.append((share, abs(when - centre)))
     finally:
         capture.release()
 
     if not crops:
-        return None
+        return answer(None, 0.0)
     shape = crops[0].shape
-    pairs = [(c, s) for c, s in zip(crops, scores) if c.shape == shape]
-    crops, scores = [p[0] for p in pairs], [p[1] for p in pairs]
+    keep = [i for i, c in enumerate(crops) if c.shape == shape]
+    crops = [crops[i] for i in keep]
+    scores = [scores[i] for i in keep]
+    masks = [masks[i] for i in keep]
     if len(crops) == 1:
-        return crops[0]
+        return answer(crops[0], scores[0][0] or 0.0)
+
+    agreed = _same_board_as_keyframe(board, (x0, y0, x1, y1), crops, masks,
+                                     model_path)
+    if agreed is None:
+        agreed = _majority_content(crops, masks)
+    if agreed and len(agreed) < len(crops):
+        log.debug("source_crop: %d of %d frames show different content; "
+                  "dropped", len(crops) - len(agreed), len(crops))
+        crops = [crops[i] for i in agreed]
+        scores = [scores[i] for i in agreed]
 
     if all(coverage is not None for coverage, _ in scores):
         best = int(min(range(len(crops)), key=lambda i: scores[i]))
@@ -215,9 +431,10 @@ def clean_crop(video_path: str | Path, board: dict, box,
                   "of it (worst %.1f%%)", best, len(crops),
                   scores[best][0] * 100,
                   max(s[0] for s in scores) * 100)
-        return crops[best]
+        return answer(crops[best], scores[best][0])
 
-    return crops[_median_choice(crops)]
+    chosen = _median_choice(crops)
+    return answer(crops[chosen], scores[chosen][0] or 0.0)
 
 
 class FigureSource:
@@ -239,6 +456,7 @@ class FigureSource:
         if model_path is None and self.DEFAULT_MODEL.exists():
             model_path = str(self.DEFAULT_MODEL)
         self.model_path = model_path
+        self._rejected = set()
         self._boards: dict[int, dict] | None = None
         self._boxes: dict[tuple[int, int], list] | None = None
         self._video: str | None = None
@@ -297,28 +515,47 @@ class FigureSource:
         except (ValueError, IndexError):
             return None
 
-    def display_path(self, region_path: str) -> str:
-        """The path to show for this region: a clean frame, or the original.
+    #: Regions the person gate rejected, so the answer is stable across the
+    #: two calls a caller makes (once to decide, once to place the image).
+    _rejected: set
+
+    def display_path(self, region_path: str) -> str | None:
+        """The path to show for this region, or None if it is not a figure.
 
         Falling back to the region crop rather than failing is deliberate -
         a slightly worse picture is a far better outcome than a missing one,
         and the caller cannot tell the difference.
+
+        None means something else: the picture is of the lecturer. One
+        published "diagram" in the physics notes was a close-up of his arm.
+        The region segmenter had found an edge and the content gate had seen
+        plenty of edge density, because nothing in that chain asks whether
+        the thing in the picture is a person. Here the segmenter has already
+        been run to choose the frame, so the answer is free.
         """
         if not self._load():
             return region_path
         key = self._identify(region_path)
         if key is None or key[0] not in self._boards or key not in self._boxes:
             return region_path
+        if region_path in self._rejected:
+            return None
 
         self.out_dir.mkdir(parents=True, exist_ok=True)
         target = self.out_dir / f"{Path(region_path).stem}.png"
         if target.exists():
             return str(target)
 
-        crop = clean_crop(self._video, self._boards[key[0]], self._boxes[key],
-                          model_path=self.model_path)
+        crop, person_share = clean_crop(
+            self._video, self._boards[key[0]], self._boxes[key],
+            model_path=self.model_path, with_stats=True)
         if crop is None:
             return region_path
+        if person_share is not None and person_share > MAX_PERSON_SHARE:
+            log.info("source_crop: %s is %.0f%% person, not a figure",
+                     Path(region_path).name, person_share * 100)
+            self._rejected.add(region_path)
+            return None
         import cv2
         if not cv2.imwrite(str(target), crop):
             return region_path

@@ -204,6 +204,10 @@ def section_markdown(notes: dict, video_id: str | None, include_transcript: bool
         # the OCR-preprocessed crop, which has the lecturer flattened out of
         # it and the patch edge blurred. See lecturelens.vision.source_crop.
         display = figure_source.display_path(path) if figure_source else path
+        if display is None:
+            # Not a figure at all - a crop of the lecturer rather than of
+            # the board. See lecturelens.vision.source_crop.
+            continue
         shown = relative_image_path(display, base_dir)
         # The caption once, as the alt text and the visible line both. It was
         # printed twice before - once as alt text, once as italics underneath -
