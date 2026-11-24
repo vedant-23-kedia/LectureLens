@@ -3,14 +3,24 @@
  "video_id": "_4AKieflbQc",
  "transcriptions": [
   {
-   "index": 1,
-   "timestamp": 74.0,
+   "index": 2,
+   "timestamp": 122.0,
    "text": "",
    "slide_text": "",
    "partial": false,
    "note": "",
-   "_ocr_input_image": "board_001_ocr_input.png",
-   "_slide_image": "board_001_slide.png"
+   "_ocr_input_image": "board_002_ocr_input.png",
+   "_slide_image": "board_002_slide.png"
+  },
+  {
+   "index": 3,
+   "timestamp": 172.0,
+   "text": "",
+   "slide_text": "",
+   "partial": false,
+   "note": "",
+   "_ocr_input_image": "board_003_ocr_input.png",
+   "_slide_image": "board_003_slide.png"
   },
   {
    "index": 4,
@@ -41,16 +51,6 @@
    "note": "",
    "_ocr_input_image": "board_009_ocr_input.png",
    "_slide_image": "board_009_slide.png"
-  },
-  {
-   "index": 11,
-   "timestamp": 402.0,
-   "text": "",
-   "slide_text": "",
-   "partial": false,
-   "note": "",
-   "_ocr_input_image": "board_011_ocr_input.png",
-   "_slide_image": "board_011_slide.png"
   },
   {
    "index": 12,

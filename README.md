@@ -846,6 +846,29 @@ class Expert(ABC):
 Experts load their models lazily on first `process`, so building the pipeline is
 cheap and `--help` never touches a checkpoint.
 
+## Annotating
+
+Two labelling pages, both Streamlit, both with no Save button - the action
+*is* the save, written through a temporary file, so closing the browser
+loses nothing.
+
+```bash
+streamlit run app/labeling_app.py      # region and sentence classes
+streamlit run app/transcribe_app.py    # board text, for CER/WER
+```
+
+The transcription page shows two pictures per board and asks for two
+readings, which is the part worth understanding before using it. The top
+image is what OCR was handed; type what you can *see* there, clipped words
+left clipped. The bottom image is the least-occluded real frame of the same
+board; type what the slide actually *says*. Most slides are clean and the
+two are identical - there is a button for that.
+
+The second reading exists because without it the correction stage cannot be
+measured at all. Its job is restoring characters the image lost, so scored
+against the first reading alone every success counts as an error. Fill the
+sheets with `scripts/make_transcription_bundle.py` first.
+
 ## Tests
 
 ```bash

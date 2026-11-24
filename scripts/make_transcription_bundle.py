@@ -60,6 +60,13 @@ TARGETS = {"Qsp83eML1KU": 6, "_4AKieflbQc": 6, "NeNACi3Ezas": 6}
 #: routed text content, so an all-diagram board is not sent to be typed out.
 MIN_TEXT_CHARS = 80
 
+#: And not too much of it. Ranking by character count alone put a 1537-
+#: character curriculum table first in the economics lecture - the densest
+#: board in the set, ten minutes of typing on its own, and the first thing
+#: the annotator would have seen. A board over this is a syllabus dump
+#: rather than a slide, and CER does not need one to be stable.
+MAX_TEXT_CHARS = 700
+
 
 def text_boards(video_id: str) -> list[dict]:
     """Boards carrying enough text to be worth transcribing, richest first."""
@@ -68,7 +75,7 @@ def text_boards(video_id: str) -> list[dict]:
     rows = []
     for reading in readings:
         text = str(reading.get("text_content") or "")
-        if len(text.strip()) >= MIN_TEXT_CHARS:
+        if MIN_TEXT_CHARS <= len(text.strip()) <= MAX_TEXT_CHARS:
             rows.append({"index": int(reading["index"]),
                          "timestamp": float(reading["timestamp"]),
                          "chars": len(text.strip())})

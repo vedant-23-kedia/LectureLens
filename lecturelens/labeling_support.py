@@ -278,3 +278,100 @@ def section_transcript(section: dict, max_chars: int = 4000) -> str:
 def notes_progress(store: dict, sections: list) -> tuple[int, int]:
     done = sum(1 for s in sections if str(s["index"]) in store.get("sections", {}))
     return done, len(sections)
+
+
+# --------------------------------------------------- board transcriptions
+
+#: Where `scripts/make_transcription_bundle.py` leaves its skeletons, and
+#: where a finished one is promoted to. The `.todo` suffix is what keeps a
+#: half-finished sheet out of the evaluation: `evaluate_ocr` reads
+#: `board_text_<id>.json` and nothing else, so a sheet in progress cannot
+#: quietly contribute blank references to a CER number.
+def transcription_todo_path(labels_root: Path, video_id: str) -> Path:
+    return Path(labels_root) / f"board_text_{video_id}.todo.json"
+
+
+def transcription_final_path(labels_root: Path, video_id: str) -> Path:
+    return Path(labels_root) / f"board_text_{video_id}.json"
+
+
+def load_transcriptions(path: Path) -> dict:
+    """A transcription sheet, finished or in progress."""
+    path = Path(path)
+    if not path.exists():
+        return {"video_id": "", "transcriptions": []}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.setdefault("transcriptions", [])
+        return data
+    except (ValueError, OSError) as exc:
+        log.warning("could not read %s: %s", path, exc)
+        return {"video_id": "", "transcriptions": []}
+
+
+def save_transcriptions(path: Path, store: dict) -> None:
+    """Write through a temporary file, as with the labels.
+
+    There is no Save button in the UI - typing into a box and moving on is
+    the action - so a crash mid-write must not be able to destroy an hour of
+    somebody's typing.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(store, indent=1, ensure_ascii=False),
+                         encoding="utf-8")
+    temporary.replace(path)
+
+
+def put_transcription(store: dict, index: int, text: str, slide_text: str,
+                      partial: bool = False, note: str = "") -> dict:
+    """Record one board's two readings.
+
+    `slide_text` is stored even when it equals `text`, which is most of the
+    time - on a clean slide nothing is hidden and the two are the same
+    sentence typed twice. Storing it anyway is what lets the evaluation tell
+    "the annotator checked and they match" from "the annotator has not done
+    this board", and those mean opposite things for a CER number.
+    """
+    for entry in store.get("transcriptions", []):
+        if int(entry.get("index", -1)) == int(index):
+            entry["text"] = (text or "").strip()
+            entry["slide_text"] = (slide_text or "").strip()
+            entry["partial"] = bool(partial)
+            entry["note"] = (note or "").strip()
+            break
+    return store
+
+
+def transcription_done(entry: dict) -> bool:
+    """A board counts as done when both readings are present."""
+    return bool(str(entry.get("text") or "").strip()
+                and str(entry.get("slide_text") or "").strip())
+
+
+def transcription_progress(store: dict) -> tuple[int, int]:
+    entries = store.get("transcriptions", [])
+    return sum(1 for e in entries if transcription_done(e)), len(entries)
+
+
+def finalise_transcriptions(todo_path: Path) -> Path | None:
+    """Promote a finished sheet to the name the evaluation reads.
+
+    -> the new path, or None when boards are still blank. Deliberately all
+    or nothing: a sheet half-promoted would put empty references into CER,
+    where an empty reference scores a perfect hypothesis as 100% error.
+    """
+    todo_path = Path(todo_path)
+    store = load_transcriptions(todo_path)
+    done, total = transcription_progress(store)
+    if not total or done < total:
+        return None
+
+    for entry in store.get("transcriptions", []):
+        for key in ("_ocr_input_image", "_slide_image"):
+            entry.pop(key, None)
+
+    final = todo_path.with_name(todo_path.name.replace(".todo.json", ".json"))
+    save_transcriptions(final, store)
+    return final
