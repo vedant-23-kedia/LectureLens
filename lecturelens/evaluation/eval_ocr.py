@@ -103,6 +103,10 @@ class OcrScore:
     boards_unchanged: int = 0
     corrections_applied: int = 0
     per_board: list[dict] = field(default_factory=list)
+    #: The same boards scored against the text that was really on the slide,
+    #: where a transcription supplies it. None when none do.
+    recovery: "OcrScore | None" = None
+    reference: str = "visible"
 
     @property
     def cer_delta(self) -> float:
@@ -124,6 +128,26 @@ class OcrScore:
         )
 
 
+def corrections_in(reading: dict) -> int:
+    """How many tokens the correction stage changed on this board.
+
+    Counted across the board's regions, because that is where the stage
+    records them - correction runs per region, since the vocabulary it
+    matches against is built from the transcript around a region's own
+    timestamp.
+
+    Reading it from the frame instead returned 0 for every board ever
+    scored, and the report said "0 correction(s) applied" next to a table
+    showing boards helped and harmed by those same corrections. The
+    contradiction is what exposed it: unchanged text cannot change CER.
+    """
+    total = 0
+    for region in reading.get("regions") or []:
+        total += int((region.get("correction") or {}).get("changed", 0) or 0)
+    # Older caches, and any future frame-level record, still count.
+    return total or int((reading.get("correction") or {}).get("changed", 0) or 0)
+
+
 def evaluate_ocr(
     transcriptions_path: str | Path,
     readings_path: str | Path,
@@ -141,6 +165,28 @@ def evaluate_ocr(
     but a *routing* failure, and letting it dominate CER hides whether the OCR
     itself improved. Scoring text against text isolates the reader; scoring
     everything shows what actually reaches the notes.
+
+    **Two references, because one cannot answer both questions.**
+
+    `text` is what was *visible in the preprocessed image*, which is the
+    right reference for the reader: it isolates OCR from the cropping and
+    occlusion losses that belong to Phase 2. It is the wrong reference for
+    the correction stage, and for a long time that made correction look
+    useless.
+
+    The correction stage exists to restore characters the image lost, using
+    the transcript. On board 9 of the physics lecture the crop cut the left
+    edge, so the image shows `ocal length` and `pherical mirror`; the
+    transcription records exactly that, correctly by its own rule. Correction
+    then reads `ocal` -> `focal` from what the lecturer said, which is right,
+    and scores as an error, because the reference says `ocal`. Every
+    successful recovery is penalised, so the measured effect of the stage
+    was bound to sit near zero whatever it did.
+
+    So a transcription may also carry `slide_text`: what the slide actually
+    said, clipped characters restored. Where it does, the same boards are
+    scored again against it and returned as `OcrScore.recovery`. That is the
+    number that can tell whether correction works.
     """
     gold = json.loads(Path(transcriptions_path).read_text(encoding="utf-8"))
     truth = {entry["index"]: entry for entry in gold["transcriptions"]}
@@ -173,6 +219,7 @@ def evaluate_ocr(
         return by_index.get(entry["index"])
 
     rows: list[dict] = []
+    recovery_rows: list[dict] = []
     for index, entry in sorted(truth.items()):
         reading = find(entry)
         if reading is None:
@@ -186,7 +233,29 @@ def evaluate_ocr(
 
         cer_before, wer_before = error_rates(entry["text"], before)
         cer_after, wer_after = error_rates(entry["text"], after)
-        applied = (reading.get("correction") or {}).get("changed", 0)
+        applied = corrections_in(reading)
+
+        # The second reference, where the transcription supplies it. See
+        # `evaluate_ocr`'s docstring for why one reference cannot serve both
+        # questions.
+        slide = entry.get("slide_text")
+        if isinstance(slide, str) and slide.strip():
+            s_cer_before, s_wer_before = error_rates(slide, before)
+            s_cer_after, s_wer_after = error_rates(slide, after)
+            recovery_rows.append({
+                "index": index,
+                "timestamp": entry["timestamp"],
+                "cer_before": round(s_cer_before, 4),
+                "cer_after": round(s_cer_after, 4),
+                "wer_before": round(s_wer_before, 4),
+                "wer_after": round(s_wer_after, 4),
+                "corrections": applied,
+                "verdict": (
+                    "helped" if s_cer_after < s_cer_before - 1e-9
+                    else "harmed" if s_cer_after > s_cer_before + 1e-9
+                    else "unchanged"
+                ),
+            })
 
         rows.append({
             "index": index,
@@ -206,21 +275,28 @@ def evaluate_ocr(
     if not rows:
         raise ValueError("no boards had both a transcription and a reading")
 
-    def mean(key: str) -> float:
-        return sum(row[key] for row in rows) / len(rows)
+    def score_of(these: list[dict], reference: str) -> OcrScore:
+        def mean(key: str) -> float:
+            return sum(row[key] for row in these) / len(these)
 
-    return OcrScore(
-        n=len(rows),
-        cer_before=mean("cer_before"),
-        cer_after=mean("cer_after"),
-        wer_before=mean("wer_before"),
-        wer_after=mean("wer_after"),
-        boards_helped=sum(1 for r in rows if r["verdict"] == "helped"),
-        boards_harmed=sum(1 for r in rows if r["verdict"] == "harmed"),
-        boards_unchanged=sum(1 for r in rows if r["verdict"] == "unchanged"),
-        corrections_applied=sum(r["corrections"] for r in rows),
-        per_board=rows,
-    )
+        return OcrScore(
+            n=len(these),
+            cer_before=mean("cer_before"),
+            cer_after=mean("cer_after"),
+            wer_before=mean("wer_before"),
+            wer_after=mean("wer_after"),
+            boards_helped=sum(1 for r in these if r["verdict"] == "helped"),
+            boards_harmed=sum(1 for r in these if r["verdict"] == "harmed"),
+            boards_unchanged=sum(1 for r in these if r["verdict"] == "unchanged"),
+            corrections_applied=sum(r["corrections"] for r in these),
+            per_board=these,
+            reference=reference,
+        )
+
+    score = score_of(rows, "visible")
+    if recovery_rows:
+        score.recovery = score_of(recovery_rows, "slide")
+    return score
 
 
 def report(score: OcrScore, title: str = "OCR") -> str:
@@ -241,4 +317,27 @@ def report(score: OcrScore, title: str = "OCR") -> str:
             f"{row['cer_after']:>11.1%}{row['wer_before']:>12.1%}"
             f"{row['wer_after']:>11.1%}{row['corrections']:>7}  {row['verdict']}"
         )
+
+    if score.recovery is not None:
+        lines += [
+            "",
+            "  Against what the slide actually said, for the boards where a",
+            "  transcription supplies it. This is the reference that can judge",
+            "  correction at all: the one above records the text visible in the",
+            "  cropped image, so restoring a character the crop cut off scores",
+            "  as an error there however right it is.",
+            "",
+            f"  {score.recovery.summary()}",
+            f"  {score.recovery.boards_helped} board(s) helped, "
+            f"{score.recovery.boards_harmed} harmed, "
+            f"{score.recovery.boards_unchanged} unchanged",
+        ]
+    elif score.corrections_applied:
+        lines += [
+            "",
+            "  No transcription carries `slide_text`, so this table cannot say",
+            "  whether correction helps: its reference is the text visible in",
+            "  the cropped image, and restoring a clipped character scores as",
+            "  an error against it. See evaluate_ocr's docstring.",
+        ]
     return "\n".join(lines)

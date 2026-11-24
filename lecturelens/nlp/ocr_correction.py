@@ -139,6 +139,140 @@ def english_words():
     return _SPELLER
 
 
+#: British spellings, rewritten to the American form the dictionary knows.
+#: pyspellchecker ships a US word list, so `labour`, `colonisers`, `centre`
+#: and `analyse` are all "not words" to it. On a lecture whose board is
+#: written in British English and whose transcript is Americanised by the
+#: speech model, that turned the stage into a spelling converter: it
+#: rewrote `Labour` to `Labor` and `Colonisers` to `Colonizers`, against
+#: this module's own rule that the board's spelling is the deliberate one.
+_BRITISH_FORMS = (
+    (re.compile(r"our(s?)$"), r"or\1"),          # labour   -> labor
+    # organise/organised/organiser/organisers/organisation/organisable
+    (re.compile(r"is(e|ed|es|er|ers|ing|ation|ations|able)$"), r"iz\1"),
+    (re.compile(r"ys(e|ed|es|ing)$"), r"yz\1"),  # analyse  -> analyze
+    (re.compile(r"re(s?)$"), r"er\1"),           # centre   -> center
+    (re.compile(r"ogue(s?)$"), r"og\1"),         # catalogue-> catalog
+    (re.compile(r"ll(ed|ing|er|ers)$"), r"l\1"), # labelled -> labeled
+)
+
+
+def americanise(word: str) -> set[str]:
+    """The American spellings of a British word, for a US-only dictionary."""
+    out = set()
+    for pattern, replacement in _BRITISH_FORMS:
+        if pattern.search(word):
+            out.add(pattern.sub(replacement, word))
+    return out
+
+
+def best_candidate(token: str, candidates: list[str], threshold: int,
+                   process, fuzz, pool: int = 8):
+    """The candidate to correct `token` to, or None.
+
+    `fuzz.ratio` alone is not enough, because the commonest OCR failure on
+    these boards is losing characters off the start of a line where the crop
+    cut them. The board read:
+
+        alled focal length
+        lation between focal length and radius of curvature
+
+    for "**C**alled" and "**Re**lation". `lation` scores 85.7 against
+    *both* `location` and `relation` - the ratio is symmetric and cannot
+    tell a missing prefix from a scattered mismatch - so `extractOne`
+    returned whichever sorted first, and wrote `location` into a sentence
+    about focal length.
+
+    So ties are broken on containment: a candidate that contains the token
+    whole is a word with its start or end missing, which is exactly what
+    happened, and is preferred over one that merely shares letters.
+    """
+    matches = process.extract(token, candidates, scorer=fuzz.ratio,
+                              score_cutoff=threshold, limit=pool)
+    if not matches:
+        return None
+
+    def rank(match):
+        candidate, score = match[0], match[1]
+        return (token in candidate, candidate.endswith(token), score)
+
+    candidate, score = max(matches, key=rank)[:2]
+    return candidate, score
+
+
+#: How much longer or shorter a candidate may be than the token without
+#: needing to be explained by a missing edge. One character is a
+#: substitution or a single dropped letter, which is ordinary OCR.
+MAX_FREE_LENGTH_GAP = 1
+
+
+def explained_by_a_lost_edge(token: str, candidate: str) -> bool:
+    """Is the difference between these the kind OCR actually makes?
+
+    The failure mode on these boards is characters lost from the start or
+    end of a line, where the crop cut them: `ocal` for "focal", `ctors` for
+    "factors", `AMERI` for "AMERICA". Those candidates begin or end with
+    the token exactly.
+
+    What OCR does *not* do is insert two characters into the middle of a
+    word. `lation` was matched to `location` - but the board said
+    "**Re**lation between focal length and radius of curvature", and
+    `location` is not a truncation of anything there, it is the fuzzy
+    matcher reaching across a gap it cannot see. Raising the score
+    threshold does not separate these: at 88 this one dies along with eight
+    genuine repairs, because `lation`/`location` scores 85.7 and
+    `essure`/`pressure` scores the same.
+
+    So a gap of more than one character has to be at an edge.
+    """
+    if abs(len(candidate) - len(token)) <= MAX_FREE_LENGTH_GAP:
+        return True
+    return (candidate.startswith(token) or candidate.endswith(token)
+            or candidate in token)
+
+
+def only_inflection(token: str, replacement: str) -> bool:
+    """Do these two differ by nothing but a trailing `s`?
+
+    `Smithfield` was "corrected" to `Smithfields` because the lecturer said
+    the plural. A final `s` is grammar, and OCR that could read nine of ten
+    characters did not invent the tenth - so the board's form stands.
+    """
+    return token != replacement and (
+        token.rstrip("s") == replacement.rstrip("s"))
+
+
+#: The suffixes that make a number an ordinal. A token starting with one,
+#: directly after a digit, is the tail of "19th" or "1st" rather than a word.
+_ORDINAL_SUFFIXES = ("th", "st", "nd", "rd")
+
+
+def starts_mid_word(text: str, start: int) -> bool:
+    """Is this token a fragment the tokeniser cut out of something longer?
+
+    `_TOKEN` must begin with a letter, so "19th-century" is matched from the
+    `t`: the token handed to the fuzzy match is "th-century", with the "19"
+    left behind. Matching that against the transcript found "century" and
+    the stage wrote it in - deleting "19th" from the board, seven times
+    across one lecture, while recording it as a correction.
+
+    A preceding **letter** always means a fragment. A preceding **digit**
+    only counts when the token opens with an ordinal suffix, and that
+    narrowness was bought: testing any preceding digit also threw away
+    `1MPORED` -> `IMPORTED` and `1NDI` -> `INDIA`, where the digit is itself
+    the misreading - OCR turning `I` into `1` is one of its commonest
+    errors, and refusing to look at those costs more than it saves.
+    """
+    if start <= 0:
+        return False
+    previous = text[start - 1]
+    if previous.isalpha() or previous == "_":
+        return True
+    if previous.isdigit():
+        return text[start:start + 2].lower() in _ORDINAL_SUFFIXES
+    return False
+
+
 def looks_like_a_word(token: str, dictionary: set[str]) -> bool:
     """True if this token is already plausible and should be left alone.
 
@@ -146,6 +280,19 @@ def looks_like_a_word(token: str, dictionary: set[str]) -> bool:
     lecturer said it somewhere in this lecture, or it is simply an English word.
     Possessives are protected too, since OCR rarely invents an apostrophe and
     fuzzy matching strips it ("Maker's" -> "Maker").
+
+    Two more were added after auditing what the stage actually did. Of 51
+    corrections across four lectures, 20 were on hyphenated tokens and all of
+    those were wrong:
+
+        Pre-modern       -> Premodern    (7 times)
+        th-century       -> century      (7 times)
+        self-sufficiency -> self-sufficient
+
+    No dictionary stores compounds, so every hyphenated word on every board
+    sailed past the guard and into the fuzzy match. Each part is checked
+    separately instead. And a British spelling is checked in its American
+    form, because the word list is American and the boards are not.
     """
     lowered = token.lower()
     if lowered in _PROTECTED or lowered in dictionary:
@@ -154,10 +301,30 @@ def looks_like_a_word(token: str, dictionary: set[str]) -> bool:
         return True
 
     speller = english_words()
-    if speller is not None:
-        # `in` on a SpellChecker tests its word-frequency dictionary.
-        if lowered in speller or lowered.rstrip("s") in speller:
+
+    def known(word: str) -> bool:
+        if not word:
+            return False
+        if word in _PROTECTED or word in dictionary:
             return True
+        if speller is None:
+            return False
+        # `in` on a SpellChecker tests its word-frequency dictionary.
+        if word in speller or word.rstrip("s") in speller:
+            return True
+        return any(form in speller for form in americanise(word))
+
+    if known(lowered):
+        return True
+
+    # A compound is a word when its parts are. Two-letter fragments do not
+    # count, or "th-century" would protect itself on "century" alone - and
+    # that fragment is the tokeniser's doing, not the board's.
+    if "-" in lowered:
+        parts = [p for p in lowered.split("-") if p]
+        if parts and all(len(p) >= 3 and known(p) for p in parts):
+            return True
+
     return False
 
 
@@ -204,17 +371,34 @@ def correct_text(
         if (
             len(token) < min_token_length
             or inside_latex(start, end)
+            or starts_mid_word(text, start)
             or looks_like_a_word(token, dictionary)
         ):
             continue
 
-        best = process.extractOne(
-            token.lower(), candidates, scorer=fuzz.ratio, score_cutoff=threshold
-        )
+        best = best_candidate(token.lower(), candidates, threshold,
+                              process, fuzz)
         if not best:
             continue
-        replacement, score, _ = best
+        replacement, score = best
         if replacement == token.lower():
+            continue
+        if not explained_by_a_lost_edge(token.lower(), replacement):
+            log.debug("left %r alone: %r is not a truncation of it",
+                      token, replacement)
+            continue
+        if "-" in token and "-" not in replacement:
+            # `ng-distance` -> `distance`. The board wrote a compound; a
+            # candidate without the hyphen is a different, shorter word, and
+            # swapping it in deletes whatever stood before the hyphen.
+            log.debug("left %r alone: %r drops the compound", token, replacement)
+            continue
+        if only_inflection(token.lower(), replacement):
+            # `Smithfield` -> `Smithfields`. Adding or dropping a final `s`
+            # is grammar, not a misreading, and the board's own form is the
+            # one that was written down deliberately.
+            log.debug("left %r alone: %r differs only by inflection",
+                      token, replacement)
             continue
 
         # Preserve the original capitalisation pattern so headings stay headings.
