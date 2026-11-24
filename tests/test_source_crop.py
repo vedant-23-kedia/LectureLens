@@ -39,8 +39,8 @@ def board(crop_box=(0, 0, 1280, 720), final_shape=(900, 1600),
 def test_an_upscaled_box_maps_back_to_the_frame():
     """Preprocessing resized a 1280x720 frame to 1600x900, so every region
     box is 1.25x too large for the video it came from."""
-    assert region_box_in_source([500, 250, 1000, 500], board()) == (
-        400, 200, 800, 400)
+    assert region_box_in_source([500, 250, 1000, 500], board(),
+                                padding=0) == (400, 200, 800, 400)
 
 
 def test_a_cropped_board_puts_the_offset_back():
@@ -48,13 +48,32 @@ def test_a_cropped_board_puts_the_offset_back():
     box at x=0 on the board is at x=457 in the frame."""
     mapped = region_box_in_source(
         [0, 0, 100, 100], board(crop_box=(457, 23, 1216, 720),
-                                final_shape=(900, 1600)))
+                                final_shape=(900, 1600)), padding=0)
     assert mapped[0] == 457
     assert mapped[1] == 23
 
 
 def test_a_full_width_box_maps_to_the_whole_crop():
-    assert region_box_in_source([0, 0, 1600, 900], board()) == (0, 0, 1280, 720)
+    assert region_box_in_source([0, 0, 1600, 900], board(),
+                                padding=0) == (0, 0, 1280, 720)
+
+
+def test_the_box_is_grown_before_cropping():
+    """The segmenter draws boxes tight around connected ink, which is right
+    for OCR and wrong for a picture: one published figure cut the equation
+    along the bottom of a slide through the middle of its characters."""
+    tight = region_box_in_source([400, 200, 900, 500], board(), padding=0)
+    padded = region_box_in_source([400, 200, 900, 500], board())
+    assert padded[0] < tight[0] and padded[1] < tight[1]
+    assert padded[2] > tight[2] and padded[3] > tight[3]
+
+
+def test_a_small_box_gets_a_margin_worth_having():
+    """4% of a small box is not a margin."""
+    from lecturelens.vision.source_crop import MIN_PADDING
+    tight = region_box_in_source([400, 200, 440, 230], board(), padding=0)
+    padded = region_box_in_source([400, 200, 440, 230], board())
+    assert tight[0] - padded[0] >= MIN_PADDING * 0.5
 
 
 # ------------------------------------------------------- choosing the frame

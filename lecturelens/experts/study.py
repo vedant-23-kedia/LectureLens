@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from dataclasses import dataclass, field
 
 log = logging.getLogger(__name__)
@@ -40,6 +41,12 @@ log = logging.getLogger(__name__)
 #: Topics in a finished document. Fewer than this and a topic spans unrelated
 #: ideas; more and the contents page is as long as the old heading list was.
 MIN_TOPICS, MAX_TOPICS = 4, 10
+
+#: Seconds to wait after a grouping attempt comes back unusable, one
+#: entry per attempt. The last is 0 because there is nothing after it.
+#: Sized for a free-tier quota, which is what empties these completions:
+#: the client's own retries are seconds apart and do not outlast one.
+GROUPING_BACKOFF = (20, 45, 0)
 
 
 @dataclass
@@ -232,8 +239,15 @@ def plan_topics(sections: list[dict], config) -> list[Topic]:
     # it to a single empty completion - a transient the provider returns
     # under load. Falling back to arithmetic boundaries for that is a poor
     # trade when a retry costs one request.
+    #
+    # The waits between attempts are the point, not the attempt count. The
+    # client's own retries are seconds apart, and what empties a completion
+    # here is a free-tier quota measured in minutes: three lectures in a row
+    # lost their grouping to it, each falling back to arithmetic boundaries
+    # and generic headings while the model, asked again a minute later,
+    # answered correctly every time.
     topics = None
-    for attempt in (1, 2):
+    for attempt, wait in enumerate(GROUPING_BACKOFF, start=1):
         try:
             reply = complete(prompt, system=system, config=config)
         except Exception as exc:
@@ -242,7 +256,12 @@ def plan_topics(sections: list[dict], config) -> list[Topic]:
         topics = _parse_grouping(reply or "", len(sections))
         if topics:
             break
-        log.warning("topic grouping attempt %d was unusable", attempt)
+        if wait:
+            log.warning("topic grouping attempt %d was unusable; waiting %ds",
+                        attempt, wait)
+            time.sleep(wait)
+        else:
+            log.warning("topic grouping attempt %d was unusable", attempt)
     if not topics:
         log.warning("topic grouping gave up; falling back to runs")
         return group_by_runs(sections, target)

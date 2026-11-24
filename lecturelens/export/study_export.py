@@ -189,8 +189,16 @@ def topic_markdown(topic, number: int, video_id: str | None,
 
     # Formulas the condensing pass did not already place in the prose. A
     # formula printed twice on one page reads as two different results.
-    placed = {re.sub(r"\s+", "", f) for f in re.findall(r"\$\$?(.+?)\$\$?", body, re.S)}
-    missing = [f for f in topic.formulas if re.sub(r"\s+", "", f) not in placed]
+    #
+    # Compared through `formula_key`, not as strings: the apparent-depth
+    # shift reached the prose and the list with different spacing and one
+    # extra pair of braces, and a string comparison published both.
+    from lecturelens.mathtext import _SPANS, formula_key
+
+    placed = set()
+    for _, pattern in _SPANS:
+        placed.update(formula_key(m.group(1)) for m in pattern.finditer(body))
+    missing = [f for f in topic.formulas if formula_key(f) not in placed]
     if missing:
         lines += ["**Key formulas**", ""]
         for latex in missing:

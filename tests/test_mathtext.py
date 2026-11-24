@@ -165,3 +165,24 @@ def test_empty_input_is_safe():
     assert tidy_math("") == ("", {"unwrapped": 0, "tidied": 0, "display": 0})
     assert protect_math(None) == ("", [])
     assert restore_math(None, []) == ""
+
+
+# ------------------------------------------------- comparing two formulas
+
+def test_the_same_formula_set_two_ways_compares_equal():
+    r"""The apparent-depth shift reached the prose as
+    `h\left(1-\frac{1}{\mu}\right)` and the formula list as the same thing
+    with different spacing and an extra pair of braces. Compared as strings
+    it was printed twice on one page, which reads as two results."""
+    from lecturelens.mathtext import formula_key
+    a = r"{\mathrm{shift}}=h\left({1}-{\frac{1}{\mu}}\right)"
+    b = r"\mathrm{shift} = h \left( 1 - \frac{1}{\mu} \right)"
+    assert formula_key(a) == formula_key(b)
+
+
+def test_two_different_formulas_do_not_compare_equal():
+    """The sign is the whole difference between the lens and mirror
+    formulas, and it must survive this."""
+    from lecturelens.mathtext import formula_key
+    assert formula_key(r"\frac{1}{f}=\frac{1}{v}-\frac{1}{u}") != formula_key(
+        r"\frac{1}{f}=\frac{1}{v}+\frac{1}{u}")

@@ -173,6 +173,25 @@ def tidy_math(text: str) -> tuple[str, dict]:
     return out, counts
 
 
+#: Spacing and grouping that change how a formula is set but not what it
+#: says. Stripped before two formulas are compared.
+_COSMETIC = re.compile(
+    r"\\(?:left|right|displaystyle|textstyle|scriptstyle|,|;|:|!|\s)|[\s{}]")
+
+
+def formula_key(latex: str) -> str:
+    """A formula reduced to what it asserts, for comparing two of them.
+
+    The study document prints a topic's formulas under a heading only when
+    the prose did not already set them out. Comparing the two as strings
+    failed the first time it mattered: the apparent-depth shift appeared in
+    the prose as `h\\left(1-\\frac{1}{\\mu}\\right)` and in the formula list
+    as the same thing with different spacing and an extra pair of braces, so
+    it was printed twice on one page - which reads as two different results.
+    """
+    return _COSMETIC.sub("", latex or "")
+
+
 _PLACEHOLDER = "\x00MATH{}\x00"
 _PLACEHOLDER_RE = re.compile(r"\x00MATH(\d+)\x00")
 

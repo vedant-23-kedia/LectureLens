@@ -369,3 +369,47 @@ def test_a_subject_hint_beside_a_recording_hint_survives():
     hints = ["See this video again before the exam.",
              "Remember the sign convention."]
     assert usable_hints(hints) == ["Remember the sign convention."]
+
+
+def test_the_grouping_waits_between_attempts():
+    """What empties these completions is a free-tier quota measured in
+    minutes. The client's own retries are seconds apart and do not outlast
+    one, so three lectures in a row lost their grouping and fell back to
+    arithmetic boundaries - while the model, asked again a minute later,
+    answered correctly every time."""
+    from lecturelens.experts.study import GROUPING_BACKOFF
+    assert len(GROUPING_BACKOFF) >= 3
+    assert GROUPING_BACKOFF[0] >= 15
+    assert GROUPING_BACKOFF[-1] == 0
+
+
+def test_the_grouping_retries_until_the_backoff_runs_out(monkeypatch):
+    """A transient empty completion must not decide the document's shape."""
+    import lecturelens.experts.study as study
+
+    monkeypatch.setattr(study.time, "sleep", lambda _: None)
+    calls = []
+
+    def flaky(prompt, system, config):
+        calls.append(1)
+        if len(calls) < 3:
+            return ""
+        return '{"topics": [{"title": "Real topic", "sections": [0, 1]}]}'
+
+    monkeypatch.setattr("lecturelens.llm_client.complete", flaky)
+    topics = study.plan_topics([section(0, "A"), section(1, "B")],
+                               config=object())
+    assert len(calls) == 3
+    assert topics[0].title == "Real topic"
+
+
+def test_a_formula_set_differently_in_the_prose_is_not_repeated():
+    """It was: the apparent-depth shift appeared in the prose and again
+    under Key formulas on the same page, with only its spacing different."""
+    sections = [section(0, "A")]
+    topic = Topic(
+        title="Refraction", sections=[0],
+        body=r"The shift is $\mathrm{shift} = h \left( 1 - \frac{1}{\mu} \right)$.",
+        formulas=[r"{\mathrm{shift}}=h\left({1}-{\frac{1}{\mu}}\right)"])
+    out = build_study_markdown([topic], sections, title="X")
+    assert "Key formulas" not in out

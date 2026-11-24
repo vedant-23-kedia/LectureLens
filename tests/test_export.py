@@ -136,7 +136,30 @@ def test_a_figure_with_no_readable_labels_still_gets_a_caption():
 
 def test_html_wires_up_mathjax():
     html = markdown_to_html("$$x^2$$", "Test")
-    assert "MathJax" in html and "tex-mml-chtml" in html
+    assert "MathJax" in html and "tex-mml-svg" in html
+
+
+def test_mathjax_renders_to_svg_and_not_to_fonts():
+    r"""The SVG build, not CHTML, and the reason is the whole point.
+
+    CHTML sets glyphs in a web font and draws a fraction's bar as a CSS
+    border. Printing that through Chromium painted the border and dropped
+    the font, so every formula in the exported PDF came out as its fraction
+    bars hanging in white space. Measured on the physics lecture: 112 path
+    objects in the PDF before, 744 after.
+    """
+    html = markdown_to_html("$$\\frac{1}{f}$$", "Test")
+    assert "tex-mml-chtml" not in html
+    # 'local' caches each glyph in <defs> and references it with <use>,
+    # which Chromium's print path does not always resolve.
+    assert "fontCache: 'none'" in html
+
+
+def test_both_inline_delimiters_are_configured():
+    """`$...$` is what the summariser writes; without it, 66 formulas in one
+    lecture printed as raw TeX."""
+    html = markdown_to_html("x", "Test")
+    assert "inlineMath" in html and "['$', '$']" in html
 
 
 def test_html_signals_when_typesetting_has_finished():

@@ -24,8 +24,22 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
+#: The SVG build, not the CHTML one, and this is the whole reason the
+#: equations were invisible in the exported PDFs.
+#:
+#: CHTML sets each glyph in a MathJax web font and draws a fraction's bar as
+#: a CSS border. On screen that is fine. Printing it through Chromium, the
+#: border is painted and the web font is not embedded, so every formula came
+#: out as its fraction bars hanging in white space - the "where are the
+#: formulas" fault, which looked like missing content and was missing fonts.
+#: It was missed at first by screenshotting the HTML, where it renders
+#: perfectly, instead of rasterising the PDF.
+#:
+#: The SVG build emits glyphs as vector paths. There is no font to embed, no
+#: border to lose, and the output is identical on any machine opening the
+#: file.
 _MATHJAX = (
-    "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
+    "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-svg.js"
 )
 
 _CSS = """
@@ -54,6 +68,14 @@ a { color: #2d6cdf; text-decoration: none; }
 /* A section should not be split across a page break mid-thought. */
 h2 { break-after: avoid-page; }
 blockquote, img { break-inside: avoid-page; }
+/* Nor should a formula. One straddled a page boundary and was printed
+   over the figure above it, clipped halfway down. */
+mjx-container { break-inside: avoid-page; }
+mjx-container[display="true"] { margin: .9em 0; }
+/* A wide formula overflows the text column rather than being cut off at
+   the page edge, which is how the lens-maker equation lost its right-hand
+   side. */
+mjx-container[display="true"] svg { max-width: 100%; height: auto; }
 @page { margin: 16mm 14mm; }
 """
 
@@ -116,6 +138,12 @@ window.MathJax = {{
     processEscapes: true,
     processEnvironments: true
   }},
+  // Glyphs as vector paths. `fontCache: 'none'` rather than the default
+  // 'local': 'local' emits each glyph once into a shared <defs> and
+  // references it with <use>, which is smaller and which Chromium's print
+  // path does not always resolve - the same class of fault as the missing
+  // web font. Repeating the paths costs a little size and always prints.
+  svg: {{ fontCache: 'none', scale: 1.0 }},
   options: {{
     skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
     ignoreHtmlClass: 'no-math'

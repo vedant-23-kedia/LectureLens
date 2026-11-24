@@ -56,20 +56,44 @@ SEARCH_SPAN = 8.0
 SEARCH_FRAMES = 9
 
 
-def region_box_in_source(box, board: dict) -> tuple[int, int, int, int]:
+#: How much to grow a region box before cropping, as a share of its size.
+#: The segmenter's boxes are drawn tight around connected ink, which is
+#: right for OCR and wrong for a picture: one published figure cut the
+#: equation along the bottom of the slide through the middle of its
+#: characters. A small margin costs nothing and keeps a formula whole.
+BOX_PADDING = 0.04
+
+#: The margin never falls below this many pixels, because 4% of a small box
+#: is not a margin at all.
+MIN_PADDING = 12
+
+
+def region_box_in_source(box, board: dict,
+                         padding: float = BOX_PADDING) -> tuple[int, int, int, int]:
     """Where a region's box falls in the original video frame.
 
     Preprocessing cropped the frame to `crop_box`, then resized that crop to
     `final_shape`, and region boxes are in `final_shape` coordinates. This
-    undoes both, in that order.
+    undoes both, in that order, then grows the result by `padding`.
     """
     x0, y0, x1, y1 = (int(float(v)) for v in board["crop_box"])
     final_h, final_w = board["final_shape"]
     scale_x = (x1 - x0) / float(final_w or 1)
     scale_y = (y1 - y0) / float(final_h or 1)
     bx0, by0, bx1, by1 = (float(v) for v in box)
-    return (int(x0 + bx0 * scale_x), int(y0 + by0 * scale_y),
-            int(x0 + bx1 * scale_x), int(y0 + by1 * scale_y))
+
+    left = x0 + bx0 * scale_x
+    top = y0 + by0 * scale_y
+    right = x0 + bx1 * scale_x
+    bottom = y0 + by1 * scale_y
+
+    if padding:
+        grow_x = max(MIN_PADDING, (right - left) * padding)
+        grow_y = max(MIN_PADDING, (bottom - top) * padding)
+        left, right = left - grow_x, right + grow_x
+        top, bottom = top - grow_y, bottom + grow_y
+
+    return (int(left), int(top), int(right), int(bottom))
 
 
 def _candidate_times(board: dict, span: float, count: int,
