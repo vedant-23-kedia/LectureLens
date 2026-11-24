@@ -216,18 +216,31 @@ def summarise_bart(
     if len(words) > max_input_words:
         text = " ".join(words[:max_input_words])
 
+    # The model and tokeniser directly, not `pipeline("summarization", ...)`.
+    # transformers 5 removed that task, raising a KeyError that points at the
+    # text-generation pipeline - and BART is a seq2seq model, not a chat
+    # model, so the suggested replacement does not fit it. Calling `generate`
+    # is what the pipeline did anyway. This was only noticed when the
+    # summariser comparison the brief asks for was finally run: nothing else
+    # in the project uses BART, so it had been broken since the upgrade.
     if _BART is None:
-        from transformers import pipeline
+        import torch
+        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         log.info("loading summariser %s on %s", model_name, device)
-        _BART = pipeline(
-            "summarization", model=model_name,
-            device=0 if device == "cuda" else -1,
-        )
+        tokeniser = AutoTokenizer.from_pretrained(model_name)
+        model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+        _BART = (tokeniser, model.to(device).eval(), torch)
+
+    tokeniser, model, torch = _BART
     try:
-        out = _BART(text, min_length=min_length, max_length=max_length,
-                    truncation=True, do_sample=False)
-        return out[0]["summary_text"].strip()
+        inputs = tokeniser(text, return_tensors="pt", truncation=True,
+                           max_length=1024).to(device)
+        with torch.no_grad():
+            out = model.generate(**inputs, min_length=min_length,
+                                 max_length=max_length, do_sample=False,
+                                 num_beams=4)
+        return tokeniser.decode(out[0], skip_special_tokens=True).strip()
     except Exception as exc:
         log.warning("BART failed (%s); falling back to TextRank", exc)
         return summarise_textrank(text)

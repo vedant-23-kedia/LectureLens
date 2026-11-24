@@ -1,0 +1,59 @@
+{
+ "video_id": "NeNACi3Ezas",
+ "rows": [
+  {
+   "summariser": "textrank",
+   "board": false,
+   "pairs": 6,
+   "rouge1": 0.3089,
+   "rouge2": 0.0776,
+   "rougeL": 0.1848,
+   "bertscore_f1": 0.8522
+  },
+  {
+   "summariser": "textrank",
+   "board": true,
+   "pairs": 6,
+   "rouge1": 0.3141,
+   "rouge2": 0.0829,
+   "rougeL": 0.1878,
+   "bertscore_f1": 0.8505
+  },
+  {
+   "summariser": "bart",
+   "board": false,
+   "pairs": 6,
+   "rouge1": 0.2886,
+   "rouge2": 0.0574,
+   "rougeL": 0.1705,
+   "bertscore_f1": 0.853
+  },
+  {
+   "summariser": "bart",
+   "board": true,
+   "pairs": 6,
+   "rouge1": 0.3236,
+   "rouge2": 0.0724,
+   "rougeL": 0.1913,
+   "bertscore_f1": 0.8573
+  },
+  {
+   "summariser": "llm",
+   "board": false,
+   "pairs": 6,
+   "rouge1": 0.2823,
+   "rouge2": 0.0612,
+   "rougeL": 0.1557,
+   "bertscore_f1": 0.8416
+  },
+  {
+   "summariser": "llm",
+   "board": true,
+   "pairs": 6,
+   "rouge1": 0.2881,
+   "rouge2": 0.0789,
+   "rougeL": 0.1575,
+   "bertscore_f1": 0.8379
+  }
+ ]
+}

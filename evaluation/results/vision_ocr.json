@@ -1,0 +1,122 @@
+{
+ "video_id": "OgbBtDCNELA",
+ "boards": [
+  {
+   "index": 2,
+   "timestamp": 42.0,
+   "pipeline_cer": 0.2963,
+   "pipeline_wer": 0.4783,
+   "vision_cer": 0.5259,
+   "vision_wer": 0.913,
+   "winner": "pipeline"
+  },
+  {
+   "index": 3,
+   "timestamp": 98.0,
+   "pipeline_cer": 0.218,
+   "pipeline_wer": 0.3913,
+   "vision_cer": 0.2331,
+   "vision_wer": 0.1739,
+   "winner": "pipeline"
+  },
+  {
+   "index": 4,
+   "timestamp": 112.0,
+   "pipeline_cer": 0.1216,
+   "pipeline_wer": 0.4,
+   "vision_cer": 0.1216,
+   "vision_wer": 0.08,
+   "winner": "tie"
+  },
+  {
+   "index": 5,
+   "timestamp": 184.0,
+   "pipeline_cer": 0.1404,
+   "pipeline_wer": 0.2143,
+   "vision_cer": 0.0618,
+   "vision_wer": 0.0357,
+   "winner": "vision"
+  },
+  {
+   "index": 6,
+   "timestamp": 206.0,
+   "pipeline_cer": 0.0769,
+   "pipeline_wer": 0.375,
+   "vision_cer": 0.6484,
+   "vision_wer": 0.6875,
+   "winner": "pipeline"
+  },
+  {
+   "index": 7,
+   "timestamp": 270.0,
+   "pipeline_cer": 0.0436,
+   "pipeline_wer": 0.2394,
+   "vision_cer": 0.1282,
+   "vision_wer": 0.2113,
+   "winner": "pipeline"
+  },
+  {
+   "index": 8,
+   "timestamp": 308.0,
+   "pipeline_cer": 0.2067,
+   "pipeline_wer": 0.3438,
+   "vision_cer": 0.1564,
+   "vision_wer": 0.25,
+   "winner": "vision"
+  },
+  {
+   "index": 9,
+   "timestamp": 418.0,
+   "pipeline_cer": 0.0,
+   "pipeline_wer": 0.0,
+   "vision_cer": 0.0,
+   "vision_wer": 0.0,
+   "winner": "tie"
+  },
+  {
+   "index": 10,
+   "timestamp": 432.0,
+   "pipeline_cer": 0.1886,
+   "pipeline_wer": 0.5593,
+   "vision_cer": 0.4209,
+   "vision_wer": 0.4407,
+   "winner": "pipeline"
+  },
+  {
+   "index": 11,
+   "timestamp": 524.0,
+   "pipeline_cer": 0.184,
+   "pipeline_wer": 0.4085,
+   "vision_cer": 0.0872,
+   "vision_wer": 0.1972,
+   "winner": "vision"
+  },
+  {
+   "index": 13,
+   "timestamp": 650.0,
+   "pipeline_cer": 0.386,
+   "pipeline_wer": 0.4444,
+   "vision_cer": 0.5614,
+   "vision_wer": 1.0,
+   "winner": "pipeline"
+  },
+  {
+   "index": 14,
+   "timestamp": 678.0,
+   "pipeline_cer": 0.5361,
+   "pipeline_wer": 1.2857,
+   "vision_cer": 3.4227,
+   "vision_wer": 5.4286,
+   "winner": "pipeline"
+  },
+  {
+   "index": 15,
+   "timestamp": 722.0,
+   "pipeline_cer": 0.1071,
+   "pipeline_wer": 0.4138,
+   "vision_cer": 0.1726,
+   "vision_wer": 0.2414,
+   "winner": "pipeline"
+  }
+ ]
+}

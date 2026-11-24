@@ -1,0 +1,65 @@
+VISION-LLM vs THE SPECIALIST OCR STACK
+======================================
+
+Both read the same preprocessed board images and are scored against the
+same hand transcriptions. The pipeline routes each region to a narrow
+reader and then repairs it from the transcript; the baseline is one 2B
+vision-language model given the whole board.
+
+                          mean CER  median CER  mean WER
+  pipeline (routed OCR)     19.3%       18.4%     42.7%
+  Qwen2-VL-2B               50.3%       17.3%     74.3%
+
+  The median is there because one board carries the mean. CER is
+  unbounded above - a reading longer than the reference can exceed
+  100% - and the vision model narrates rather than transcribes.
+
+  per board: vision better on 3, pipeline better on 8, tied on 2  (n=13)
+
+    board  pipeline CER  vision CER  better
+       #2         29.6%       52.6%  pipeline
+       #3         21.8%       23.3%  pipeline
+       #4         12.2%       12.2%  tie
+       #5         14.0%        6.2%  vision
+       #6          7.7%       64.8%  pipeline
+       #7          4.4%       12.8%  pipeline
+       #8         20.7%       15.6%  vision
+       #9          0.0%        0.0%  tie
+      #10         18.9%       42.1%  pipeline
+      #11         18.4%        8.7%  vision
+      #13         38.6%       56.1%  pipeline
+      #14         53.6%      342.3%  pipeline
+      #15         10.7%       17.3%  pipeline
+
+What this says, carefully. On a typical board the two are level -
+median CER separates them by about a point, and the vision model is
+the one ahead. The gap in the mean is not accuracy, it is
+reliability: the specialist stack has no catastrophic readings and
+the general model has three kinds of them. A router sending crops to
+narrow readers is not better at reading than a 2B vision model. It
+is better at never doing something else instead.
+
+Three failure modes, all the general model's and none of them the
+specialist stack's:
+
+  - grounding mode. Asked to 'transcribe' it answers with a bounding
+    box - `(494,478),(792,879)` - not the text. It did this on 2 of 13
+    boards even on the plainest wording, and the prompt has to be
+    retried. Qwen2-VL is a general model and reading is one of several
+    things the same words could be asking it for.
+  - decoding loops. One diagram-heavy board came back as
+    '**Focal length**' forty times, 1844 characters against a hundred
+    of reference, scoring 1714% CER on its own. A repetition penalty
+    and an n-gram block stop it.
+  - narration. On the lens board it read the lens-maker equation
+    correctly in LaTeX - better than the pipeline did - and then
+    explained it, adding that mu is 'the power of the lens'. It is the
+    refractive index. That is a fabrication on a board that did not
+    say it, from the model being asked to read and choosing to teach.
+
+Read with the reference in mind. The transcriptions record the text
+VISIBLE IN THE PREPROCESSED IMAGE, so a reader is credited for reading
+a clipped word as clipped. A model that silently completes it from
+context is penalised here and may still be more useful in the notes -
+which is the same reference problem that made OCR correction look
+worthless. See lecturelens.evaluation.eval_ocr.

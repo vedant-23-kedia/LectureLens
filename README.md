@@ -865,3 +865,74 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 6** — notes, quiz, concept map, export
 - [x] **Phase 7** — Streamlit app and live mode
 - [ ] **Phase 8** — evaluation suite
+
+## What Phase 8 found
+
+**The board earns its place, by a little.** Six configurations against the
+one lecture that has hand-written reference notes
+(`evaluation/results/summariser_comparison.txt`):
+
+| summariser | speech only | + board | ROUGE-1 gain |
+| --- | --- | --- | --- |
+| TextRank | 30.9% | 31.4% | +0.5 |
+| BART | 28.9% | **32.4%** | **+3.5** |
+| LLM (integrated) | 28.2% | 28.8% | +0.6 |
+
+Two things in that table are uncomfortable and both are real. The board
+helps every summariser, which is the architecture's central claim and the
+margin is thin for two of the three. And **TextRank, which cannot
+hallucinate because it only selects sentences the lecturer said, beats the
+LLM on every ROUGE column.** That is partly an artefact - an extractive
+summariser reuses the source's wording, and ROUGE counts shared n-grams -
+but it is exactly why the extractive baseline is kept. BERTScore separates
+them by less than a point, which, read against the controls, is no
+separation at all.
+
+**A specialist stack against a general vision model**
+(`evaluation/results/vision_ocr.txt`). Qwen2-VL-2B reading whole boards,
+against the router sending crops to TrOCR, a printed-text reader and
+pix2tex, on the same thirteen transcribed frames:
+
+| | mean CER | median CER |
+| --- | --- | --- |
+| pipeline (routed OCR) | 19.3% | 18.4% |
+| Qwen2-VL-2B | 50.3% | **17.3%** |
+
+Read both columns. On a typical board the vision model is *slightly ahead*.
+The gap in the mean is not accuracy, it is reliability: it answered two
+boards with a bounding box instead of text, walked into a decoding loop on
+a third, and on the lens slide read the lens-maker equation correctly and
+then explained it - adding that μ is "the power of the lens", which it is
+not, on a board that never said so. A router sending crops to narrow readers
+is not better at reading than a 2B vision model. It is better at never doing
+something else instead.
+
+## What Phase 8 does not cover
+
+Four of the brief's evaluation requirements are not met, and it is worth
+being exact about which, because three of them are short of data rather than
+short of code.
+
+**Quiz rating is not done, and will not be.** The brief asks for a human
+rating of quiz items on relevance, correctness and difficulty. Quizzes were
+removed from the pipeline during development, so there is nothing to rate.
+This is a deliberate narrowing of scope rather than an oversight, and the
+generator is still in the git history if it is ever wanted back.
+
+**Board transcriptions: 13 against the ~30 the brief asks for**, and all
+thirteen come from one lecture, so the OCR numbers describe one slide deck.
+`scripts/make_transcription_bundle.py` prepares eighteen more across the
+other three lectures - both images per board, and a skeleton to fill in.
+
+**Reference notes: 1 lecture against the 10-15 the brief asks for.** The
+summariser comparison runs and its table is in
+`evaluation/results/summariser_comparison.txt`, but six configurations
+scored on one chapter is a direction, not a result: any gap could be the
+chapter. The existing reference is also marked `verified_by_author: false`.
+
+**Two references, one missing.** The transcriptions record what is *visible
+in the preprocessed image*, which is right for scoring the reader and wrong
+for scoring the correction stage, whose whole job is restoring characters
+the image lost. A transcription may now carry `slide_text` as well; none
+does yet. Until one does, the OCR-correction CER cannot mean much in either
+direction. See `lecturelens.evaluation.eval_ocr`.

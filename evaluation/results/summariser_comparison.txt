@@ -1,0 +1,23 @@
+SUMMARISER COMPARISON
+=====================
+
+Scored against the hand-written reference notes for NeNACi3Ezas.
+The question is not which summariser writes the nicest prose - it is
+whether the board earns its place, so read each pair of rows together.
+
+  summariser      board  pairs   ROUGE-1   ROUGE-2   ROUGE-L  BERTScore
+  textrank           no      6     30.9%      7.8%     18.5%      85.2%
+  textrank          yes      6     31.4%      8.3%     18.8%      85.0%
+  bart               no      6     28.9%      5.7%     17.1%      85.3%
+  bart              yes      6     32.4%      7.2%     19.1%      85.7%
+  llm                no      6     28.2%      6.1%     15.6%      84.2%
+  llm               yes      6     28.8%      7.9%     15.8%      83.8%
+
+Unrescaled BERTScore does not start at zero - see the controls in
+phase8_summary.txt, where two unrelated lectures already score in the
+high seventies. ROUGE separates these configurations far more
+honestly, and ROUGE-1 is the number to read.
+
+One lecture's reference notes, six configurations. That is a direction,
+not a result: the brief asks for 10-15 lectures and this is 1, so any
+gap here could be this chapter rather than this summariser.

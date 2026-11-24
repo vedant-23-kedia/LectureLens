@@ -1,0 +1,66 @@
+{
+ "_comment": "Hand transcriptions for CER/WER. TWO fields, and they are different things.\n\n`text` - what you can READ IN THE *_ocr_input.png IMAGE, exactly as it appears there. Where the crop or the lecturer cut a character off, cut it off here too ('pherical' if that is what the image shows). This scores the reader and keeps Phase 2's cropping losses out of it.\n\n`slide_text` - what the slide ACTUALLY SAYS, from the *_slide.png image, with clipped words whole. This is the only reference that can judge the correction stage, whose job is restoring exactly those characters: scored against `text` alone, every successful repair counts as an error.\n\nWhere nothing is clipped or hidden the two are identical, and you can copy one into the other. Set `partial` true and say why in `note` when part of a board is too obscured to read; omit what you cannot read rather than guessing it. Follow the region reading order the frame roll-up uses: columns left to right, blocks top to bottom. Include the presenter's handle if it is on the slide, since OCR reads it.",
+ "video_id": "Qsp83eML1KU",
+ "transcriptions": [
+  {
+   "index": 4,
+   "timestamp": 128.0,
+   "text": "",
+   "slide_text": "",
+   "partial": false,
+   "note": "",
+   "_ocr_input_image": "board_004_ocr_input.png",
+   "_slide_image": "board_004_slide.png"
+  },
+  {
+   "index": 9,
+   "timestamp": 350.0,
+   "text": "",
+   "slide_text": "",
+   "partial": false,
+   "note": "",
+   "_ocr_input_image": "board_009_ocr_input.png",
+   "_slide_image": "board_009_slide.png"
+  },
+  {
+   "index": 11,
+   "timestamp": 440.0,
+   "text": "",
+   "slide_text": "",
+   "partial": false,
+   "note": "",
+   "_ocr_input_image": "board_011_ocr_input.png",
+   "_slide_image": "board_011_slide.png"
+  },
+  {
+   "index": 15,
+   "timestamp": 630.0,
+   "text": "",
+   "slide_text": "",
+   "partial": false,
+   "note": "",
+   "_ocr_input_image": "board_015_ocr_input.png",
+   "_slide_image": "board_015_slide.png"
+  },
+  {
+   "index": 21,
+   "timestamp": 840.0,
+   "text": "",
+   "slide_text": "",
+   "partial": false,
+   "note": "",
+   "_ocr_input_image": "board_021_ocr_input.png",
+   "_slide_image": "board_021_slide.png"
+  },
+  {
+   "index": 26,
+   "timestamp": 1086.0,
+   "text": "",
+   "slide_text": "",
+   "partial": false,
+   "note": "",
+   "_ocr_input_image": "board_026_ocr_input.png",
+   "_slide_image": "board_026_slide.png"
+  }
+ ]
+}

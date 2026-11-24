@@ -92,6 +92,27 @@ def steps(lectures: list[str]) -> list[Step]:
             or [labels / "reference_notes_<lecture>.json"],
             note="needs reference notes a person wrote",
         ),
+        Step(
+            "summariser_cv", "Summarisers compared - TextRank, BART, LLM, "
+                             "with and without the board",
+            [PY, "scripts/compare_summarisers.py", "--device", "cuda"],
+            needs=list(labels.glob("reference_notes_*.json"))[:1]
+            or [labels / "reference_notes_<lecture>.json"],
+            slow=True,
+            note="six configurations; one lecture's references so far",
+        ),
+        Step(
+            "vision_ocr", "OCR - the routed stack against a vision-LLM",
+            [PY, "scripts/eval_vision_ocr.py", "OgbBtDCNELA"],
+            needs=[labels / "board_text_OgbBtDCNELA.json"],
+            slow=True,
+            note="downloads a 2B model and reads on the CPU, ~20 minutes",
+        ),
+        Step(
+            "pdf_math", "The exported PDFs actually draw their equations",
+            [PY, "scripts/check_pdf_math.py", "--all"],
+            note="counts path objects in the PDF, not elements in the HTML",
+        ),
     ]
 
 
