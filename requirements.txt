@@ -36,8 +36,16 @@ mediapipe>=0.10.14
 # it conflicts. pix2tex[gui] is not needed - the headless package is enough.
 paddleocr>=2.8
 paddlepaddle>=2.6
-transformers>=4.44
+# 5.x, not 4.x: the summariser calls `generate` directly because
+# `pipeline("summarization", ...)` was removed in 5, and the
+# vision-LLM baseline uses the 5-era `dtype=` keyword and
+# Qwen2VLForConditionalGeneration. Tested on 5.22.1.
+transformers>=5.0
 pix2tex>=0.1.2
+# Imported directly by the equation expert to build pix2tex's own
+# argument object, so it is a dependency of ours and not only of
+# pix2tex's - declared rather than relied on transitively.
+munch>=4.0
 rapidfuzz>=3.9
 # An English dictionary, so OCR correction can tell a real word it has not heard
 # from an actual OCR error. Without it, correct board text gets rewritten.
@@ -74,6 +82,10 @@ fpdf2>=2.7                        # text-only PDF fallback if Chromium is absent
 rouge-score>=0.1.2
 bert-score>=0.3.13
 jiwer>=3.0.4
+# scripts/check_pdf_math.py opens the exported PDF and counts the path
+# objects its equations are drawn from - the only way to tell a
+# rendered formula from a fraction bar with no glyphs.
+pypdfium2>=4.30
 pandas>=2.2
 matplotlib>=3.9
 

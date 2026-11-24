@@ -11,7 +11,17 @@ and fuses the two.
 ## Results at a glance
 
 Every number below is reproduced by `python scripts/reproduce_all.py`, which
-writes the full tables to `evaluation/results/`.
+runs all ten measurements in about six minutes and writes the full tables to
+`evaluation/results/`.
+
+Two kinds of number live in there and they reproduce differently. The routers,
+the OCR rates and the notes-quality counts are **deterministic**: the same
+inputs give the same digits every time. Anything scored against *generated*
+notes is not, because the summariser is a model with a temperature - ROUGE-1
+on the reference lecture moved from 28.4% to 27.5% simply because the notes
+were regenerated. The separation from the controls, which is what the number
+is for, did not move at all (27.5% against 17.8% and 13.2%). Read those rows
+as a gap rather than as a value.
 
 | What was measured | Result | Against |
 | --- | --- | --- |

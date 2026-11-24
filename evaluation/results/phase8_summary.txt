@@ -2,13 +2,13 @@ PHASE 8 - SUMMARY QUALITY
 =========================
 
 summariser      pairs    rouge1    rouge2    rougeL   BERTScore
-integrated (NeNACi3Ezas)      6     28.4%      6.2%     14.9%       83.7%
+integrated (NeNACi3Ezas)      6     27.5%      5.7%     14.3%       83.6%
 
 CONTROLS - the same references against other lectures' notes
 
-  vs _4AKieflbQc           6     17.6%      1.6%     11.2%       81.2%
+  vs _4AKieflbQc           6     17.8%      1.4%     10.7%       81.7%
   vs live_simulation       3     13.1%      1.6%      8.6%       79.2%
-  vs OgbBtDCNELA           6     12.3%      0.5%      8.5%       78.7%
+  vs OgbBtDCNELA           6     13.2%      0.6%      9.4%       78.1%
 
 ROUGE counts shared n-grams, so it reads low whenever the reference is written in a
 different register from the output - terse handwritten notes against generated prose.
