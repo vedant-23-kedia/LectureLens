@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -168,3 +169,177 @@ def chapter_rows(segment: dict, notes: dict | None, video_id: str | None) -> lis
                      if video_id else ""),
         })
     return rows
+
+
+# ------------------------------------------------- the app in plain English
+
+#: The fourteen pipeline stages, grouped into the four things a person would
+#: say the system is doing. A progress bar reading "Phase 3 - ocr_correct"
+#: tells somebody waiting nothing they can use; "Reading what's written on
+#: the board" tells them why it is slow and what it will have when it stops.
+FRIENDLY_STEPS = (
+    ("Listening to the lecture",
+     ("ingest", "transcribe", "clean", "segment")),
+    ("Watching the board",
+     ("keyframes", "board_preprocess")),
+    ("Reading what's written",
+     ("board_route", "ocr", "ocr_correct", "transcript_route")),
+    ("Writing your notes",
+     ("align", "fuse", "notes", "export")),
+)
+
+
+def friendly_step(stage_name: str) -> str:
+    """What to tell someone waiting, for the stage now running."""
+    for label, members in FRIENDLY_STEPS:
+        if stage_name in members:
+            return label
+    return "Working"
+
+
+def step_number(stage_name: str) -> tuple[int, int]:
+    """-> (which of the four steps this is, how many there are)."""
+    for index, (_, members) in enumerate(FRIENDLY_STEPS, start=1):
+        if stage_name in members:
+            return index, len(FRIENDLY_STEPS)
+    return 0, len(FRIENDLY_STEPS)
+
+
+#: A line of the exported study notes, classified for rendering. Streamlit
+#: cannot show a local image from inside a markdown string, so the document
+#: has to be split into prose and pictures and handed to the right widget.
+_IMAGE_LINE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?P<path>[^)]+)\)\s*$")
+_CAPTION_LINE = re.compile(r"^\*(?P<caption>[^*].*)\*\s*$")
+
+
+def study_blocks(markdown: str, cache_dir) -> list[tuple[str, str, str]]:
+    """Split exported notes into ("text"|"image", payload, caption) blocks.
+
+    Consecutive prose is kept together so headings, lists and formulas reach
+    Streamlit as one markdown string and render as a document rather than as
+    a stack of disconnected lines.
+    """
+    blocks: list[tuple[str, str, str]] = []
+    prose: list[str] = []
+
+    def flush():
+        if prose:
+            text = "\n".join(prose).strip()
+            if text:
+                blocks.append(("text", text, ""))
+            prose.clear()
+
+    lines = (markdown or "").splitlines()
+    for index, line in enumerate(lines):
+        match = _IMAGE_LINE.match(line)
+        if not match:
+            prose.append(line)
+            continue
+        flush()
+        # An exported figure is followed by its caption in italics; show it
+        # as the image's caption rather than as a stray line of prose.
+        caption = match.group("alt")
+        following = lines[index + 1] if index + 1 < len(lines) else ""
+        said = _CAPTION_LINE.match(following)
+        if said:
+            caption = said.group("caption")
+        blocks.append(("image", str(Path(cache_dir) / match.group("path")),
+                       caption))
+    flush()
+
+    # Drop the caption lines that have become image captions.
+    cleaned: list[tuple[str, str, str]] = []
+    captions = {b[2] for b in blocks if b[0] == "image" and b[2]}
+    for kind, payload, caption in blocks:
+        if kind == "text":
+            kept = [l for l in payload.splitlines()
+                    if not (_CAPTION_LINE.match(l)
+                            and _CAPTION_LINE.match(l).group("caption") in captions)]
+            payload = "\n".join(kept).strip()
+            if not payload:
+                continue
+        cleaned.append((kind, payload, caption))
+    return cleaned
+
+
+def lecture_headline(cache_dir) -> dict:
+    """The few numbers worth showing about a finished lecture.
+
+    Deliberately not the pipeline's own stats. "Off-topic dropped: 23" is a
+    fact about the discourse router; "12 topics, 8 pictures" is a fact about
+    the thing the reader is holding.
+    """
+    directory = Path(cache_dir)
+    notes_md = directory / "notes.md"
+    text = notes_md.read_text(encoding="utf-8") if notes_md.exists() else ""
+    words = len(re.findall(r"\S+", text))
+    return {
+        "topics": len(re.findall(r"^## \d+\.", text, re.M)),
+        "pictures": text.count("!["),
+        "words": words,
+        "minutes_to_read": max(1, round(words / 200)),
+        "has_pdf": (directory / "notes.pdf").exists(),
+    }
+
+
+def strip_document_header(markdown: str) -> str:
+    """Remove the exported notes' own title block and contents list.
+
+    The file is written to stand alone, so it opens with its title, the
+    channel, a link to the video and a numbered contents list. The app draws
+    all of that itself from the metadata, so rendering the markdown whole
+    printed the title twice and the byline twice.
+
+    The contents list goes too, and for a different reason: its entries are
+    anchor links into a markdown document, and in Streamlit they lead
+    nowhere. A dead link looks like a broken page. The "Jump to a part" tab
+    does that job with timestamps that work.
+    """
+    lines = (markdown or "").splitlines()
+    out, index = [], 0
+
+    # The title and whatever sits between it and the first topic.
+    if index < len(lines) and lines[index].startswith("# "):
+        index += 1
+        while index < len(lines) and not lines[index].startswith("## "):
+            index += 1
+
+    while index < len(lines):
+        line = lines[index]
+        if line.strip().lower() in ("## contents", "## chapters"):
+            index += 1
+            while index < len(lines) and not lines[index].startswith("## "):
+                index += 1
+            continue
+        out.append(line)
+        index += 1
+
+    return "\n".join(out).strip("\n").lstrip("-").strip("\n")
+
+
+#: HTML the exported notes use for small print. Streamlit renders markdown
+#: with HTML disabled, so `<sub>` arrives on screen as literal angle
+#: brackets around the timestamp line under every heading.
+_HTML_TAG = re.compile(r"</?(?:sub|sup|small|br|details|summary)\b[^>]*>")
+
+
+def strip_html_tags(markdown: str) -> str:
+    """Drop the few HTML tags the notes use, which Streamlit shows raw."""
+    return _HTML_TAG.sub("", markdown or "")
+
+
+def display_title(title: str, video_id: str = "") -> str:
+    """A lecture's name, without the keyword soup after it.
+
+    Uploaded titles carry everything the channel wants a search engine to
+    see: "Ray Optics In 15 Minutes | Rapid Revision JEE NEET KVPY | Class 12
+    Physics (English) | Shreyas Sir". The part before the first separator is
+    the lecture; the rest is advertising, and a list of those is unreadable.
+    """
+    text = (title or "").strip()
+    if not text:
+        return video_id
+    head = re.split(r"\s*[|\u2013\u2014]\s*", text)[0].strip()
+    # Some titles are only a tag before the separator ("NCERT Class 10"), so
+    # a head too short to be a name keeps the original.
+    return head if len(head) >= 12 else text

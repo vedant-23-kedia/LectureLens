@@ -645,9 +645,19 @@ Both are recoverable from the git history if they are ever wanted back.
 streamlit run app/streamlit_app.py
 ```
 
-Paste a YouTube URL or upload a file, watch each stage as it runs, then read
-the result in three tabs: **Notes**, **Board**, **Chapters**. The chapters
-link back into the video at the right second.
+Paste a YouTube URL or upload a file, watch it work, then read the result in
+three tabs: **Your notes**, **Pictures** and **Jump to a part**, the last of
+which links back into the video at the right second.
+
+The app deliberately says as little about the machine as it can. An earlier
+version offered a **Summariser** dropdown containing `textrank` and `bart`, a
+**Device** dropdown containing `cuda`, and a progress bar reading `Phase 3 ·
+ocr_correct — Fix OCR with transcript-guided vocabulary`. All of that is
+true and none of it belongs in front of somebody who wants notes from a
+lecture. The fourteen stages are shown as the four things the system is
+actually doing - listening, watching the board, reading what is written,
+writing the notes - and the choices sit behind an **Advanced** panel with
+working defaults.
 
 The app offers any lecture already in `data/cache/` before it offers to process
 a new one, which is the difference between a demo that opens and a demo that

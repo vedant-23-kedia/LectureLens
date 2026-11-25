@@ -165,3 +165,119 @@ def test_chapters_fall_back_to_a_number():
         {"sections": [{"index": 2, "start": 0.0, "sentences": []}]}, None, None)
     assert rows[0]["Section"] == "Section 3"
     assert rows[0]["Link"] == ""
+
+
+# ------------------------------------------- what the browser app shows
+
+def test_the_fourteen_stages_become_four_things_a_person_can_follow():
+    """A bar reading "Phase 3 - ocr_correct" tells somebody waiting nothing
+    they can use."""
+    from lecturelens.app_support import FRIENDLY_STEPS, friendly_step, step_number
+
+    assert friendly_step("transcribe") == "Listening to the lecture"
+    assert friendly_step("ocr") == "Reading what's written"
+    assert friendly_step("export") == "Writing your notes"
+    assert step_number("ocr") == (3, 4)
+
+    # Every stage the pipeline runs belongs to exactly one step.
+    from lecturelens import pipeline
+    named = [m for _, members in FRIENDLY_STEPS for m in members]
+    assert len(named) == len(set(named))
+    for stage in pipeline.STAGES:
+        assert stage.name in named, stage.name
+
+
+def test_an_unknown_stage_still_says_something():
+    from lecturelens.app_support import friendly_step
+    assert friendly_step("something_new") == "Working"
+
+
+# --------------------------------------------------- rendering the notes
+
+def test_pictures_are_split_out_of_the_prose(tmp_path):
+    """Streamlit cannot show a local image from inside a markdown string, so
+    the document has to be handed to the right widget piece by piece."""
+    from lecturelens.app_support import study_blocks
+
+    md = ("## 1. Mirrors\n\nLight reflects.\n\n"
+          "![Concave mirror](figures/a.png)\n*Concave mirror*\n\n"
+          "More prose.")
+    blocks = study_blocks(md, tmp_path)
+    kinds = [k for k, _, _ in blocks]
+    assert kinds == ["text", "image", "text"]
+    assert blocks[1][2] == "Concave mirror"
+    assert str(tmp_path) in blocks[1][1]
+    # The italic caption became the image's caption, not a stray line.
+    assert "*Concave mirror*" not in blocks[2][1]
+
+
+def test_the_exported_title_block_is_not_drawn_twice(tmp_path):
+    """The app draws the title and channel from the metadata, so rendering
+    the file whole printed both of them again."""
+    from lecturelens.app_support import strip_document_header
+
+    md = ("# Ray Optics\n\n*Catalysis by Vedantu*\n\n"
+          "## Contents\n\n1. [Mirrors](#1-mirrors)\n\n---\n\n"
+          "## 1. Mirrors\n\nLight reflects.")
+    out = strip_document_header(md)
+    assert out.startswith("## 1. Mirrors")
+    assert "# Ray Optics" not in out
+
+
+def test_the_contents_list_is_dropped():
+    """Its entries are anchor links into a markdown document and in
+    Streamlit they lead nowhere. A dead link looks like a broken page."""
+    from lecturelens.app_support import strip_document_header
+    md = "# T\n\n## Contents\n\n1. [A](#a)\n2. [B](#b)\n\n## 1. A\n\nText."
+    out = strip_document_header(md)
+    assert "Contents" not in out and "(#a)" not in out
+    assert "## 1. A" in out
+
+
+def test_html_the_notes_use_for_small_print_is_removed():
+    """Streamlit renders markdown with HTML off, so `<sub>` arrived on
+    screen as literal angle brackets under every heading."""
+    from lecturelens.app_support import strip_html_tags
+    assert strip_html_tags("<sub>[Watch](x) 0:00</sub>") == "[Watch](x) 0:00"
+
+
+def test_ordinary_words_are_not_mistaken_for_tags():
+    from lecturelens.app_support import strip_html_tags
+    for text in ("subtract and bring", "a submarine", "<subject>"):
+        assert strip_html_tags(text) == text
+
+
+# ------------------------------------------------------ naming a lecture
+
+def test_a_title_loses_its_keyword_soup():
+    """Uploaded titles carry everything the channel wants a search engine to
+    see, and a list of those is unreadable."""
+    from lecturelens.app_support import display_title
+    assert display_title(
+        "Ray Optics In 15 Minutes | Rapid Revision JEE NEET KVPY | Class 12"
+    ) == "Ray Optics In 15 Minutes"
+
+
+def test_a_title_that_is_only_a_tag_before_the_bar_is_kept_whole():
+    from lecturelens.app_support import display_title
+    assert display_title("NCERT | Class 10 History full chapter") == (
+        "NCERT | Class 10 History full chapter")
+
+
+def test_a_lecture_with_no_title_falls_back_to_its_id():
+    from lecturelens.app_support import display_title
+    assert display_title("", "abc123") == "abc123"
+
+
+def test_the_headline_counts_what_the_reader_is_holding(tmp_path):
+    """Not the pipeline's own stats: "off-topic dropped: 23" is a fact about
+    the discourse router, not about the notes."""
+    from lecturelens.app_support import lecture_headline
+    (tmp_path / "notes.md").write_text(
+        "# T\n\n## 1. A\n\n" + "word " * 400 + "\n\n![x](figures/a.png)\n\n"
+        "## 2. B\n\ntext", encoding="utf-8")
+    head = lecture_headline(tmp_path)
+    assert head["topics"] == 2
+    assert head["pictures"] == 1
+    assert head["minutes_to_read"] >= 1
+    assert head["has_pdf"] is False
