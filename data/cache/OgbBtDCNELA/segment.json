@@ -1,0 +1,1270 @@
+{
+  "sections": [
+    {
+      "index": 0,
+      "start": 0.32,
+      "end": 65.04,
+      "sentences": [
+        {
+          "text": "Hello everyone.",
+          "start": 0.32,
+          "end": 1.2376470588235295,
+          "index": 0,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This is here, your physics master teacher at vedantu, and today we are going to revise the entire chapter of reoptics, which is very important for jay neet as well as boats.",
+          "start": 1.2376470588235295,
+          "end": 10.8,
+          "index": 1,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "So just before your examination, or while you are preparing for this chapter or revising through the problems, make sure you put on your earphones and see this video again and again so you can brush up all the concepts as well as the formulas.",
+          "start": 10.8,
+          "end": 23.438999999999997,
+          "index": 2,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "So let's get started, and the first important thing that I want to talk about is the kinds of images.",
+          "start": 23.439,
+          "end": 28.207400000000003,
+          "index": 3,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "A real image is formed when the rays converge at a particular point, like it's shown over here, and it produces a crisp image on the screen.",
+          "start": 28.207400000000003,
+          "end": 36.25931034482758,
+          "index": 4,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Yes, real images can be obtained on a screen, like the one shown over here, using some lenses or mirrors.",
+          "start": 36.25931034482758,
+          "end": 42.399,
+          "index": 5,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And the next kind of image that can be formed is a virtual image.",
+          "start": 42.399,
+          "end": 45.285000000000004,
+          "index": 6,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And a virtual image is formed when the rays appear to diverge from a particular point, like the one shown over here, and the best example for that is observing an object using a magnifying glass.",
+          "start": 45.285000000000004,
+          "end": 56.18222580645162,
+          "index": 7,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "So you are on the other side and the image formed over here is virtual.",
+          "start": 56.18222580645162,
+          "end": 59.9175,
+          "index": 8,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "You cannot touch it, it gives you just the feel as if it's there on the other side.",
+          "start": 59.9175,
+          "end": 65.04,
+          "index": 9,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          0,
+          10
+        ]
+      },
+      "timestamp": "0:00",
+      "duration": 64.72000000000001
+    },
+    {
+      "index": 1,
+      "start": 65.04,
+      "end": 108.32,
+      "sentences": [
+        {
+          "text": "Next, let's talk about reflection.",
+          "start": 65.04,
+          "end": 66.81882352941176,
+          "index": 10,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now the first law says that the incident ray and the reflected ray both make the same angles with the normal drawn to the reflecting surface.",
+          "start": 66.81882352941176,
+          "end": 74.13333333333333,
+          "index": 11,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Not just that, the incident ray, the normal as well as the reflected ray, all of them are in the same plane.",
+          "start": 74.13333333333333,
+          "end": 79.92,
+          "index": 12,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And remember, these laws are not just valid for plane mirrors, but also for any kind of curved or spherical mirrors.",
+          "start": 79.92,
+          "end": 85.96235294117646,
+          "index": 13,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now let's discuss the different properties of the images formed by a plane mirror.",
+          "start": 85.96235294117646,
+          "end": 89.92,
+          "index": 14,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Like you can see over here, the image size and the object size are always the same.",
+          "start": 89.92,
+          "end": 94.24,
+          "index": 15,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Not just that, the image and the object are equidistant from the mirror.",
+          "start": 94.24,
+          "end": 98.32,
+          "index": 16,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Also remember that the image formed by a plane mirror is virtual.",
+          "start": 98.32,
+          "end": 101.60000000000001,
+          "index": 17,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "That means you cannot go behind the mirror and find the person behind you.",
+          "start": 101.60000000000001,
+          "end": 105.17333333333333,
+          "index": 18,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Not just that, it's erect and it is laterally inverted.",
+          "start": 105.17333333333333,
+          "end": 108.32,
+          "index": 19,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          10,
+          20
+        ]
+      },
+      "timestamp": "1:05",
+      "duration": 43.27999999999999
+    },
+    {
+      "index": 2,
+      "start": 108.32,
+      "end": 191.68,
+      "sentences": [
+        {
+          "text": "That means the left of the person is the right of the person inside the mirror.",
+          "start": 108.32,
+          "end": 112.99564516129033,
+          "index": 20,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "If you take a mirror and place it in the path of light, then the path of light gets deflected by a certain angle.",
+          "start": 112.99564516129033,
+          "end": 119.119,
+          "index": 21,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now that certain angle is called as the angle of deviation, which is the angle which the reflected ray makes with the incident ray, and that angle of deviation for a single surface is given by 180 degrees minus 2 theta.",
+          "start": 119.119,
+          "end": 132.64,
+          "index": 22,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now if you take a mirror and you rotate it by a certain angle theta, then the reflected ray rotates by twice the angle, which is 2 theta.",
+          "start": 132.64,
+          "end": 141.01714285714286,
+          "index": 23,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And if you have two mirrors inclined at a certain angle theta, then the reflected rays deviation with respect to the incident ray is independent of the angle of incidence, but in fact it depends only on the angle between the two mirrors, and the final deviation is given by 360 degrees minus 2 theta.",
+          "start": 141.01714285714286,
+          "end": 161.29,
+          "index": 24,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "If you take a mirror at rest and you take an object and move it towards the mirror, you will see that the image velocity is equal to the object velocity, but with a negative sign because the directions are opposite.",
+          "start": 161.29,
+          "end": 173.48299999999998,
+          "index": 25,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And all of this is with respect to the mirror.",
+          "start": 173.48299999999998,
+          "end": 175.84,
+          "index": 26,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "But if you keep the object at rest and move the mirror itself with the velocity of v, then you will find that the image will move with twice the velocity as that of the mirror.",
+          "start": 175.84,
+          "end": 185.31250000000003,
+          "index": 27,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now you might have often visited a barbell shop or a saloon where you find multiple images of yourself on either side.",
+          "start": 185.31250000000003,
+          "end": 191.68,
+          "index": 28,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          20,
+          29
+        ]
+      },
+      "timestamp": "1:48",
+      "duration": 83.36000000000001
+    },
+    {
+      "index": 3,
+      "start": 191.68,
+      "end": 253.85003448275862,
+      "sentences": [
+        {
+          "text": "The reason why this happens is because your image, formed by the reflection from the first mirror, is going to be the object for the next reflection, and that image will be the object for the next reflection, and that's how you figure out all the images formed by multiple mirrors.",
+          "start": 191.68,
+          "end": 207.32309677419354,
+          "index": 29,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now that we have spoken about plane mirrors, let's talk about curved mirrors.",
+          "start": 207.32309677419354,
+          "end": 211.36,
+          "index": 30,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Concave and convex mirrors are nothing but a part of a bigger spherical mirror.",
+          "start": 211.36,
+          "end": 216.55999999999997,
+          "index": 31,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "When you silver the outer surface, it becomes a concave mirror, and when you silver the inner surface, then it becomes a convex mirror.",
+          "start": 216.56,
+          "end": 223.36737931034486,
+          "index": 32,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The center of the bigger sphere which the mirror is a part of is called as the center of curvature and the radius of that bigger sphere is called as the radius of curvature.",
+          "start": 223.36737931034486,
+          "end": 233.28,
+          "index": 33,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The pole is the center of that curved mirror and the line which passes from the center and the pole is called as the principal axis.",
+          "start": 233.28,
+          "end": 241.55372727272726,
+          "index": 34,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "When you have parallel rays which are incident on a concave mirror, they merge at a particular point.",
+          "start": 241.55372727272726,
+          "end": 247.76,
+          "index": 35,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "But in case of a convex mirror, these parallel rays appear to diverge from a particular point.",
+          "start": 247.76,
+          "end": 253.85003448275862,
+          "index": 36,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          29,
+          37
+        ]
+      },
+      "timestamp": "3:12",
+      "duration": 62.17003448275861
+    },
+    {
+      "index": 4,
+      "start": 253.85003448275862,
+      "end": 310.1599999999999,
+      "sentences": [
+        {
+          "text": "That point is nothing but the focal point and is also known as the principal focus.",
+          "start": 253.85003448275862,
+          "end": 259.199,
+          "index": 37,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The distance between the pole and the focal point is called as the focal length of that particular curved mirror and the relationship with the radius of curvature is given by f is equal to r divided by two.",
+          "start": 259.199,
+          "end": 272.23999999999995,
+          "index": 38,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "If you geometrically want to locate the exact position of the image, then you just need to follow some simple rules.",
+          "start": 272.24,
+          "end": 278.7999999999999,
+          "index": 39,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Also, remember: you just need two rays to locate the exact position of an image formed by a point object.",
+          "start": 278.8,
+          "end": 285.35966666666667,
+          "index": 40,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now the rule number one says that when you have a ray which passes through the center of curvature or appears to pass through the center of curvature, it retraces back the same path.",
+          "start": 285.35966666666667,
+          "end": 295.25421874999995,
+          "index": 41,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The rule number two says that when you have a ray which is parallel to the principal axis, then after the reflection it passes through the focus for a concave mirror, or it appears to pass, when extended, through the focus for the convex mirror.",
+          "start": 295.25421874999995,
+          "end": 310.1599999999999,
+          "index": 42,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          37,
+          43
+        ]
+      },
+      "timestamp": "4:14",
+      "duration": 56.309965517241295
+    },
+    {
+      "index": 5,
+      "start": 310.16,
+      "end": 399.81882352941176,
+      "sentences": [
+        {
+          "text": "Now the rule number three says: when you have a ray which is incident on the pole, then it reflects back symmetrically about the principal axis on the other side.",
+          "start": 310.16,
+          "end": 320.4386206896551,
+          "index": 43,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "If you want to find out the characteristics of the image formed, as well as its location, then you need to use the mirror formula, which is: 1 by f is equal to 1 by v plus 1 by u. V is the image distance, u is the object distance, and the values have to be substituted with proper signs, which you have already studied in your 10th grade.",
+          "start": 320.4386206896551,
+          "end": 340.86068965517245,
+          "index": 44,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now, the image can also be magnified, and the height of the image upon the height of the object is given by negative v, by u. Now, if this ratio comes out to be positive, then the image is erect.",
+          "start": 340.86068965517245,
+          "end": 352.42933333333326,
+          "index": 45,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "If this ratio comes out to be negative, then the image is inverted, and if the magnitude of this magnification comes out to be more than one, then the image is magnified, and if the magnitude comes out to be less than 1, then the image is diminished.",
+          "start": 352.42933333333326,
+          "end": 367.7371428571429,
+          "index": 46,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Also, remember, the image can be magnified along the principal axis and the width of the image upon the width of the object has the same ratio as that of the velocity of the image upon the velocity of the object.",
+          "start": 367.7371428571429,
+          "end": 380.8969696969697,
+          "index": 47,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This can be used to solve the problems which involve motion of the object or the image.",
+          "start": 380.8969696969697,
+          "end": 386.69129032258064,
+          "index": 48,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And remember, the ratio is negative: v square by u square.",
+          "start": 386.69129032258064,
+          "end": 390.96,
+          "index": 49,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The last one is the power formula of the mirror, and the power tells you the degree of convergence or the divergence produced by an optical instrument.",
+          "start": 390.96,
+          "end": 399.81882352941176,
+          "index": 50,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          43,
+          51
+        ]
+      },
+      "timestamp": "5:10",
+      "duration": 89.65882352941173
+    },
+    {
+      "index": 6,
+      "start": 399.81882352941176,
+      "end": 529.839,
+      "sentences": [
+        {
+          "text": "If the power is positive, then the optical device is converging and if it is negative then it is a diverging device.",
+          "start": 399.81882352941176,
+          "end": 406.96799999999996,
+          "index": 51,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The formula for a mirror is negative 1 by f.",
+          "start": 406.96799999999996,
+          "end": 410.2074666666667,
+          "index": 52,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "When light changes the medium, then it also changes its speed and it also bends.",
+          "start": 410.2074666666667,
+          "end": 416.08,
+          "index": 53,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This phenomena is called as refraction.",
+          "start": 416.08,
+          "end": 419.039,
+          "index": 54,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now, when the light rays go from a rare medium like air to a denser medium like water, then they bend towards the normal.",
+          "start": 419.039,
+          "end": 425.99984848484837,
+          "index": 55,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "But if they go from a dense medium like glass to rare medium like air, then they bend away from the normal.",
+          "start": 425.99984848484837,
+          "end": 432.16,
+          "index": 56,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now the relationship between the angle of incidence and the angle of refraction is given by snell's law, mathematically, and it states that sine of incident angle upon sine of refracted angle is constant for a given pair of medium, and if the light goes from first medium to second medium it's denoted as 1 mu 2 and it's also called as the relative refractive index.",
+          "start": 432.16,
+          "end": 454.319,
+          "index": 57,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now remember, this is pronounced as the refractive index of 2 with respect to 1, so that can be confusing at times.",
+          "start": 454.319,
+          "end": 462.319,
+          "index": 58,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Also, 1 mu mu2 is speed of light in the first medium upon speed of light in the second medium.",
+          "start": 462.319,
+          "end": 467.9189999999999,
+          "index": 59,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "It's also equal to wavelength of light in the first medium upon the wavelength of light in the second medium.",
+          "start": 467.919,
+          "end": 473.11962500000004,
+          "index": 60,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This is true because the frequency of light does not change.",
+          "start": 473.11962500000004,
+          "end": 476.31709375,
+          "index": 61,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And also remember this is equal to absolute refractive index of medium two upon absolute refractive index of medium one.",
+          "start": 476.31709375,
+          "end": 485.199,
+          "index": 62,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "When the light rays go from dense medium to rare medium, there is a chance that the light rays may not come out on the rarer side.",
+          "start": 485.199,
+          "end": 492.8772413793103,
+          "index": 63,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In fact, there is an angle of incidence in the denser medium for which the refracted rays make 90 degrees with the normal or they come out parallel to the surface.",
+          "start": 492.8772413793103,
+          "end": 503.919,
+          "index": 64,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "That angle of incidence is called as the critical angle.",
+          "start": 503.919,
+          "end": 506.96,
+          "index": 65,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And for all angles of incidences inside the denser medium which are more than the critical angle, the light rays do not emerge on the rear side.",
+          "start": 506.96,
+          "end": 516.1920937499999,
+          "index": 66,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In fact, they get totally internally reflected inside the denser medium.",
+          "start": 516.1920937499999,
+          "end": 520.6270967741935,
+          "index": 67,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This is the concept behind the transmission of light in optical fibers.",
+          "start": 520.6270967741935,
+          "end": 524.8799999999999,
+          "index": 68,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now that we have spoken about plane surface refraction, let's talk about refraction on the curved surfaces.",
+          "start": 524.88,
+          "end": 529.839,
+          "index": 69,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          51,
+          70
+        ]
+      },
+      "timestamp": "6:40",
+      "duration": 130.0201764705883
+    },
+    {
+      "index": 7,
+      "start": 529.839,
+      "end": 570.32,
+      "sentences": [
+        {
+          "text": "Examples would be like the fossil preserved in an amber glass, or watching through the meniscus of a fluid, or watching those tiny mini objects placed inside a transparent paper weight.",
+          "start": 529.839,
+          "end": 539.92,
+          "index": 70,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now, remember, for every curved surface reflection, snell's law is obeyed at every point where refraction occurs.",
+          "start": 539.92,
+          "end": 546.88,
+          "index": 71,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now, the mathematical way of locating the image is given by this formula, which is: mu 2 by v minus mu 1 by u, is equal to mu 2 minus mu 1 by r, where r is the radius of curvature, and mu 2 and mu 1 are the refractive indices of the mediums where the refracted ray and the incident ring are present respectively.",
+          "start": 546.88,
+          "end": 570.32,
+          "index": 72,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          70,
+          73
+        ]
+      },
+      "timestamp": "8:50",
+      "duration": 40.480999999999995
+    },
+    {
+      "index": 8,
+      "start": 570.32,
+      "end": 664.416,
+      "sentences": [
+        {
+          "text": "The magnification of the image is given by image height, by object height, which is equal to v mu 1 divided by u mu 2, and this can be remembered easily by remembering a cross over this formula.",
+          "start": 570.32,
+          "end": 583.2789999999999,
+          "index": 73,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Like this, v mu1 and u mu2.",
+          "start": 583.279,
+          "end": 585.6833333333336,
+          "index": 74,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Refraction also leads us to believe that the pool is actually shallower than what it actually is.",
+          "start": 585.6833333333336,
+          "end": 593.0933333333334,
+          "index": 75,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "So if you are an observer outside the pool, you will find that the apparent depth is slightly lesser than the actual depth, and the apparent depth is the actual depth divided by mu, where mu is the relative refractive index.",
+          "start": 593.0933333333334,
+          "end": 607.149625,
+          "index": 76,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "But if you are an observer inside the denser medium and you look outside, then you will find that the apparent height is taller than the actual height.",
+          "start": 607.149625,
+          "end": 616.9905151515152,
+          "index": 77,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And the apparent height is given by mu times of the actual height of the object.",
+          "start": 616.9905151515152,
+          "end": 623.04,
+          "index": 78,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now this phenomena also leads to the apparent shift produced by the glass slab.",
+          "start": 623.04,
+          "end": 627.839,
+          "index": 79,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "So if you observe an object via a glass slab of certain thickness h, you will see that the image is formed slightly closer than the actual distance and that produces the apparent shift.",
+          "start": 627.839,
+          "end": 639.4825,
+          "index": 80,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And the formula for the apparent shift produced by the glass lab of thickness h is given by h into 1 minus 1 by mu, where mu is the refractive index of the glass slab.",
+          "start": 639.4825,
+          "end": 650.959,
+          "index": 81,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "When you have two curved surfaces it makes up a lens.",
+          "start": 650.959,
+          "end": 654.16,
+          "index": 82,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In case of a convex lens, the rays, which are parallel, merge at a particular point, but in case of a concave lens, the rays appear to diverge from a particular point when placed in a rarer medium.",
+          "start": 654.16,
+          "end": 664.416,
+          "index": 83,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          73,
+          84
+        ]
+      },
+      "timestamp": "9:30",
+      "duration": 94.096
+    },
+    {
+      "index": 9,
+      "start": 664.416,
+      "end": 742.48,
+      "sentences": [
+        {
+          "text": "Now, the focal length is given by the lens maker formula, which is nothing but 1 by f is equal to mu minus 1 into 1 by r1 minus 1 by r2.",
+          "start": 664.416,
+          "end": 672.5599999999998,
+          "index": 84,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "R1 and r 2 are the radii of curvature of those refracting surfaces, and mu is always the relative refractive index.",
+          "start": 672.56,
+          "end": 681.04,
+          "index": 85,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Just like you had rules for locating the nature and the location of the image in case of mirrors, similarly there are very simple rules in case of lenses as well.",
+          "start": 681.04,
+          "end": 689.2,
+          "index": 86,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The first rule says that when you have rays which are parallel to the principal axis, then they meet at a particular point for a convex lens or they appear to diverge from a particular point in case of a concave lens.",
+          "start": 689.2,
+          "end": 699.92,
+          "index": 87,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now, the second rule says that when you have a ray which passes through the pole, then it goes undeviated on the other side.",
+          "start": 699.92,
+          "end": 706.3992105263158,
+          "index": 88,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And the third rule is when you have a ray which passes through the focal point or appears to pass through the focal point, then after the refraction, you will see that they will become parallel to the principal axis.",
+          "start": 706.3992105263158,
+          "end": 718.4155517241379,
+          "index": 89,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This comes from the reversibility principle of light as well.",
+          "start": 718.4155517241379,
+          "end": 721.8709677419355,
+          "index": 90,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Also, it's a very good practice to mark and draw all the kinds of images that will be formed by the object placed at different, different locations, and it's very important that you visualize this: how the image nature changes or the magnification changes for a convex lens as well as for a concave lens.",
+          "start": 721.8709677419355,
+          "end": 742.48,
+          "index": 91,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          84,
+          92
+        ]
+      },
+      "timestamp": "11:04",
+      "duration": 78.06399999999996
+    },
+    {
+      "index": 10,
+      "start": 742.48,
+      "end": 803.839,
+      "sentences": [
+        {
+          "text": "It gives you a realistic feeling of what kind of images are formed by the ray diagram.",
+          "start": 742.48,
+          "end": 748.1702068965516,
+          "index": 92,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "If you want to find the location and the nature of the image mathematically, that's when you use the lens formula, which is 1 by f is equal to 1 by v minus 1 by u, and v is the image distance, use the object distance with proper sign convention.",
+          "start": 748.1702068965516,
+          "end": 761.519,
+          "index": 93,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Notice this formula is very similar to the mirror formula, just that there is no plus sign.",
+          "start": 761.519,
+          "end": 766.26478125,
+          "index": 94,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Instead there is a negative sign.",
+          "start": 766.26478125,
+          "end": 768.16,
+          "index": 95,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In fact, the formula for magnification along the perpendicular direction of the principal axis is image height by object height, which is v by u notice the minus sign is missing over here.",
+          "start": 768.16,
+          "end": 780.32,
+          "index": 96,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And the formula for magnification along the principal axis that's given by v square by u square.",
+          "start": 780.32,
+          "end": 785.9999999999999,
+          "index": 97,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Notice the minus sign which was there in the mirror formula is not there and it is nothing but the width of the image along the principal axis upon the width of the object along the principal axis, and it is also same as the image velocity upon the object, velocity again useful for solving motion related problems.",
+          "start": 786.0,
+          "end": 803.839,
+          "index": 98,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          92,
+          99
+        ]
+      },
+      "timestamp": "12:22",
+      "duration": 61.35900000000004
+    },
+    {
+      "index": 11,
+      "start": 803.839,
+      "end": 899.8389999999999,
+      "sentences": [
+        {
+          "text": "Similarly, you have the power formula.",
+          "start": 803.839,
+          "end": 805.839,
+          "index": 99,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Notice again the negative sign is missing in case of the lens, and it's one by the focal length of the lens.",
+          "start": 805.839,
+          "end": 811.0301111111111,
+          "index": 100,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now, when you have more than one lenses combined together and both the lenses are thin, you can always combine them into one effective lens.",
+          "start": 811.0301111111111,
+          "end": 819.68,
+          "index": 101,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And the power of the effective lens is just the simple addition of the power of the individual lenses.",
+          "start": 819.68,
+          "end": 825.92,
+          "index": 102,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Hence, one upon the effective focal length is one upon f1 plus one upon f2, where f1 and f2 are the focal length of the individual lenses.",
+          "start": 825.92,
+          "end": 835.44,
+          "index": 103,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In case of a lens which is silvered on one side, what you need to do is convert it by breaking it up into two lenses and one curved mirror.",
+          "start": 835.44,
+          "end": 843.8451612903225,
+          "index": 104,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now what happens is the refraction happens two times and the reflection happens once, hence the two lenses and the mirror.",
+          "start": 843.8451612903225,
+          "end": 850.56,
+          "index": 105,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now all of these three can be combined together into one single mirror, because the rays which are falling onto the silvered lens effectively return back, so hence it behaves like a curved mirror.",
+          "start": 850.56,
+          "end": 864.0,
+          "index": 106,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now all you need to do is add the power of the lens and this lens and the power of this mirror.",
+          "start": 864.0,
+          "end": 869.199,
+          "index": 107,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "That will give you the power of the equivalent mirror.",
+          "start": 869.199,
+          "end": 871.8296774193549,
+          "index": 108,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now we all know the formula for converting power into focal length, and that will help you solve the problem really easily.",
+          "start": 871.8296774193549,
+          "end": 878.37,
+          "index": 109,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Now, if you have loved this session and this video, do not forget to smash that like button out there and share it with your friends who are preparing for jay, need boards and all such competitive examinations, and subscribe to our channel for more such videos.",
+          "start": 878.37,
+          "end": 891.1324516129032,
+          "index": 110,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "And if you want to know more about me, do not forget you can also follow me on my instagram.",
+          "start": 891.1324516129032,
+          "end": 895.6,
+          "index": 111,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Handle that stress underscore with atum.",
+          "start": 895.6,
+          "end": 899.8389999999999,
+          "index": 112,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          99,
+          113
+        ]
+      },
+      "timestamp": "13:24",
+      "duration": 95.99999999999989
+    }
+  ],
+  "stats": {
+    "sentences": 113,
+    "sections": 12,
+    "mean_coherence": 0.568,
+    "max_depth": 0.589,
+    "boundaries": [
+      10,
+      20,
+      29,
+      37,
+      43,
+      51,
+      70,
+      73,
+      84,
+      92,
+      99
+    ],
+    "section_seconds": [
+      64.7,
+      43.3,
+      83.4,
+      62.2,
+      56.3,
+      89.7,
+      130.0,
+      40.5,
+      94.1,
+      78.1,
+      61.4,
+      96.0
+    ]
+  }
+}

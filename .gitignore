@@ -11,7 +11,28 @@ venv/
 
 # data and model artefacts - regenerate, do not commit
 data/raw/*
-data/cache/*
+# Everything a run leaves behind - audio, keyframes, board crops, every
+# intermediate JSON - with the finished notes for the published lectures
+# added back below. `**` and not `*`, because `data/cache/*` matches only
+# the first level: un-ignoring the lecture directories under that rule made
+# git descend and pick up every keyframe and region crop inside them.
+data/cache/**
+
+# What the Community Cloud deployment in deploy/ serves. A reader-only app
+# with nothing to read is not a demo. About 23MB for four lectures.
+# Named one by one rather than globbed, so a half-processed lecture or an
+# old-format one cannot reach a public page by being in the cache when
+# somebody commits. These four are the set the evaluation reports on.
+!data/cache/OgbBtDCNELA/
+!data/cache/Qsp83eML1KU/
+!data/cache/_4AKieflbQc/
+!data/cache/NeNACi3Ezas/
+!data/cache/*/notes.md
+!data/cache/*/notes.pdf
+!data/cache/*/metadata.json
+!data/cache/*/segment.json
+!data/cache/*/figures/
+!data/cache/*/figures/*.png
 data/labels/board_crops/*
 models/
 # config.yaml selects this one, so a clone without it would silently

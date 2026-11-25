@@ -1,0 +1,1385 @@
+{
+  "sections": [
+    {
+      "index": 0,
+      "start": 5.96,
+      "end": 198.8976551724138,
+      "sentences": [
+        {
+          "text": "The making of a global world, the premodern world.",
+          "start": 5.96,
+          "end": 12.519857142857143,
+          "index": 0,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Many people think globalization is a modern economic system, but it actually started long ago in history.",
+          "start": 12.519857142857143,
+          "end": 22.50975,
+          "index": 1,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "People have been trading, migrating and sharing cultures for thousands of years.",
+          "start": 22.50975,
+          "end": 28.888696969696973,
+          "index": 2,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Throughout history, people traveled long distances for work, knowledge, spiritual reasons and even to escape danger.",
+          "start": 28.888696969696973,
+          "end": 39.0,
+          "index": 3,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "They Carried Goods, ideas and sometimes even diseases with them.",
+          "start": 39.0,
+          "end": 45.58106451612903,
+          "index": 4,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Ancient civilizations like the Indus Valley traded with places as far away as West Asia as early as 3,000 BCE, showing how connected societies have been for a long time.",
+          "start": 45.58106451612903,
+          "end": 61.45950000000001,
+          "index": 5,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Silk Roots link the world.",
+          "start": 61.45950000000001,
+          "end": 64.79983333333334,
+          "index": 6,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The silk Roots were important trade and cultural connections between different parts of the world in premodern times.",
+          "start": 64.79983333333334,
+          "end": 73.84941176470588,
+          "index": 7,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "These roots got their name because Chinese silk was a key item traded along these routs.",
+          "start": 73.84941176470588,
+          "end": 81.93208823529412,
+          "index": 8,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "There were several silk Roots, both by land and sea, linking Asia with Europe and Northern Africa.",
+          "start": 81.93208823529412,
+          "end": 91.36,
+          "index": 9,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "These roots existed before the Christian era and were active until around the 15th century.",
+          "start": 91.36,
+          "end": 98.84488235294117,
+          "index": 10,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Along with silk, Chinese Pottery, Indian and Southeast Asian textiles and spices were traded on these routs.",
+          "start": 98.84488235294117,
+          "end": 108.94235294117647,
+          "index": 11,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In exchange, gold and silver flowed from Europe to Asia.",
+          "start": 108.94235294117647,
+          "end": 115.36571428571429,
+          "index": 12,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Trade and cultural exchange happened together with early Christian missionaries and Muslim preachers using these roots.",
+          "start": 115.36571428571429,
+          "end": 124.00571428571429,
+          "index": 13,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Buddhism spread from India through the silk Roots, connecting different regions.",
+          "start": 124.00571428571429,
+          "end": 131.19656666666666,
+          "index": 14,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Food travels spaghetti and potato food is a great example of long-distance cultural exchange.",
+          "start": 131.19656666666666,
+          "end": 140.68555555555554,
+          "index": 15,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Traders and travelers introduced new crops to different lands as they traveled.",
+          "start": 140.68555555555554,
+          "end": 147.56235294117647,
+          "index": 16,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "For example, it is believed that noodles from China became spaghetti in the west, or Arab traders may have brought pasta to Italy.",
+          "start": 147.56235294117647,
+          "end": 156.91225806451612,
+          "index": 17,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Similar Foods also existed in India and Japan.",
+          "start": 156.91225806451612,
+          "end": 161.27466666666666,
+          "index": 18,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Many common foods like potatoes, Tomatoes, chilies, Maze and sweet potatoes were unknown in Europe and Asia until about 500 years ago.",
+          "start": 161.27466666666666,
+          "end": 173.90125,
+          "index": 19,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "These Foods came from the Americas, discovered by Christopher Columbus, and were originally grown by Native Americans.",
+          "start": 173.90125,
+          "end": 184.16796551724136,
+          "index": 20,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "New crops like potatoes changed lives in Europe.",
+          "start": 184.16796551724136,
+          "end": 188.82633333333334,
+          "index": 21,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The poor ate better and lived longer because of potatoes.",
+          "start": 188.82633333333334,
+          "end": 194.40203448275864,
+          "index": 22,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In Ireland, many peasants depended on potatoes.",
+          "start": 194.40203448275864,
+          "end": 198.8976551724138,
+          "index": 23,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          0,
+          24
+        ]
+      },
+      "timestamp": "0:06",
+      "duration": 192.9376551724138
+    },
+    {
+      "index": 1,
+      "start": 198.8976551724138,
+      "end": 291.3599999999999,
+      "sentences": [
+        {
+          "text": "When a disease ruined the potato crop in the 1840s, many died of hunger, Conquest, disease and trade.",
+          "start": 198.8976551724138,
+          "end": 209.6131176470588,
+          "index": 24,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In the 16th century, European Sailors found sea roots to Asia and America, which made the world feel smaller.",
+          "start": 209.6131176470588,
+          "end": 219.3941176470588,
+          "index": 25,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Before this, the Indian Ocean was already a hub of trade, with Goods, people and knowledge moving through it.",
+          "start": 219.3941176470588,
+          "end": 228.25750000000002,
+          "index": 26,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "India was a key part of this trade.",
+          "start": 228.25750000000002,
+          "end": 231.7696551724138,
+          "index": 27,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "When Europeans arrived, they expanded and redirected trade towards Europe.",
+          "start": 231.7696551724138,
+          "end": 238.42999999999998,
+          "index": 28,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "America had been been isolated from the world, but after the 16th century its land, crops and minerals changed global trade.",
+          "start": 238.42999999999998,
+          "end": 250.62290625,
+          "index": 29,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Silver from Peru and Mexico made Europe richer and helped finance trade with Asia.",
+          "start": 250.62290625,
+          "end": 257.2451612903225,
+          "index": 30,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Stories of South America's wealth, like the legend of el dado, attracted many explorers.",
+          "start": 257.2451612903225,
+          "end": 265.77428125,
+          "index": 31,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The Spanish and Portuguese began conquering America in the mid-6th century.",
+          "start": 265.77428125,
+          "end": 271.8658823529412,
+          "index": 32,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Their success wasn't just due to military power, but also diseases like smallpox, which devastated Native American populations who had no immunity to that disease.",
+          "start": 271.8658823529412,
+          "end": 285.3370294117647,
+          "index": 33,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In Europe, poverty, hunger and religious conflicts made life hard.",
+          "start": 285.3370294117647,
+          "end": 291.3599999999999,
+          "index": 34,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          24,
+          35
+        ]
+      },
+      "timestamp": "3:19",
+      "duration": 92.4623448275861
+    },
+    {
+      "index": 2,
+      "start": 291.36,
+      "end": 397.4348387096774,
+      "sentences": [
+        {
+          "text": "So many people flee to America.",
+          "start": 291.36,
+          "end": 294.32583333333326,
+          "index": 35,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "By the 18th century, slaves from Africa were forced to work on plantations growing cotton and sugar for Europe.",
+          "start": 294.32583333333326,
+          "end": 303.5778064516129,
+          "index": 36,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Until the 18th century, China and India were among the world's richest countries, dominating Asian trade.",
+          "start": 303.5778064516129,
+          "end": 312.55790625,
+          "index": 37,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "But after the 15th century, China limited its overseas activities and the Americas became more important in trade, Shifting the world's trading center to Europe.",
+          "start": 312.55790625,
+          "end": 326.8184615384616,
+          "index": 38,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The 19th century 1815 to 1914 the 19th century brought major changes in economies, politics, societies, cultures and Technology, all of which impacted each other.",
+          "start": 326.8184615384616,
+          "end": 343.64275000000004,
+          "index": 39,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Economists highlight three key types of movements in international economic exchanges during this time.",
+          "start": 343.64275000000004,
+          "end": 351.6826176470588,
+          "index": 40,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "One: flow of trade, mostly involving Goods like cloth or wheat.",
+          "start": 351.6826176470588,
+          "end": 357.9386666666667,
+          "index": 41,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Two: flow of Labor: people migrating to find jobs.",
+          "start": 357.9386666666667,
+          "end": 363.4533823529412,
+          "index": 42,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Three: flow of Capital: Money moving from short-term or long-term Investments across countries.",
+          "start": 363.4533823529412,
+          "end": 371.79011428571425,
+          "index": 43,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "These three flows were closely connected and influenced people's lives more than before, though migration of labor was sometimes more restricted than trade or Capital movement.",
+          "start": 371.79011428571425,
+          "end": 385.5174193548387,
+          "index": 44,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Understanding these flows together helps explain the world economy of the 19th century better.",
+          "start": 385.5174193548387,
+          "end": 392.7574193548387,
+          "index": 45,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "A world economy takes shape in the 19th century.",
+          "start": 392.7574193548387,
+          "end": 397.4348387096774,
+          "index": 46,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          35,
+          47
+        ]
+      },
+      "timestamp": "4:51",
+      "duration": 106.07483870967741
+    },
+    {
+      "index": 3,
+      "start": 397.4348387096774,
+      "end": 570.3198571428571,
+      "sentences": [
+        {
+          "text": "Food production and consumption in industrial Europe, especially Britain, changed significantly.",
+          "start": 397.4348387096774,
+          "end": 404.6022857142857,
+          "index": 47,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Traditionally, countries wanted to be self-sufficient in food, but in Britain this led to problems.",
+          "start": 404.6022857142857,
+          "end": 411.5767741935483,
+          "index": 48,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "As the population and cities grew, food demand increased and food prices Rose.",
+          "start": 411.5767741935483,
+          "end": 417.7035294117647,
+          "index": 49,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The government passed the Corn Laws to restrict food imports and protect British Farmers, but this made food expensive.",
+          "start": 417.7035294117647,
+          "end": 427.328,
+          "index": 50,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Industrialists and City dwellers protested, leading to the abolition of the corlas.",
+          "start": 427.328,
+          "end": 433.0690909090909,
+          "index": 51,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "After this, Britain could import cheaper food and British agriculture couldn't compete.",
+          "start": 433.0690909090909,
+          "end": 440.8621470588235,
+          "index": 52,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Many farmers lost their jobs and large areas of Farmland were abandoned.",
+          "start": 440.8621470588235,
+          "end": 447.08,
+          "index": 53,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "People moved to cities or migrated overseas.",
+          "start": 447.08,
+          "end": 451.6969696969697,
+          "index": 54,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "As food prices dropped, people in Britain consumed more and demand for imported food grew.",
+          "start": 451.6969696969697,
+          "end": 458.03878787878784,
+          "index": 55,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This increased food production in countries like America, Australia and Russia.",
+          "start": 458.03878787878784,
+          "end": 464.8098125,
+          "index": 56,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "To support this, Railways, ports and settlements were built, requiring capital and labor.",
+          "start": 464.8098125,
+          "end": 473.3688275862069,
+          "index": 57,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Around 50 million Europeans migrated to America and Australia in the 19th century, with 150 million people globally moving in search of better opportunities.",
+          "start": 473.3688275862069,
+          "end": 487.3595,
+          "index": 58,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "By 1890, a global agricultural economy had emerged, bringing major changes in labor, Capital, technology and the environment.",
+          "start": 487.3595,
+          "end": 498.146,
+          "index": 59,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Food was now grown far from where it was consumed, often on large forms, by workers who recently migrated.",
+          "start": 498.146,
+          "end": 506.488,
+          "index": 60,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Railways and ships transported the food, with many low paid workers from southern Europe, Asia, Africa and the Caribbean working on the ships.",
+          "start": 506.488,
+          "end": 518.905303030303,
+          "index": 61,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In West Punjab, the British Indian government built canals to turn semi-desert areas into fertile lands for growing wheat and cotton for export, known as the canal colonies.",
+          "start": 518.905303030303,
+          "end": 532.5612121212122,
+          "index": 62,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This Global shift wasn't limited to food.",
+          "start": 532.5612121212122,
+          "end": 535.8472,
+          "index": 63,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Cotton production expanded to supply British textile mills and rubber production grew as well.",
+          "start": 535.8472,
+          "end": 542.0412903225807,
+          "index": 64,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "World Trade increased 25 to 40 times between 1820 and 1914, with about 60% of this trade being agricultural products like wheat and cotton, and minerals like coal.",
+          "start": 542.0412903225807,
+          "end": 558.0796,
+          "index": 65,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Role of technology: technology played a key role in transforming the 19th century world, with inventions like Railways, steam ships and the T graph.",
+          "start": 558.0796,
+          "end": 570.3198571428571,
+          "index": 66,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          47,
+          67
+        ]
+      },
+      "timestamp": "6:37",
+      "duration": 172.8850184331797
+    },
+    {
+      "index": 4,
+      "start": 570.3198571428571,
+      "end": 617.165,
+      "sentences": [
+        {
+          "text": "These technological advances were driven by social, political and economic changes, such as colonization, which led to better transportation systems like faster Railways and larger ships.",
+          "start": 570.3198571428571,
+          "end": 584.6830769230769,
+          "index": 67,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The trade in meat is a good example of how technology improved trade.",
+          "start": 584.6830769230769,
+          "end": 590.8799999999999,
+          "index": 68,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Before the 1870s, live animals were shipped from America to Europe, but many died or became unfit to eat, making meat expensive.",
+          "start": 590.88,
+          "end": 603.0712571428571,
+          "index": 69,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The invention of refrigerated ships allowed meat to be sloted in America, Australia or New Zealand and shipped the Frozen to Europe, lowering the shipping costs and meat prices.",
+          "start": 603.0712571428571,
+          "end": 617.165,
+          "index": 70,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          67,
+          71
+        ]
+      },
+      "timestamp": "9:30",
+      "duration": 46.84514285714283
+    },
+    {
+      "index": 5,
+      "start": 617.165,
+      "end": 693.92915625,
+      "sentences": [
+        {
+          "text": "This made meat more affordable for the poor in Europe, improving their diets and promoting social stability.",
+          "start": 617.165,
+          "end": 625.2084,
+          "index": 71,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Better living conditions also helped gain support for imperialism abroad.",
+          "start": 625.2084,
+          "end": 632.5018571428571,
+          "index": 72,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Late 19th century colonialism.",
+          "start": 632.5018571428571,
+          "end": 635.77059375,
+          "index": 73,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Trade and markets grew in the late 19th century, bringing Prosperity.",
+          "start": 635.77059375,
+          "end": 640.5765,
+          "index": 74,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "But there was also a darker side.",
+          "start": 640.5765,
+          "end": 643.0512424242424,
+          "index": 75,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "For many countries this expansion of trade and connection to the global economy meant the loss of freedom and livelihoods.",
+          "start": 643.0512424242424,
+          "end": 652.7863333333333,
+          "index": 76,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "European conquests in the late 19th century caused economic, social and environmental damage to colonized Societies.",
+          "start": 652.7863333333333,
+          "end": 662.9510294117647,
+          "index": 77,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In 1885 European powers met in Berlin to divide Africa among themselves, drawing borders with little regard for the people living there.",
+          "start": 662.9510294117647,
+          "end": 675.9427142857144,
+          "index": 78,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Britain, France, Belgium, Germany and the US expanded their colonies during this time.",
+          "start": 675.9427142857144,
+          "end": 684.3931428571428,
+          "index": 79,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Colonialism often had a destructive impact on the economist and livelihoods of the people in colonized areas.",
+          "start": 684.3931428571428,
+          "end": 693.92915625,
+          "index": 80,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          71,
+          81
+        ]
+      },
+      "timestamp": "10:17",
+      "duration": 76.76415625000004
+    },
+    {
+      "index": 6,
+      "start": 693.92915625,
+      "end": 771.8208666666667,
+      "sentences": [
+        {
+          "text": "Render pest or the cattle plague.",
+          "start": 693.92915625,
+          "end": 697.44,
+          "index": 81,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In the 1890s, the cattle disase called render pest spread across Africa, having a huge impact on people's lives and the economy.",
+          "start": 697.44,
+          "end": 707.5820689655172,
+          "index": 82,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Africa had lots of Land and Cattle and most people did not work for wages because they relied on their land and livestock for survival.",
+          "start": 707.5820689655172,
+          "end": 718.56925,
+          "index": 83,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Europe Ians wanted Africa's resources, like land and minerals for plantations and mines, but there weren't enough people willing to work for wages.",
+          "start": 718.56925,
+          "end": 730.68,
+          "index": 84,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "To solve this, Europeans imposed heavy taxes and changed inheritance loss, forcing people to work for wages.",
+          "start": 730.68,
+          "end": 738.9445161290323,
+          "index": 85,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Render pest arrived in the late 1880s, brought by cattle from British Asia to feed Italian Soldiers, the disease spread quickly across Africa, killing 90% of the cattle.",
+          "start": 738.9445161290323,
+          "end": 752.164,
+          "index": 86,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The loss of cattle ruined African livelihoods and European colonizers took control of the remaining cattle, using it to gain power and force Africans into the labor market.",
+          "start": 752.164,
+          "end": 764.7140322580644,
+          "index": 87,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "This is just one example of how European Conquest disrupted Societies in the 19th century.",
+          "start": 764.7140322580644,
+          "end": 771.8208666666667,
+          "index": 88,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          81,
+          89
+        ]
+      },
+      "timestamp": "11:34",
+      "duration": 77.89171041666668
+    },
+    {
+      "index": 7,
+      "start": 771.8208666666667,
+      "end": 853.3080909090908,
+      "sentences": [
+        {
+          "text": "Indentured labber migration from India.",
+          "start": 771.8208666666667,
+          "end": 775.6114285714285,
+          "index": 89,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "The migration of Indian indentured labor in the 19th century shows both the good and bad sides of the time.",
+          "start": 775.6114285714285,
+          "end": 784.5820689655172,
+          "index": 90,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "While there was economic growth, there was also great hardship for many.",
+          "start": 784.5820689655172,
+          "end": 789.866,
+          "index": 91,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Hundreds of thousands of Indian and Chinese workers were sent to plantations, mines and construction projects worldwide, working under contracts that promised to return them to India after 5 years.",
+          "start": 789.866,
+          "end": 805.2731666666666,
+          "index": 92,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Most Indian workers came from places like utar Pradesh, Bihar, Central India and Tamil Nadu, where people faced poverty due to rising land rents, loss of jobs and other hardships.",
+          "start": 805.2731666666666,
+          "end": 821.22803125,
+          "index": 93,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Indian workers were sent to places like the Caribbean, Trinidad, Guana, Surinam, marus, fizzy and tea plantations in Assam.",
+          "start": 821.22803125,
+          "end": 834.9783103448276,
+          "index": 94,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Agents recruited workers by offering false promises about the work, travel and living conditions, and sometimes people were forced into migration.",
+          "start": 834.9783103448276,
+          "end": 848.0351714285714,
+          "index": 95,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Conditions on the plantations were harsh, with little legal protection for the workers.",
+          "start": 848.0351714285714,
+          "end": 853.3080909090908,
+          "index": 96,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          89,
+          97
+        ]
+      },
+      "timestamp": "12:52",
+      "duration": 81.48722424242408
+    },
+    {
+      "index": 8,
+      "start": 853.3080909090908,
+      "end": 913.1065,
+      "sentences": [
+        {
+          "text": "Some called this system a new form of slavery.",
+          "start": 853.3080909090908,
+          "end": 858.55,
+          "index": 97,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Despite the difficulties, workers found ways to survive and express themselves, creating new cultural forms like hose in Trinidad and ch music in the Caribbean, blending their Traditions with local Customs.",
+          "start": 858.55,
+          "end": 874.6720322580645,
+          "index": 98,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Many workers stayed on after their contracts ended, leading to large Indian communities in these places.",
+          "start": 874.6720322580645,
+          "end": 882.5485714285714,
+          "index": 99,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Today, some famous people like writer vs naul and cricketers shiv Narin Chandra paal and RAM Nares sarvan, are descendants of these workers.",
+          "start": 882.5485714285714,
+          "end": 895.73975,
+          "index": 100,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In the early 1900s, Indian leaders began opposing the system and it was abolished in 1921.",
+          "start": 895.73975,
+          "end": 903.5688888888889,
+          "index": 101,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "However, the descendants of indentured workers faced discrimination and were seen as Outsiders for many years.",
+          "start": 903.5688888888889,
+          "end": 913.1065,
+          "index": 102,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          97,
+          103
+        ]
+      },
+      "timestamp": "14:13",
+      "duration": 59.79840909090922
+    },
+    {
+      "index": 9,
+      "start": 913.1065,
+      "end": 962.4129411764706,
+      "sentences": [
+        {
+          "text": "Some of the nals Noels talk about this sense of loss and isolation.",
+          "start": 913.1065,
+          "end": 921.8418571428572,
+          "index": 103,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Indian entrepreneurs abroad growing food for the global market needed money, which large plantations could borrow from Banks, but small farmers often needed help.",
+          "start": 921.8418571428572,
+          "end": 936.697064516129,
+          "index": 104,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Indian Bankers like the shikari Puri shs and nuk kotai chettiars helped finance export agriculture in Central and Southeast Asia.",
+          "start": 936.697064516129,
+          "end": 948.1856666666666,
+          "index": 105,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "They used their own money or borrowed from European banks.",
+          "start": 948.1856666666666,
+          "end": 952.9363793103448,
+          "index": 106,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "These Bankers had a system to transfer money over long distances and created their own business organizations.",
+          "start": 952.9363793103448,
+          "end": 962.4129411764706,
+          "index": 107,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          103,
+          108
+        ]
+      },
+      "timestamp": "15:13",
+      "duration": 49.30644117647057
+    },
+    {
+      "index": 10,
+      "start": 962.4129411764706,
+      "end": 1113.029,
+      "sentences": [
+        {
+          "text": "Indian Traders and money lenders followed European colonizers to Africa.",
+          "start": 962.4129411764706,
+          "end": 968.2973125,
+          "index": 108,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Hyderabadi Cindi Traders went even further, setting up shops at ports worldwide by the 1860s, selling Goods to tourists as travel became safer and more common, Indian trade, colonialism and and the global system.",
+          "start": 968.2973125,
+          "end": 990.6739655172413,
+          "index": 109,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "In the past, India exported fine cotton to Europe, but when British cotton Industries grew, they pushed the government to limit cotton Imports.",
+          "start": 990.6739655172413,
+          "end": 999.8676129032258,
+          "index": 110,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "To protect their businesses, Britain imposed tariffs on imported cloth, causing Indian cotton exports to decrease.",
+          "start": 999.8676129032258,
+          "end": 1008.54,
+          "index": 111,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "By the 1870s Indian Cotton's share in global exports fell to below 3%.",
+          "start": 1008.54,
+          "end": 1015.7101111111111,
+          "index": 112,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "British manufacturers began exporting their cloth overseas and Indian textiles faced tough competition in international markets, while manufactured goods from India declined.",
+          "start": 1015.7101111111111,
+          "end": 1029.3485714285714,
+          "index": 113,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Raw material exports, like raw cotton, increased rapidly.",
+          "start": 1029.3485714285714,
+          "end": 1034.8751515151514,
+          "index": 114,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "From 1812 to 1871, raw cotton exports Rose from 5% to 35%.",
+          "start": 1034.8751515151514,
+          "end": 1043.1023529411764,
+          "index": 115,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Indigo for dying and opium shipments to China became major export.",
+          "start": 1043.1023529411764,
+          "end": 1049.9599999999998,
+          "index": 116,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Britain used money from selling Indian opium to China to buy tea and other goods from China.",
+          "start": 1049.96,
+          "end": 1057.1865,
+          "index": 117,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "British goods flooded Indian markets and India exported food, grains and raw materials to Britain.",
+          "start": 1057.1865,
+          "end": 1065.654193548387,
+          "index": 118,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "However, Britain exported more to India than it imported, creating a trade surplus with India.",
+          "start": 1065.654193548387,
+          "end": 1073.6372413793101,
+          "index": 119,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Britain used this Surplus to balance trade deficits with other countries and to pay for private remittances, interest on India's debt and pensions for British officials in India.",
+          "start": 1073.6372413793101,
+          "end": 1087.87859375,
+          "index": 120,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Thanks for watching.",
+          "start": 1087.87859375,
+          "end": 1089.6418125000002,
+          "index": 121,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Please like the video.",
+          "start": 1089.6418125000002,
+          "end": 1091.4192500000001,
+          "index": 122,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Please share this video with your friends.",
+          "start": 1091.4192500000001,
+          "end": 1094.5866666666666,
+          "index": 123,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Please subscribe to Great booster Channel.",
+          "start": 1094.5866666666666,
+          "end": 1097.6520624999998,
+          "index": 124,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Press the Bell icon to get all the latest updates.",
+          "start": 1097.6520624999998,
+          "end": 1100.919,
+          "index": 125,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Check the description to find Links of other useful videos.",
+          "start": 1100.919,
+          "end": 1105.170909090909,
+          "index": 126,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        },
+        {
+          "text": "Check the end screens for our new videos.",
+          "start": 1105.170909090909,
+          "end": 1113.029,
+          "index": 127,
+          "label": null,
+          "label_confidence": 0.0,
+          "meta": {}
+        }
+      ],
+      "title": null,
+      "keywords": [],
+      "board_items": [],
+      "meta": {
+        "sentence_range": [
+          108,
+          128
+        ]
+      },
+      "timestamp": "16:02",
+      "duration": 150.61605882352944
+    }
+  ],
+  "stats": {
+    "sentences": 128,
+    "sections": 11,
+    "mean_coherence": 0.574,
+    "max_depth": 0.78,
+    "boundaries": [
+      24,
+      35,
+      47,
+      67,
+      71,
+      81,
+      89,
+      97,
+      103,
+      108
+    ],
+    "section_seconds": [
+      192.9,
+      92.5,
+      106.1,
+      172.9,
+      46.8,
+      76.8,
+      77.9,
+      81.5,
+      59.8,
+      49.3,
+      150.6
+    ]
+  }
+}

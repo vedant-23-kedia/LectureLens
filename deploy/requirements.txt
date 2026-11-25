@@ -1,0 +1,15 @@
+# Dependencies for the Community Cloud deployment ONLY.
+#
+# Community Cloud looks for a requirements file beside the entrypoint before
+# it looks at the repository root, so this file - not the root one - is what
+# the deployed app installs. That is the point of it: the root file brings
+# torch, paddlepaddle, mediapipe, transformers, faster-whisper and pix2tex,
+# which together exceed the memory a free app is given before a single model
+# is loaded.
+#
+# This app only reads notes that were produced elsewhere, and everything it
+# needs from `lecturelens` lives in `app_support`, which imports nothing but
+# the standard library. A test enforces that, because one convenience import
+# of numpy in that module would break this deployment with an error pointing
+# nowhere near the cause.
+streamlit>=1.37

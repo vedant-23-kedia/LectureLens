@@ -281,3 +281,36 @@ def test_the_headline_counts_what_the_reader_is_holding(tmp_path):
     assert head["pictures"] == 1
     assert head["minutes_to_read"] >= 1
     assert head["has_pdf"] is False
+
+
+# ------------------------------------------------ keeping the deploy light
+
+def test_app_support_imports_nothing_heavy():
+    """`deploy/requirements.txt` holds Streamlit and nothing else, because
+    the deployed reader only needs helpers from this module. One convenience
+    import of numpy here would break that deployment at `pip install`, with
+    an error pointing nowhere near the cause.
+    """
+    import builtins
+    import importlib
+    import sys
+
+    heavy = {"torch", "transformers", "cv2", "numpy", "mediapipe", "paddle",
+             "paddleocr", "spacy", "sentence_transformers", "faster_whisper",
+             "skimage", "sklearn", "pix2tex", "bert_score", "rouge_score"}
+    real = builtins.__import__
+    seen = []
+
+    def guard(name, *args, **kwargs):
+        if name.split(".")[0] in heavy:
+            seen.append(name)
+        return real(name, *args, **kwargs)
+
+    for module in [m for m in sys.modules if m.startswith("lecturelens.app_support")]:
+        del sys.modules[module]
+    builtins.__import__ = guard
+    try:
+        importlib.import_module("lecturelens.app_support")
+    finally:
+        builtins.__import__ = real
+    assert not seen, f"app_support pulled in {seen} at import time"
