@@ -780,6 +780,30 @@ Colab was chosen over the machine's own RTX 3050 for a dull reason worth
 recording — installing a CUDA build of torch needs 3–4 GB and the disk had 3.2
 GB free. The T4's 16 GB of VRAM also beats the 3050's 4 GB.
 
+## Future work
+
+Deliberately deferred, in the order worth doing:
+
+1. **Reference notes for the other three processed lectures** (31 sections,
+   about an hour in `app/labeling_app.py`). Takes the summariser comparison
+   from one chapter to four lectures across two subjects and two languages,
+   which is the difference between a direction and a result.
+2. **The remaining 18 board transcriptions.** Thirteen exist, all from one
+   lecture; `scripts/make_transcription_bundle.py` and
+   `scripts/make_share_pack.py` prepare the rest. This also supplies the
+   first `slide_text`, without which the OCR correction stage cannot be
+   measured at all.
+3. **Reference notes for 10-15 lectures**, which needs six more videos put
+   through the pipeline first.
+4. **Quiz generation and the concept map**, cut during development and
+   recoverable from the git history. The brief's quiz rating depends on
+   them.
+5. **A vision-LLM worth the comparison.** Qwen2-VL-2B ran on the CPU because
+   the 2B weights do not fit in this machine's 4.3 GB of VRAM. A larger
+   model, or the same one on a real GPU, would say more about whether the
+   specialist stack earns its complexity than a 2B model's three failure
+   modes do.
+
 ## Install
 
 Python 3.11 is the target; **3.12 works and is what this machine uses**. Python
@@ -991,7 +1015,17 @@ other three lectures - both images per board, and a skeleton to fill in.
 summariser comparison runs and its table is in
 `evaluation/results/summariser_comparison.txt`, but six configurations
 scored on one chapter is a direction, not a result: any gap could be the
-chapter. The existing reference is also marked `verified_by_author: false`.
+chapter. That one reference has been reviewed and confirmed by its author,
+so the scores are not provisional - they are simply from one lecture.
+
+One detail cuts the other way, and it is worth stating because it makes the
+board's measured benefit a floor rather than a ceiling. The reference was
+written from the lecture itself, and the board carries content the speech
+does not. Anything a summariser recovered only from the board is therefore
+absent from the reference and scores as a miss. The +3.5 ROUGE-1 that BART
+gains from the board is what survives that handicap. The writing tool in
+`app/labeling_app.py` now shows the board alongside the transcript, so later
+references will not carry it.
 
 **Two references, one missing.** The transcriptions record what is *visible
 in the preprocessed image*, which is right for scoring the reader and wrong

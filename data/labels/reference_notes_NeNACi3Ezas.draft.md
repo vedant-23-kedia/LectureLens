@@ -5,6 +5,10 @@ written **before** any part of this system ran on this lecture. That ordering
 is what makes them usable as ground truth: a reference written after seeing a
 generated summary measures agreement with that summary, not quality.
 
+**Reviewed and confirmed by the author on 25 Nov 2026**, including the seven
+corrections to slips of the pen listed below and the two topics excluded from
+scoring. `verified_by_author` is `true` in the JSON beside this file.
+
 Transcription rules used, so the record is clear about what changed:
 
 - the content, order and emphasis are exactly as written

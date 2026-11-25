@@ -1,60 +1,61 @@
 {
-  "video_id": "NeNACi3Ezas",
-  "title": "The Making of a Global World (Class 10 History, Chapter 3)",
-  "human_written": true,
-  "provenance": {
-    "author": "Vedant Kedia",
-    "written": "2026-11-15, by hand, on paper",
-    "written_before_the_system_ran": true,
-    "transcribed_by": "assistant, from the scanned PDF",
-    "verified_by_author": false,
-    "caveat": "The content is the author's own, written on paper before any part of this system ran on this lecture, which is what makes it usable as ground truth. The keying-in from the scan has not yet been checked against the original, so scores from this file are provisional: see the .draft.md beside it for the transcription rules and the corrections made to obvious slips of the pen.",
-    "excluded_from_scoring": [
-      "El Dorado - in the notes, not in this video",
-      "Indian Ocean trade - in the notes, not in this video"
-    ]
+ "video_id": "NeNACi3Ezas",
+ "title": "The Making of a Global World (Class 10 History, Chapter 3)",
+ "human_written": true,
+ "provenance": {
+  "author": "Vedant Kedia",
+  "written": "2026-11-15, by hand, on paper",
+  "written_before_the_system_ran": true,
+  "transcribed_by": "assistant, from the scanned PDF",
+  "verified_by_author": true,
+  "caveat": "The content is the author's own, written on paper before any part of this system ran on this lecture, which is what makes it usable as ground truth. The keying-in from the scan was transcribed by the assistant and has since been reviewed and confirmed by the author, including the seven corrections made to slips of the pen and the two topics excluded from scoring. See the .draft.md beside it for the transcription rules and the list of corrections.",
+  "excluded_from_scoring": [
+   "El Dorado - in the notes, not in this video",
+   "Indian Ocean trade - in the notes, not in this video"
+  ],
+  "verified": "2026-11-25, by the author"
+ },
+ "sections": {
+  "Intro — what globalisation is": {
+   "text": "The making of the global world has a long history — of trade, of migration of people in search of work, of the movement of capital, and much else. It runs from the past, through a process, to the present. Various tangible and intangible factors — trade, food, diseases, technology — played a role in making the world. The major movements were of people (labour), of capital, and migration.",
+   "sections": [
+    0
+   ]
   },
-  "sections": {
-    "Intro — what globalisation is": {
-      "text": "The making of the global world has a long history — of trade, of migration of people in search of work, of the movement of capital, and much else. It runs from the past, through a process, to the present. Various tangible and intangible factors — trade, food, diseases, technology — played a role in making the world. The major movements were of people (labour), of capital, and migration.",
-      "sections": [
-        0
-      ]
-    },
-    "The pre-modern world": {
-      "text": "From ancient times travellers, traders, priests and pilgrims travelled. They went for knowledge, for opportunity, for spiritual fulfilment, or to escape persecution. They carried goods, money, values, skills, ideas, inventions and even diseases. Through this movement of travellers and traders they established interconnections between countries, and this was how the pre-modern world became a global world.",
-      "sections": [
-        0,
-        1
-      ]
-    },
-    "1. Silk routes link the world": {
-      "text": "The silk route is a good example of vibrant pre-modern trade and of cultural links between distant parts of the world. Historians have identified silk routes over land and by sea, connecting regions like Asia and linking Asia with Europe and northern Africa. They are known to have existed since before the Christian Era and thrived almost till the fifteenth century. Chinese pottery also travelled the same route. In return, precious metals — gold and silver — flowed from Europe to Asia. Trade and cultural exchange happened together. Christian missionaries and Muslim preachers took the same path, and Buddhism, which emerged from eastern India, travelled it too.",
-      "sections": [
-        1
-      ]
-    },
-    "2. Food travels: spaghetti and potato": {
-      "text": "Traders and travellers introduced new crops to the lands they travelled to. Noodles travelled from China to the West, where they became spaghetti. Arab traders took pasta to fifth-century Sicily, an island now in Italy. Christopher Columbus accidentally discovered America. Many of our common foods — potatoes, soya, maize, tomatoes, chillies, sweet potato — came from there. These new crops could make the difference between life and death. The poor of Europe began to eat better and live longer after the humble potato was introduced. Ireland was so dependent on potatoes that when disease destroyed the crop, many people died.",
-      "sections": [
-        2,
-        3
-      ]
-    },
-    "3. Conquest, disease and trade": {
-      "text": "European sailors found a sea route to Asia and also crossed the western ocean, and the pre-modern world shrank. The Indian subcontinent was central to these flows and a crucial point in their network, and the entry of the Europeans helped expand the trade. The Portuguese and Spanish conquered and colonised America. European conquest was not just a result of superior firepower: in fact the most powerful weapon of the Spanish conquerors was germs such as smallpox. America's original inhabitants had no immunity against these diseases, which came from Europe. Smallpox in particular proved a deadly killer. It spread deep into the continent ahead of any Europeans reaching there.",
-      "sections": [
-        4,
-        5
-      ]
-    },
-    "4. Further expansion of the global world": {
-      "text": "Until the nineteenth century, poverty and hunger were common in Europe. Cities were crowded and highly populated, and there was religious conflict between different parties. Thousands of European people left for America, for peace, for money, and to enjoy their lives.",
-      "sections": [
-        6,
-        7,
-        8
-      ]
-    }
+  "The pre-modern world": {
+   "text": "From ancient times travellers, traders, priests and pilgrims travelled. They went for knowledge, for opportunity, for spiritual fulfilment, or to escape persecution. They carried goods, money, values, skills, ideas, inventions and even diseases. Through this movement of travellers and traders they established interconnections between countries, and this was how the pre-modern world became a global world.",
+   "sections": [
+    0,
+    1
+   ]
+  },
+  "1. Silk routes link the world": {
+   "text": "The silk route is a good example of vibrant pre-modern trade and of cultural links between distant parts of the world. Historians have identified silk routes over land and by sea, connecting regions like Asia and linking Asia with Europe and northern Africa. They are known to have existed since before the Christian Era and thrived almost till the fifteenth century. Chinese pottery also travelled the same route. In return, precious metals — gold and silver — flowed from Europe to Asia. Trade and cultural exchange happened together. Christian missionaries and Muslim preachers took the same path, and Buddhism, which emerged from eastern India, travelled it too.",
+   "sections": [
+    1
+   ]
+  },
+  "2. Food travels: spaghetti and potato": {
+   "text": "Traders and travellers introduced new crops to the lands they travelled to. Noodles travelled from China to the West, where they became spaghetti. Arab traders took pasta to fifth-century Sicily, an island now in Italy. Christopher Columbus accidentally discovered America. Many of our common foods — potatoes, soya, maize, tomatoes, chillies, sweet potato — came from there. These new crops could make the difference between life and death. The poor of Europe began to eat better and live longer after the humble potato was introduced. Ireland was so dependent on potatoes that when disease destroyed the crop, many people died.",
+   "sections": [
+    2,
+    3
+   ]
+  },
+  "3. Conquest, disease and trade": {
+   "text": "European sailors found a sea route to Asia and also crossed the western ocean, and the pre-modern world shrank. The Indian subcontinent was central to these flows and a crucial point in their network, and the entry of the Europeans helped expand the trade. The Portuguese and Spanish conquered and colonised America. European conquest was not just a result of superior firepower: in fact the most powerful weapon of the Spanish conquerors was germs such as smallpox. America's original inhabitants had no immunity against these diseases, which came from Europe. Smallpox in particular proved a deadly killer. It spread deep into the continent ahead of any Europeans reaching there.",
+   "sections": [
+    4,
+    5
+   ]
+  },
+  "4. Further expansion of the global world": {
+   "text": "Until the nineteenth century, poverty and hunger were common in Europe. Cities were crowded and highly populated, and there was religious conflict between different parties. Thousands of European people left for America, for peace, for money, and to enjoy their lives.",
+   "sections": [
+    6,
+    7,
+    8
+   ]
   }
+ }
 }
