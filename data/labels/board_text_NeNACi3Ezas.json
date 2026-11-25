@@ -1,0 +1,54 @@
+{
+ "_comment": "Hand transcriptions for CER/WER. TWO fields, and they are different things.\n\n`text` - what you can READ IN THE *_ocr_input.png IMAGE, exactly as it appears there. Where the crop or the lecturer cut a character off, cut it off here too ('pherical' if that is what the image shows). This scores the reader and keeps Phase 2's cropping losses out of it.\n\n`slide_text` - what the slide ACTUALLY SAYS, from the *_slide.png image, with clipped words whole. This is the only reference that can judge the correction stage, whose job is restoring exactly those characters: scored against `text` alone, every successful repair counts as an error.\n\nWhere nothing is clipped or hidden the two are identical, and you can copy one into the other. Set `partial` true and say why in `note` when part of a board is too obscured to read; omit what you cannot read rather than guessing it. Follow the region reading order the frame roll-up uses: columns left to right, blocks top to bottom. Include the presenter's handle if it is on the slide, since OCR reads it.",
+ "video_id": "NeNACi3Ezas",
+ "transcriptions": [
+  {
+   "index": 7,
+   "timestamp": 152.0,
+   "text": "Merchants exchanging goods, from Marco Polo's Book of Marvels.\nLatin lemarde locunfemam. Latinae colles mede r...ged aper munding\nAnimated UPSC and Competitive Exams Prep",
+   "slide_text": "Merchants exchanging goods, from Marco Polo's Book of Marvels.\nLatin lemarde locunfemam. Latinae colles mede r...ged aper munding\nAnimated UPSC and Competitive Exams Prep",
+   "partial": true,
+   "note": "A part was blur"
+  },
+  {
+   "index": 57,
+   "timestamp": 1258.0,
+   "text": "Multilateral System\nBalancing one country's trade deficit using the surplus gained from a third country.\n- other colonies global\n- Britain\n- OPIUM DEFICIT\n- China\n- COTTON DEFICIT\n- United States\n- OPIUM DEFICIT\n- BRITISH INDIA\n- Home Charges\n- Home Charges\n- BRITISH INDIA SURPLUS\n- CHINA DEFICIT PAYOFF\n- U.S. DEFICIT PAYOFF\n- HOME CHARGES\nAnimated UPSC and Competitive Exams Prep",
+   "slide_text": "Multilateral System\nBalancing one country's trade deficit using the surplus gained from a third country.\n- other colonies global\n- Britain\n- OPIUM DEFICIT\n- China\n- COTTON DEFICIT\n- United States\n- OPIUM DEFICIT\n- BRITISH INDIA\n- Home Charges\n- Home Charges\n- BRITISH INDIA SURPLUS\n- CHINA DEFICIT PAYOFF\n- U.S. DEFICIT PAYOFF\n- HOME CHARGES\nAnimated UPSC and Competitive Exams Prep",
+   "partial": false,
+   "note": ""
+  },
+  {
+   "index": 65,
+   "timestamp": 1396.0,
+   "text": "Conveyor Be\nBelt dictates the pace of work.\nSingle Task\norker repeats one task mechanically.\nHigher Output\nOutput per worker increases rapidly.\nAnimated UPSC and Competitive Exams Prep",
+   "slide_text": "Conveyor Belt\nBelt dictates the pace of work.\nSingle Task\nWorker repeats one task mechanically.\nHigher Output\nOutput per worker increases rapidly.\nAnimated UPSC and Competitive Exams Prep",
+   "partial": true,
+   "note": "Some part was blur"
+  },
+  {
+   "index": 84,
+   "timestamp": 1772.0,
+   "text": "Fig. 26 – Mount Washington Hotel situated in Bretton Woods, US.\nThis is the place where the famous conference was held.\nMount Washington Hotel situated in Bretton Woods, US.\nAnimated UPSC and Competitive Exams prep",
+   "slide_text": "Fig. 26 – Mount Washington Hotel situated in Bretton Woods, US.\nThis is the place where the famous conference was held.\nMount Washington Hotel situated in Bretton Woods, US.\nAnimated UPSC and Competitive Exams prep",
+   "partial": false,
+   "note": ""
+  },
+  {
+   "index": 91,
+   "timestamp": 1974.0,
+   "text": "“a system that would give them real control over their natural resources\"\n- Western economies\n- developed markets\n- developed markets\n- developing countries\n- natural resources\n- fairer prices\n- manufactured goods\n- global interconnectedness\n- G-77\nAnimated UPSC and Competitive Exams Prep",
+   "slide_text": "“a system that would give them real control over their natural resources\"\n- Western economies\n- developed markets\n- developed markets\n- developing countries\n- natural resources\n- fairer prices\n- manufactured goods\n- global interconnectedness\n- G-77\nAnimated UPSC and Competitive Exams Prep",
+   "partial": false,
+   "note": ""
+  },
+  {
+   "index": 94,
+   "timestamp": 2052.0,
+   "text": "1960s\nRising costs weaken US finances and competitive strength.\nMid-1970s\nFIXED\nFLOATING\nCollapse of fixed exchange rates system.\nLate 1970s\nWest\nMNC\nIndia\nChina\nMNC\nMNCs shift production to low-wage Asian countries.\nLast 20yrs\nEconomic transformation of India, China, and Brazil.\nAnimated UPSC and Competitive Exams Prep",
+   "slide_text": "1960s\nRising costs weaken US finances and competitive strength.\nMid-1970s\nFIXED\nFLOATING\nCollapse of fixed exchange rates system.\nLate 1970s\nWest\nMNC\nIndia\nChina\nMNC\nMNCs shift production to low-wage Asian countries.\nLast 20yrs\nEconomic transformation of India, China, and Brazil.\nAnimated UPSC and Competitive Exams Prep",
+   "partial": false,
+   "note": ""
+  }
+ ]
+}

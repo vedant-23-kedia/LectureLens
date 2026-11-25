@@ -36,6 +36,32 @@ log = logging.getLogger("read")
 ROOT = Path(__file__).resolve().parent.parent
 LABELS = ROOT / "data" / "labels"
 
+#: Headings the typist added to organise a long slide - "Bottom text:",
+#: "Words written on the map:". They are not on the board, and a reference
+#: containing them marks the reader down for failing to read words that were
+#: never there. Sixteen of them came back in the first filled-in pack.
+#:
+#: The pattern has to match a WHOLE line and end in a colon, so that a real
+#: board heading that happens to contain one of these words survives. Her
+#: bullet hyphens are left alone for the opposite reason: some boards really
+#: do use bullets, and telling the two apart from the text is guesswork.
+_SCAFFOLDING = re.compile(
+    r"^\s*(?:bottom\s+text"
+    r"|(?:the\s+)?(?:words|text)\s+(?:visible|written|shown)[^:]{0,40}"
+    r"|words\s+in\s+the\s+picture)\s*:\s*$", re.I)
+
+
+def strip_scaffolding(text: str) -> tuple[str, int]:
+    """-> (the typist's reading, how many of their own headings were removed)."""
+    kept, dropped = [], 0
+    for line in (text or "").splitlines():
+        if _SCAFFOLDING.match(line):
+            dropped += 1
+            continue
+        kept.append(line)
+    return "\n".join(kept).strip(), dropped
+
+
 _SECTION = re.compile(r"^\s*SECTION\s+(\d+)\s+of\s+\d+", re.M)
 _BOX = re.compile(
     r"^BOX\s+([AB]).*?\n-{3,}\n(?P<body>.*?)\n-{3,}\s*$",
@@ -53,10 +79,16 @@ def parse(text: str) -> dict[int, dict]:
         boxes = {m.group(1): m.group("body").strip()
                  for m in _BOX.finditer(chunk)}
         note = _NOTE.search(chunk)
+        # Not `text`: that is this function's parameter, and assigning to it
+        # here left every section after the first slicing section one's
+        # answer instead of the file. Seventeen of eighteen came back blank.
+        seen, dropped_a = strip_scaffolding(boxes.get("A", ""))
+        slide, dropped_b = strip_scaffolding(boxes.get("B", ""))
         answers[slot] = {
-            "text": boxes.get("A", ""),
-            "slide_text": boxes.get("B", ""),
+            "text": seen,
+            "slide_text": slide,
             "note": (note.group("body").strip() if note else ""),
+            "scaffolding_removed": dropped_a + dropped_b,
         }
     return answers
 
@@ -85,6 +117,10 @@ def main() -> int:
              json.loads(manifest_path.read_text(encoding="utf-8"))["slots"]}
     answers = parse(answers_path.read_text(encoding="utf-8", errors="replace"))
     log.info("%d section(s) found in the file", len(answers))
+    scaffolding = sum(a.get("scaffolding_removed", 0) for a in answers.values())
+    if scaffolding:
+        log.info("%d heading(s) the typist added to organise a slide were "
+                 "removed; they are not on the board", scaffolding)
 
     filled = {n: a for n, a in answers.items()
               if a["text"].strip() and a["slide_text"].strip()}

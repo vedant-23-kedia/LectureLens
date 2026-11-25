@@ -27,7 +27,7 @@ as a gap rather than as a value.
 | --- | --- | --- |
 | Board router (242 crops, 5-fold CV) | **72.3%** accuracy | CLIP zero-shot 70.3%, and far steadier: ±1.5 across folds against ±5.0 |
 | Discourse router (409 sentences, 5-fold CV) | **56.5%** macro F1 | TF-IDF+LogReg 39.9%, fine-tuned DistilBERT 22.1% |
-| OCR, routed stack | **19.3%** CER | A 2B vision-LLM: 50.3% mean, 17.3% median |
+| OCR, routed stack | **12.4-52.6%** CER across 4 lectures | A 2B vision-LLM on the physics lecture: 50.3% mean, 17.3% median |
 | Does the board earn its place? | **+3.5** ROUGE-1 (BART) | The same summariser denied the board |
 | Notes quality, 7 fault classes | **0 faults** on all four lectures | A human review that found six |
 | Study document length | **61-80% shorter** | The full timestamped record |
@@ -975,6 +975,22 @@ but it is exactly why the extractive baseline is kept. BERTScore separates
 them by less than a point, which, read against the controls, is no
 separation at all.
 
+**OCR depends far more on the lecture than on the reader.** Thirty-one
+hand-transcribed board frames across four lectures, scored against what was
+visible in the image the readers were given:
+
+| Lecture | Frames | CER | What the board is |
+| --- | --- | --- | --- |
+| Economics | 6 | **12.4%** | slides projected on a blackboard |
+| Physics | 13 | 19.3% | printed slides, high contrast |
+| History | 6 | 25.0% | slides with map artwork behind the text |
+| History (animated) | 6 | **52.6%** | animated captions over illustration |
+
+A factor of four between the easiest and the hardest, with the same three
+readers and the same router behind all of them. Any single-lecture CER for
+this pipeline - including the 19.3% this project quoted for weeks - says
+more about the slide deck than about the OCR.
+
 **A specialist stack against a general vision model**
 (`evaluation/results/vision_ocr.txt`). Qwen2-VL-2B reading whole boards,
 against the router sending crops to TrOCR, a printed-text reader and
@@ -1006,10 +1022,11 @@ removed from the pipeline during development, so there is nothing to rate.
 This is a deliberate narrowing of scope rather than an oversight, and the
 generator is still in the git history if it is ever wanted back.
 
-**Board transcriptions: 13 against the ~30 the brief asks for**, and all
-thirteen come from one lecture, so the OCR numbers describe one slide deck.
-`scripts/make_transcription_bundle.py` prepares eighteen more across the
-other three lectures - both images per board, and a skeleton to fill in.
+**Board transcriptions: 31, against the ~30 the brief asks for** - met,
+and across four lectures rather than one. Eighteen of them were typed by a
+second person from `scripts/make_share_pack.py`, which matters beyond the
+count: the thirteen originals and the notes they score were produced by the
+same two parties, and these were not.
 
 **Reference notes: 1 lecture against the 10-15 the brief asks for.** The
 summariser comparison runs and its table is in
@@ -1027,9 +1044,13 @@ gains from the board is what survives that handicap. The writing tool in
 `app/labeling_app.py` now shows the board alongside the transcript, so later
 references will not carry it.
 
-**Two references, one missing.** The transcriptions record what is *visible
-in the preprocessed image*, which is right for scoring the reader and wrong
-for scoring the correction stage, whose whole job is restoring characters
-the image lost. A transcription may now carry `slide_text` as well; none
-does yet. Until one does, the OCR-correction CER cannot mean much in either
-direction. See `lecturelens.evaluation.eval_ocr`.
+**Both references now exist, and the answer is modest.** Eighteen of the
+transcriptions carry `slide_text` - what the slide actually said - as well
+as what was visible in the cropped image, which is the only pairing that can
+judge the correction stage: scored against the visible text alone, every
+character it correctly restores counts as an error. Measured against the
+slide, correction moves CER from 27.2% to 27.2% on the history slides and
+leaves the other two lectures unchanged, with WER down 0.6 points. It never
+makes things worse on any lecture, which the guards were built for, and it
+fires on 8 tokens across 31 frames. The cross-modal repair works where it
+fires and it fires rarely.

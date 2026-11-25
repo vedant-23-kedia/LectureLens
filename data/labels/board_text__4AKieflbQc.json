@@ -1,0 +1,54 @@
+{
+ "_comment": "Hand transcriptions for CER/WER. TWO fields, and they are different things.\n\n`text` - what you can READ IN THE *_ocr_input.png IMAGE, exactly as it appears there. Where the crop or the lecturer cut a character off, cut it off here too ('pherical' if that is what the image shows). This scores the reader and keeps Phase 2's cropping losses out of it.\n\n`slide_text` - what the slide ACTUALLY SAYS, from the *_slide.png image, with clipped words whole. This is the only reference that can judge the correction stage, whose job is restoring exactly those characters: scored against `text` alone, every successful repair counts as an error.\n\nWhere nothing is clipped or hidden the two are identical, and you can copy one into the other. Set `partial` true and say why in `note` when part of a board is too obscured to read; omit what you cannot read rather than guessing it. Follow the region reading order the frame roll-up uses: columns left to right, blocks top to bottom. Include the presenter's handle if it is on the slide, since OCR reads it.",
+ "video_id": "_4AKieflbQc",
+ "transcriptions": [
+  {
+   "index": 2,
+   "timestamp": 122.0,
+   "text": "OVERVIEW\nGLOBALISATION AND THE INDIAN ECONOMY\nWhat is Globalisation ?\n➜ The process of rapid integration or interconnection\n- More & more goods & services, investments & tech\nbetween countries\n- It helps in movement of people for better- income\nbetween countries.",
+   "slide_text": "OVERVIEW\nGLOBALISATION AND THE INDIAN ECONOMY\nWhat is Globalisation ?\n➜ The process of rapid integration or interconnection between\n- More & more goods & services, investments & technology\nbetween countries\n- It helps in movement of peopl for better, job,\nbetween countries.",
+   "partial": true,
+   "note": "The line behind the teacher"
+  },
+  {
+   "index": 3,
+   "timestamp": 172.0,
+   "text": "What is Globalisation ?\n➜ The process of rapid integration or interconnection between countries.\n- More & more goods & services, investments & technology are moving between countries\n- It helps in movement of people for better- income, job, education between countries.",
+   "slide_text": "GLOBALISATION AND THE INDIAN ECONOMY\nWhat is Globalisation ?\n➜ The process of rapid integration or interconnection between countries.\n- More & more goods & services, investments & technology are moving between countries\n- It helps in movement of people for better- income, job, education between countries.\nFactors that have Enabled Globalisation",
+   "partial": true,
+   "note": "Text behind the teacher"
+  },
+  {
+   "index": 4,
+   "timestamp": 224.0,
+   "text": "What is Globalisation ?\n➜ The process of rapid integration or interconnection between countries.\n- More & more goods & services, investments & technology are moving between countries.\n- It helps in movement of people for better- income, job, education between countries.\nFactors that have Enabled Globalisation\nTechnology ➜ Transportation and Information and comm... technology\nLiberalisation of foreign trade and foreign investment policy.",
+   "slide_text": "GLOBALISATION AND THE INDIAN ECONOMY\nWhat is Globalisation ?\n➜ The process of rapid integration or interconnection between countries.\n- More & more goods & services, investments & technology are moving between countries.\n- It helps in movement of people for better- income, job, education between countries.\nFactors that have Enabled Globalisation\nTechnology➜ Transportation and Information and communication technology\nLiberalisation of foreign trade and foreign investment policy.",
+   "partial": true,
+   "note": "Text behind the teacher"
+  },
+  {
+   "index": 6,
+   "timestamp": 326.0,
+   "text": "MUST KNOW SECTION\nWHAT IS GLOBALISATION? (Is chaper se bs Globalisation wala topic exam mai ayega)\nFACTORS THAT HAVE ENABLED GLOBALISATION:\ni) Technology (MCQ + Subjective questions)\nii) Liberalisation of foreign trade and foreign investment policy (MCQ + Subjective question\nC...4 - Set [32/1/3]\nWhich one of the following is a significant aspect of globalisation?\n(A) Uniform Culture\n(B) Environmental Support\n(C) Support to Domestic Market\n(D) Access to New Markets\n\"Globalisation is the process of rapid integration o...Explain the statement with examples.",
+   "slide_text": "MUST KNOW SECTION\nWHAT IS GLOBALISATION? (Is chaper se bs Globalisation wala topic exam mai ayega)\nFACTORS THAT HAVE ENABLED GLOBALISATION:\ni) Technology (MCQ + Subjective questions)\nii) Liberalisation of foreign trade and foreign investment policy (MCQ + Subjective questions)\nCBSE Board Paper 2024 - Set [32/1/3]\nWhich one of the following is a significant aspect of globalisation?\n(A) Uniform Culture\n(B) Environmental Support\n(C) Support to Domestic Market\n(D) Access to New Markets\nCBSE Board Paper 2024 - Set [32/1/3]\n\"Globalisation is the process of rapid integration or interconnection between countries.\" Explain the statement with examples.\n1 mark and 5 marks respectively.",
+   "partial": true,
+   "note": "Text behind the teacher"
+  },
+  {
+   "index": 9,
+   "timestamp": 372.0,
+   "text": "CBSE Board Paper 2023 - Set [32/4/1]\nIn which one of the following ways has 'information and communication technology' the 'globalisation' process the most?\n(a) Access foods across countries\n(b) Access raw material across countries\n(c) Access services across countries\n(d) Access information instantly across countries\nCBSE Board Paper 24 - Set [32\n'Improvement in technology has stimulat the globalisation process. Explain the examples.\nCBSE Board Paper 2023\nHow is information technology connected with balization Explain.",
+   "slide_text": "CBSE Board Paper 2023 - Set [32/4/1]\nIn which one of the following ways has 'information and communication technology' stimulated the 'globalisation' process the most?\n(a) Access foods across countries\n(b) Access raw material across countries\n(c) Access services across countries\n(d) Access information instantly across countries\nCBSE Board Paper 2024 - Set [32/4/1]\n'Improvement in technology has stimulated the globalisation process. Explain the statement with examples.\nCBSE Board Paper 2023\nHow is information technology connected with globalization Explain.",
+   "partial": true,
+   "note": "Text behind the teacher"
+  },
+  {
+   "index": 12,
+   "timestamp": 446.0,
+   "text": "Barriers on foreign trade and foreign investment were removed to a large extent in India since 1991. Justify the statement.\n- Government of India liberalised its policy and fe that Indian producers must compete with producers around the wor\n- Trade competition would improve the performance f the local producers within the country since they will be forced to improv their quality.\n- Economic crises in India in 1990-91 and suppor WTO and IMF led the government to improve trade barriers.",
+   "slide_text": "Barriers on foreign trade and foreign investment were removed to a large extent in India since 1991. Justify the statement.\n- Government of India liberalised its policy and felt that Indian producers must compete with producers around the world.\n- Trade competition would improve the performance of the local producers within the country since they will be forced to improve their quality.\n- Economic crises in India in 1990-91 and support f WTO and IMF led the government to improve trade barriers.",
+   "partial": true,
+   "note": "Text behind the teacher"
+  }
+ ]
+}

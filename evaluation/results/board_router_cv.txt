@@ -1,19 +1,19 @@
 Board router: 242 hand-labelled crops, 5-fold cross-validation
 
                  MobileNetV3  CLIP zero-shot
-accuracy               72.3%           70.3%
-(std across folds)          1.5            5.0
+accuracy               73.2%           70.3%
+(std across folds)          2.1            5.0
 
 per-class F1:
                  MobileNetV3  CLIP zero-shot   support
 printed                61.2%           64.3%        51
-handwriting            54.7%            0.0%        44
-equation               79.5%           80.6%        79
+handwriting            57.1%            0.0%        44
+equation               80.2%           80.6%        79
 diagram                84.8%           83.8%        68
 
 per fold:
   fold 1 (n= 49): student  71.4%   CLIP  71.4%
   fold 2 (n= 49): student  71.4%   CLIP  67.3%
-  fold 3 (n= 48): student  75.0%   CLIP  68.8%
+  fold 3 (n= 48): student  77.1%   CLIP  68.8%
   fold 4 (n= 48): student  72.9%   CLIP  64.6%
-  fold 5 (n= 48): student  70.8%   CLIP  79.2%
+  fold 5 (n= 48): student  72.9%   CLIP  79.2%

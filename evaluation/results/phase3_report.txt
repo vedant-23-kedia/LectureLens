@@ -259,7 +259,48 @@ REGION ROUTER vs GOLD
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-  no hand transcriptions at D:\NLP project\data\labels\board_text_NeNACi3Ezas.json; skipped
+correction, text regions only (isolates the reader): CER 52.6% -> 52.6% (unchanged), WER 61.4% -> 61.4%, n=6
+
+  2 correction(s) applied: 0 board(s) helped, 0 harmed, 6 unchanged
+
+    board  CER before  CER after  WER before  WER after  fixes  verdict
+       #7       47.1%      47.1%       62.5%      62.5%      0  unchanged
+      #57       61.3%      61.3%       75.4%      75.4%      0  unchanged
+      #65       52.7%      52.7%       53.6%      53.6%      2  unchanged
+      #84       50.9%      50.9%       54.3%      54.3%      0  unchanged
+      #91       47.4%      47.4%       56.8%      56.8%      0  unchanged
+      #94       56.1%      56.1%       66.0%      66.0%      0  unchanged
+
+  Against what the slide actually said, for the boards where a
+  transcription supplies it. This is the reference that can judge
+  correction at all: the one above records the text visible in the
+  cropped image, so restoring a character the crop cut off scores
+  as an error there however right it is.
+
+  CER 52.4% -> 52.3% (better), WER 62.0% -> 61.4%, n=6
+  1 board(s) helped, 0 harmed, 5 unchanged
+
+correction, every region (what reaches the notes): CER 57.6% -> 57.6% (unchanged), WER 66.2% -> 66.2%, n=6
+
+  2 correction(s) applied: 0 board(s) helped, 0 harmed, 6 unchanged
+
+    board  CER before  CER after  WER before  WER after  fixes  verdict
+       #7       47.1%      47.1%       62.5%      62.5%      0  unchanged
+      #57       61.3%      61.3%       75.4%      75.4%      0  unchanged
+      #65       52.7%      52.7%       53.6%      53.6%      2  unchanged
+      #84       81.3%      81.3%       82.9%      82.9%      0  unchanged
+      #91       47.4%      47.4%       56.8%      56.8%      0  unchanged
+      #94       56.1%      56.1%       66.0%      66.0%      0  unchanged
+
+  Against what the slide actually said, for the boards where a
+  transcription supplies it. This is the reference that can judge
+  correction at all: the one above records the text visible in the
+  cropped image, so restoring a character the crop cut off scores
+  as an error there however right it is.
+
+  CER 57.5% -> 57.4% (better), WER 66.8% -> 66.2%, n=6
+  1 board(s) helped, 0 harmed, 5 unchanged
+
 
 SAMPLE READINGS
 ===============
@@ -596,7 +637,48 @@ REGION ROUTER vs GOLD
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-  no hand transcriptions at D:\NLP project\data\labels\board_text_Qsp83eML1KU.json; skipped
+correction, text regions only (isolates the reader): CER 25.0% -> 24.9% (better), WER 31.7% -> 31.0%, n=6
+
+  3 correction(s) applied: 2 board(s) helped, 1 harmed, 3 unchanged
+
+    board  CER before  CER after  WER before  WER after  fixes  verdict
+       #4       10.4%      10.4%       15.5%      15.5%      0  unchanged
+       #9        4.8%       4.6%        6.1%       4.1%      1  helped
+      #11       49.6%      49.6%       60.7%      60.7%      0  unchanged
+      #15       19.9%      19.7%       33.3%      31.5%      1  helped
+      #21        1.6%       1.6%        2.9%       2.9%      0  unchanged
+      #26       63.4%      63.6%       71.6%      71.6%      1  harmed
+
+  Against what the slide actually said, for the boards where a
+  transcription supplies it. This is the reference that can judge
+  correction at all: the one above records the text visible in the
+  cropped image, so restoring a character the crop cut off scores
+  as an error there however right it is.
+
+  CER 27.2% -> 27.2% (better), WER 34.1% -> 33.5%, n=6
+  1 board(s) helped, 1 harmed, 4 unchanged
+
+correction, every region (what reaches the notes): CER 25.0% -> 24.9% (better), WER 31.7% -> 31.0%, n=6
+
+  3 correction(s) applied: 2 board(s) helped, 1 harmed, 3 unchanged
+
+    board  CER before  CER after  WER before  WER after  fixes  verdict
+       #4       10.4%      10.4%       15.5%      15.5%      0  unchanged
+       #9        4.8%       4.6%        6.1%       4.1%      1  helped
+      #11       49.6%      49.6%       60.7%      60.7%      0  unchanged
+      #15       19.9%      19.7%       33.3%      31.5%      1  helped
+      #21        1.6%       1.6%        2.9%       2.9%      0  unchanged
+      #26       63.4%      63.6%       71.6%      71.6%      1  harmed
+
+  Against what the slide actually said, for the boards where a
+  transcription supplies it. This is the reference that can judge
+  correction at all: the one above records the text visible in the
+  cropped image, so restoring a character the crop cut off scores
+  as an error there however right it is.
+
+  CER 27.2% -> 27.2% (better), WER 34.1% -> 33.5%, n=6
+  1 board(s) helped, 1 harmed, 4 unchanged
+
 
 SAMPLE READINGS
 ===============
@@ -664,7 +746,48 @@ REGION ROUTER vs GOLD
 
 OCR: CER/WER BEFORE vs AFTER CORRECTION
 =======================================
-  no hand transcriptions at D:\NLP project\data\labels\board_text__4AKieflbQc.json; skipped
+correction, text regions only (isolates the reader): CER 12.4% -> 12.4% (unchanged), WER 26.1% -> 26.1%, n=6
+
+  0 correction(s) applied: 0 board(s) helped, 0 harmed, 6 unchanged
+
+    board  CER before  CER after  WER before  WER after  fixes  verdict
+       #2       19.0%      19.0%       23.8%      23.8%      0  unchanged
+       #3       13.8%      13.8%       19.1%      19.1%      0  unchanged
+       #4       16.8%      16.8%       27.0%      27.0%      0  unchanged
+       #6       11.6%      11.6%       32.5%      32.5%      0  unchanged
+       #9        9.9%       9.9%       34.2%      34.2%      0  unchanged
+      #12        3.5%       3.5%       19.8%      19.8%      0  unchanged
+
+  Against what the slide actually said, for the boards where a
+  transcription supplies it. This is the reference that can judge
+  correction at all: the one above records the text visible in the
+  cropped image, so restoring a character the crop cut off scores
+  as an error there however right it is.
+
+  CER 18.3% -> 18.3% (unchanged), WER 31.7% -> 31.7%, n=6
+  0 board(s) helped, 0 harmed, 6 unchanged
+
+correction, every region (what reaches the notes): CER 81.3% -> 81.3% (unchanged), WER 66.1% -> 66.1%, n=6
+
+  0 correction(s) applied: 0 board(s) helped, 0 harmed, 6 unchanged
+
+    board  CER before  CER after  WER before  WER after  fixes  verdict
+       #2       19.0%      19.0%       23.8%      23.8%      0  unchanged
+       #3      138.3%     138.3%       33.3%      33.3%      0  unchanged
+       #4       36.4%      36.4%       46.0%      46.0%      0  unchanged
+       #6      100.0%     100.0%      100.0%     100.0%      0  unchanged
+       #9       94.1%      94.1%       93.4%      93.4%      0  unchanged
+      #12      100.0%     100.0%      100.0%     100.0%      0  unchanged
+
+  Against what the slide actually said, for the boards where a
+  transcription supplies it. This is the reference that can judge
+  correction at all: the one above records the text visible in the
+  cropped image, so restoring a character the crop cut off scores
+  as an error there however right it is.
+
+  CER 77.2% -> 77.2% (unchanged), WER 68.4% -> 68.4%, n=6
+  0 board(s) helped, 0 harmed, 6 unchanged
+
 
 SAMPLE READINGS
 ===============
