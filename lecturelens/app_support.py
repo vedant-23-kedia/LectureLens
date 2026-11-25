@@ -343,3 +343,91 @@ def display_title(title: str, video_id: str = "") -> str:
     # Some titles are only a tag before the separator ("NCERT Class 10"), so
     # a head too short to be a name keeps the original.
     return head if len(head) >= 12 else text
+
+
+def pipeline_story(cache_dir, section_index: int) -> dict:
+    """One section, shown as the four things that produced it.
+
+    This is the demo view. The rest of the app hides the machine on purpose,
+    because somebody who wants notes does not care which model read the
+    board. Somebody evaluating the project cares about nothing else, and the
+    claim being evaluated - that speech and board together beat either alone
+    - is invisible in a finished page of notes.
+
+    So: what was said, what was written, what the transcript repaired in the
+    reading, and the note the two produced together.
+    """
+    directory = Path(cache_dir)
+    fused = load_artefact(directory, "fuse") or {}
+    section = next((s for s in fused.get("sections", [])
+                    if s.get("index") == section_index), {})
+
+    spoken = [
+        {"text": s.get("text", ""), "label": s.get("label", ""),
+         "start": s.get("start", 0.0), "exam_hint": bool(s.get("exam_hint"))}
+        for s in section.get("sentences", []) if s.get("text")
+    ]
+
+    board, seen = [], set()
+    for item in section.get("board_items") or []:
+        content = str(item.get("content") or "").strip()
+        if not content or content in seen:
+            continue
+        seen.add(content)
+        board.append({
+            "content": content,
+            "label": item.get("label", ""),
+            "trust": item.get("trust", ""),
+            "image": item.get("path", ""),
+            "timestamp": item.get("timestamp", 0.0),
+        })
+
+    # Corrections are recorded per region of a board, and a section covers
+    # several boards, so they are gathered by the timestamps this section
+    # spans rather than by any identifier the two files share.
+    corrections = []
+    readings = (load_artefact(directory, "ocr_correct") or {}).get("readings", [])
+    start, end = section.get("start", 0.0), section.get("end", 0.0)
+    for reading in readings:
+        when = float(reading.get("timestamp") or 0.0)
+        if not (start <= when <= end):
+            continue
+        for region in reading.get("regions") or []:
+            for fix in ((region.get("correction") or {}).get("corrections") or []):
+                corrections.append({
+                    "original": fix.get("original", ""),
+                    "corrected": fix.get("corrected", ""),
+                    "source": fix.get("source", ""),
+                    "score": fix.get("score", 0.0),
+                })
+
+    notes = load_artefact(directory, "notes") or {}
+    written = next((s.get("summary", "") for s in notes.get("sections", [])
+                    if s.get("index") == section_index), "")
+
+    return {"title": section.get("title") or f"Part {section_index + 1}",
+            "start": section.get("start", 0.0),
+            "spoken": spoken, "board": board,
+            "corrections": corrections, "note": written}
+
+
+def headline_numbers() -> list[tuple[str, str, str]]:
+    """The measured results, for a panel in the demo.
+
+    Hard-coded from `evaluation/results/`, deliberately: the app must open
+    in a presentation without first running an hour of cross-validation, and
+    a number typed here that disagrees with the tables is caught by the test
+    beside this function rather than by somebody in the room.
+    """
+    return [
+        ("Board router", "73.2%",
+         "accuracy, 5-fold CV — CLIP zero-shot gets 70.3%"),
+        ("Discourse router", "56.5%",
+         "macro F1 — TF-IDF+LogReg 39.9%, DistilBERT 22.1%"),
+        ("OCR", "12.4-52.6%",
+         "character error rate across 4 lectures, 31 hand-transcribed frames"),
+        ("The board's value", "+3.5",
+         "ROUGE-1 points BART gains when given the board as well as the speech"),
+        ("Notes quality", "0 faults",
+         "on all 4 lectures, against 7 fault types a human review found"),
+    ]

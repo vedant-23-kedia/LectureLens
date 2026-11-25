@@ -14,18 +14,24 @@ Every number below is reproduced by `python scripts/reproduce_all.py`, which
 runs all ten measurements in about six minutes and writes the full tables to
 `evaluation/results/`.
 
-Two kinds of number live in there and they reproduce differently. The routers,
-the OCR rates and the notes-quality counts are **deterministic**: the same
-inputs give the same digits every time. Anything scored against *generated*
-notes is not, because the summariser is a model with a temperature - ROUGE-1
-on the reference lecture moved from 28.4% to 27.5% simply because the notes
-were regenerated. The separation from the controls, which is what the number
-is for, did not move at all (27.5% against 17.8% and 13.2%). Read those rows
-as a gap rather than as a value.
+Two kinds of number live in there and they reproduce differently.
+
+**Fixed**: the OCR rates, the notes-quality counts, and the discourse router,
+which is TF-IDF and hand-written rules and gives the same digits every time.
+
+**Not fixed**: anything that trains or generates. The board router fine-tunes
+MobileNetV3 on each run and landed on 72.3% once and 73.2% the next, ±2.1
+across folds either way. The summariser has a temperature, so ROUGE-1 on the
+reference lecture moved from 28.4% to 27.5% purely because the notes were
+regenerated. In both cases the comparison holds where the digit does not: the
+router still beats CLIP's 70.3% and is still three times steadier, and the
+summary still sits far above its controls (27.5% against 17.8% and 13.2%).
+Read those rows as a gap rather than as a value, and expect your own run to
+differ in the last digit.
 
 | What was measured | Result | Against |
 | --- | --- | --- |
-| Board router (242 crops, 5-fold CV) | **72.3%** accuracy | CLIP zero-shot 70.3%, and far steadier: ±1.5 across folds against ±5.0 |
+| Board router (242 crops, 5-fold CV) | **73.2%** accuracy | CLIP zero-shot 70.3%, and far steadier: ±2.1 across folds against ±5.0 |
 | Discourse router (409 sentences, 5-fold CV) | **56.5%** macro F1 | TF-IDF+LogReg 39.9%, fine-tuned DistilBERT 22.1% |
 | OCR, routed stack | **12.4-52.6%** CER across 4 lectures | A 2B vision-LLM on the physics lecture: 50.3% mean, 17.3% median |
 | Does the board earn its place? | **+3.5** ROUGE-1 (BART) | The same summariser denied the board |

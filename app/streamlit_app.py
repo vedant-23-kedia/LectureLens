@@ -33,8 +33,10 @@ from lecturelens.app_support import (                             # noqa: E402
     chapter_rows,
     display_title,
     friendly_step,
+    headline_numbers,
     lecture_headline,
     load_artefact,
+    pipeline_story,
     plan_stages,
     processed_lectures,
     run_stages,
@@ -155,6 +157,74 @@ def view_pictures(cache_dir: Path):
         st.image(path, caption=caption or None, use_container_width=True)
 
 
+def view_behind(cache_dir: Path):
+    """The multimodal claim, made visible on one section.
+
+    Everywhere else the app hides the machine, because somebody who wants
+    notes does not care which model read the board. In a viva they care
+    about nothing else, and "speech and board together beat either alone" is
+    invisible in a finished page of notes.
+    """
+    segment = load_artefact(cache_dir, "segment")
+    if not segment:
+        st.info("Nothing here yet.")
+        return
+
+    sections = segment.get("sections", [])
+
+    def label_for(section: dict) -> str:
+        name = section.get("title") or f"Part {section['index'] + 1}"
+        return f"{format_timestamp(section['start'])} · {name}"
+
+    labels = [label_for(s) for s in sections]
+    chosen = st.selectbox("Pick a part of the lecture", range(len(sections)),
+                          format_func=lambda i: labels[i])
+    story = pipeline_story(cache_dir, sections[chosen]["index"])
+
+    said, written = st.columns(2)
+    with said:
+        st.markdown("##### 1 · What the lecturer said")
+        st.caption("Transcribed, then each sentence tagged by the discourse "
+                   "router.")
+        for line in story["spoken"][:6]:
+            tag = f"`{line['label']}`" if line["label"] else ""
+            st.markdown(f"{tag} {line['text']}")
+        if len(story["spoken"]) > 6:
+            st.caption(f"...and {len(story['spoken']) - 6} more sentences.")
+
+    with written:
+        st.markdown("##### 2 · What was on the board")
+        st.caption("Found by frame comparison, routed to an OCR expert, read.")
+        if not story["board"]:
+            st.caption("_Nothing was written during this part._")
+        for item in story["board"][:3]:
+            image = Path(item["image"])
+            if image.is_file():
+                st.image(str(image), use_container_width=True)
+            st.markdown(f"`{item['label']}` · trust *{item['trust'] or 'n/a'}*")
+            st.code(item["content"][:300], language=None)
+
+    st.divider()
+    fixed, result = st.columns(2)
+    with fixed:
+        st.markdown("##### 3 · What the speech repaired in the reading")
+        st.caption("OCR misreads shapes; the lecturer said the same words "
+                   "aloud seconds earlier.")
+        if story["corrections"]:
+            for fix in story["corrections"]:
+                where = fix["source"].replace("_", " ")
+                st.markdown(f"**{fix['original']}** → **{fix['corrected']}**")
+                st.caption(f"matched a word from the {where}, "
+                           f"{fix['score']:.0f}% similar")
+        else:
+            st.caption("_The reading needed no repair here._")
+
+    with result:
+        st.markdown("##### 4 · The note the two produced")
+        st.caption("Written from both records at once, not from either alone.")
+        st.success(story["note"] or "_No note for this part._")
+
+
 def view_chapters(cache_dir: Path, video_id: str):
     segment = load_artefact(cache_dir, "segment")
     if not segment:
@@ -177,14 +247,16 @@ def show(config, video_id: str):
         line.append(f"about {head['minutes_to_read']} min to read")
     st.caption(" · ".join(p for p in line if p))
 
-    notes, pictures, chapters = st.tabs(
-        ["Your notes", "Pictures", "Jump to a part"])
+    notes, pictures, chapters, behind = st.tabs(
+        ["Your notes", "Pictures", "Jump to a part", "How it was made"])
     with notes:
         view_notes(cache_dir)
     with pictures:
         view_pictures(cache_dir)
     with chapters:
         view_chapters(cache_dir, video_id)
+    with behind:
+        view_behind(cache_dir)
 
     st.divider()
     if st.button("← Back to all lectures"):
@@ -247,6 +319,17 @@ def landing(config) -> dict:
                                  key=f"open_{row['video_id']}",
                                  use_container_width=True):
                         return {"mode": "open", "video_id": row["video_id"]}
+
+    st.divider()
+    with st.expander("How well does it work?"):
+        st.caption(
+            "Measured, not estimated. Every number is reproduced by "
+            "`python scripts/reproduce_all.py`, which writes the full tables "
+            "to `evaluation/results/`.")
+        for name, value, what in headline_numbers():
+            left, right = st.columns([1, 2])
+            left.metric(name, value)
+            right.caption(what)
 
     with st.expander("Capture a live class"):
         st.markdown(

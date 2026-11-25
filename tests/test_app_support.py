@@ -314,3 +314,97 @@ def test_app_support_imports_nothing_heavy():
     finally:
         builtins.__import__ = real
     assert not seen, f"app_support pulled in {seen} at import time"
+
+
+# ------------------------------------------------------ the demo view
+
+def test_the_story_shows_all_four_steps(tmp_path):
+    """The multimodal claim is invisible in a finished page of notes, so the
+    demo view has to reconstruct it: what was said, what was written, what
+    the speech repaired in the reading, and the note the two produced."""
+    import json
+
+    from lecturelens.app_support import pipeline_story
+
+    (tmp_path / "fuse.json").write_text(json.dumps({"sections": [{
+        "index": 0, "start": 0.0, "end": 60.0, "title": "Silk routes",
+        "sentences": [{"text": "They traded silk.", "label": "explanation",
+                       "start": 2.0}],
+        "board_items": [{"content": "Silk Routes", "label": "printed",
+                         "trust": "board", "path": "", "timestamp": 10.0}],
+    }]}), encoding="utf-8")
+    (tmp_path / "ocr_correct.json").write_text(json.dumps({"readings": [{
+        "timestamp": 10.0,
+        "regions": [{"correction": {"corrections": [
+            {"original": "Centuary", "corrected": "Century",
+             "source": "transcript_window", "score": 93.3}]}}],
+    }]}), encoding="utf-8")
+    (tmp_path / "notes.json").write_text(json.dumps({"sections": [
+        {"index": 0, "summary": "The silk routes linked Asia to Europe."}]}),
+        encoding="utf-8")
+
+    story = pipeline_story(tmp_path, 0)
+    assert story["spoken"][0]["label"] == "explanation"
+    assert story["board"][0]["trust"] == "board"
+    assert story["corrections"][0]["corrected"] == "Century"
+    assert "silk routes" in story["note"].lower()
+
+
+def test_corrections_outside_the_section_are_not_claimed(tmp_path):
+    """Corrections are recorded per board and a section spans several, so
+    they are gathered by timestamp. A fix from a later part of the lecture
+    must not appear under this one."""
+    import json
+
+    from lecturelens.app_support import pipeline_story
+
+    (tmp_path / "fuse.json").write_text(json.dumps({"sections": [
+        {"index": 0, "start": 0.0, "end": 30.0, "sentences": [],
+         "board_items": []}]}), encoding="utf-8")
+    (tmp_path / "ocr_correct.json").write_text(json.dumps({"readings": [
+        {"timestamp": 900.0, "regions": [{"correction": {"corrections": [
+            {"original": "a", "corrected": "b", "source": "x", "score": 90}]}}]},
+    ]}), encoding="utf-8")
+    assert pipeline_story(tmp_path, 0)["corrections"] == []
+
+
+def test_a_board_item_repeated_across_frames_is_shown_once(tmp_path):
+    import json
+
+    from lecturelens.app_support import pipeline_story
+
+    (tmp_path / "fuse.json").write_text(json.dumps({"sections": [{
+        "index": 0, "start": 0.0, "end": 60.0, "sentences": [],
+        "board_items": [{"content": "Silk Routes", "path": ""}] * 4,
+    }]}), encoding="utf-8")
+    assert len(pipeline_story(tmp_path, 0)["board"]) == 1
+
+
+def test_an_empty_cache_does_not_break_the_demo(tmp_path):
+    from lecturelens.app_support import pipeline_story
+    story = pipeline_story(tmp_path, 0)
+    assert story["spoken"] == [] and story["board"] == []
+    assert story["corrections"] == [] and story["note"] == ""
+
+
+def test_the_quoted_numbers_match_the_result_tables():
+    """Typed into the app so it opens in a presentation without first
+    running an hour of cross-validation. This is what keeps them honest."""
+    from pathlib import Path
+
+    from lecturelens.app_support import headline_numbers
+
+    results = Path(__file__).resolve().parent.parent / "evaluation" / "results"
+    quoted = {name: value for name, value, _ in headline_numbers()}
+
+    router = (results / "board_router_cv.txt").read_text(encoding="utf-8")
+    assert quoted["Board router"] in router
+    assert "70.3%" in router
+
+    discourse = (results / "transcript_router_cv.txt").read_text(encoding="utf-8")
+    assert quoted["Discourse router"] in discourse
+    for baseline in ("39.9%", "22.1%"):
+        assert baseline in discourse
+
+    summarisers = (results / "summariser_comparison.txt").read_text(encoding="utf-8")
+    assert "32.4%" in summarisers and "28.9%" in summarisers   # +3.5 points
