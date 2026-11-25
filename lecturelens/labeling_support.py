@@ -275,6 +275,30 @@ def section_transcript(section: dict, max_chars: int = 4000) -> str:
     return text[:max_chars]
 
 
+def section_board(section: dict, max_chars: int = 2500) -> str:
+    """What was written on the board during a section, for the writer.
+
+    Reference notes written from the transcript alone describe only what the
+    lecturer *said*, and this project's central claim is that the board
+    carries content the speech does not. Scoring a board-using summariser
+    against a speech-only reference marks it down for every formula and
+    definition it recovered correctly, so the measured benefit of the board
+    comes out lower than it is.
+
+    The items come from `fuse.json`, which carries board content and has no
+    `summary` field at all - so a writer shown this cannot be shown the
+    generated notes by accident, however this function is later called.
+    """
+    seen, lines = set(), []
+    for item in section.get("board_items") or []:
+        content = str(item.get("content") or "").strip()
+        if not content or content in seen:
+            continue
+        seen.add(content)
+        lines.append(content)
+    return "\n\n".join(lines)[:max_chars]
+
+
 def notes_progress(store: dict, sections: list) -> tuple[int, int]:
     done = sum(1 for s in sections if str(s["index"]) in store.get("sections", {}))
     return done, len(sections)

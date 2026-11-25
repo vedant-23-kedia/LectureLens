@@ -409,6 +409,7 @@ def notes_tab() -> None:
         put_reference_note,
         reference_notes_path,
         save_reference_notes,
+        section_board,
         section_transcript,
     )
 
@@ -454,17 +455,34 @@ def notes_tab() -> None:
                           format_func=lambda i: titles[i], key="notes_section")
     section = sections[choice]
 
+    # The board beside the speech. A reference written from the transcript
+    # alone describes only what the lecturer *said*, and the claim this
+    # project makes is that the board carries content the speech does not -
+    # so a speech-only reference marks a board-using summariser down for
+    # every formula it recovered correctly. Board items come from
+    # `fuse.json`, which has no `summary` field at all, so this panel cannot
+    # show the generated notes by accident.
+    fused = load_json(cache_root() / video_id / "fuse.json", {})
+    fused_section = next(
+        (s for s in fused.get("sections", [])
+         if s.get("index") == section["index"]), {})
+    board = section_board(fused_section)
+
     left, right = st.columns([1, 1])
     with left:
         st.markdown("**What was said** (the transcript for this section)")
-        st.text_area("transcript", section_transcript(section), height=360,
+        st.text_area("transcript", section_transcript(section), height=250,
                      disabled=True, label_visibility="collapsed",
                      key=f"tr_{video_id}_{section['index']}")
+        st.markdown("**What was on the board** (read by OCR, so expect errors)")
+        st.text_area("board", board or "(nothing read from the board here)",
+                     height=160, disabled=True, label_visibility="collapsed",
+                     key=f"bd_{video_id}_{section['index']}")
     with right:
         st.markdown("**Your notes for this section**")
         text = st.text_area(
             "notes", store["sections"].get(str(section["index"]), ""),
-            height=360, label_visibility="collapsed",
+            height=430, label_visibility="collapsed",
             placeholder="What did the lecturer actually teach here?",
             key=f"nt_{video_id}_{section['index']}",
         )

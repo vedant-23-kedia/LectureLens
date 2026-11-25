@@ -172,3 +172,39 @@ def test_unicode_survives_a_round_trip(tmp_path):
     put_transcription(store, 0, text, text)
     save_transcriptions(path, store)
     assert load_transcriptions(path)["transcriptions"][0]["text"] == text
+
+
+# -------------------------------- what the reference writer is shown
+
+def test_the_board_is_offered_beside_the_speech():
+    """A reference written from the transcript alone describes only what the
+    lecturer said. This project's claim is that the board carries content the
+    speech does not, so a speech-only reference marks a board-using
+    summariser down for every formula it recovered correctly."""
+    from lecturelens.labeling_support import section_board
+    section = {"board_items": [
+        {"content": "Lens Maker's formula"},
+        {"content": "1/f = (mu - 1)(1/R1 - 1/R2)"},
+    ]}
+    out = section_board(section)
+    assert "Lens Maker's formula" in out
+    assert "1/f = (mu - 1)(1/R1 - 1/R2)" in out
+
+
+def test_a_board_item_repeated_across_frames_is_shown_once():
+    """A slide left up is captured on board after board."""
+    from lecturelens.labeling_support import section_board
+    section = {"board_items": [{"content": "Silk Routes"}] * 4}
+    assert section_board(section) == "Silk Routes"
+
+
+def test_a_section_with_no_board_is_not_an_error():
+    from lecturelens.labeling_support import section_board
+    assert section_board({}) == ""
+    assert section_board({"board_items": [{"content": "  "}]}) == ""
+
+
+def test_the_board_panel_is_capped():
+    from lecturelens.labeling_support import section_board
+    section = {"board_items": [{"content": "word " * 2000}]}
+    assert len(section_board(section)) <= 2500
