@@ -924,7 +924,10 @@ Run `python -m lecturelens.pipeline --status` for the live list.
 - [x] **Phase 5** — fusion layer
 - [x] **Phase 6** — notes and export (quiz and concept map cut; see below)
 - [x] **Phase 7** — Streamlit app and live mode
-- [ ] **Phase 8** — evaluation suite
+- [x] **Phase 8** — evaluation suite; `scripts/reproduce_all.py` runs all
+      ten measurements green in about six minutes. Two of them rest on
+      less annotation than the brief asks for, and the gaps are named
+      under **What Phase 8 does not cover**.
 
 ## What Phase 8 found
 
